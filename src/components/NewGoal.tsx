@@ -228,7 +228,7 @@ export function NewGoal({ initial, onClose, onCreated }: { initial: string; onCl
                     </button>
                   ))}
                 </div>
-                <p className="muted mt-1.5 text-[12.5px]">Agents stop and tell you at 80% of the cap.</p>
+                <p className="muted mt-1.5 text-[12.5px]">You hear at 80%. Work pauses at 100%.</p>
               </div>
             </div>
 

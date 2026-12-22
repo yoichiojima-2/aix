@@ -24,7 +24,8 @@ export interface Agent {
   name: string
   role: string
   zone: ZoneId
-  managerId: string
+  /** The person accountable for this agent. An agent never runs without one. */
+  sponsorId: string
   autonomy: Autonomy
   state: 'working' | 'idle' | 'waiting' | 'paused'
   currentWork?: string
@@ -126,6 +127,9 @@ export interface WorkItem {
   decisionId?: string
   /** For needs-human items that are a question rather than a formal decision. */
   ask?: string
+  /** The agent that is asking, and the short answers it can continue from. */
+  askBy?: string
+  askOptions?: string[]
 }
 
 /** The reasons work is allowed to interrupt a human. Nothing else may. */
@@ -145,6 +149,8 @@ export interface Decision {
   workKey: string
   title: string
   agentId: string
+  /** The person whose call this is. */
+  forId: string
   ruleId: string
   zone: ZoneId
   raised: string
@@ -157,6 +163,23 @@ export interface Decision {
   ifApproved: string
   reversible: boolean
   status: 'open' | 'approved' | 'declined'
+}
+
+/**
+ * Something a person should know but does not have to act on.
+ * Together with questions and decisions these are the only three things
+ * that may land in the inbox.
+ */
+export interface Notice {
+  id: string
+  at: string
+  kind: 'budget' | 'guardrail' | 'goal'
+  agentId?: string
+  forId: string
+  title: string
+  detail: string
+  /** An optional one-press follow-up. Acknowledging is always possible. */
+  action?: string
 }
 
 /** Something an agent did on its own, inside its zone, that a human can inspect afterwards. */

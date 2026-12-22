@@ -6,7 +6,7 @@ import {
   Compass,
   Database,
   GitPullRequest,
-  Hand,
+  Inbox,
   KanbanSquare,
   Menu,
   Moon,
@@ -28,7 +28,7 @@ import { NewGoal } from './NewGoal'
 
 const nav = [
   { to: '/', label: 'Today', icon: Sparkles, end: true },
-  { to: '/decisions', label: 'Decisions', icon: Hand },
+  { to: '/inbox', label: 'Inbox', icon: Inbox },
   { to: '/goals', label: 'Goals', icon: Target },
   { to: '/board', label: 'Board', icon: KanbanSquare },
   { to: '/agents', label: 'Agents', icon: Bot },
@@ -61,7 +61,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [goalOpen, setGoalOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  const openDecisions = s.decisions.filter((d) => d.status === 'open').length
+  // The badge counts what waits for a person: decisions and questions. Notices never nag.
+  const waiting = s.decisions.filter((d) => d.status === 'open').length + s.work.filter((w) => w.status === 'needs-human' && !w.decisionId && w.ask).length
   const working = s.agents.filter((a) => a.state === 'working').length
 
   useEffect(() => setMenuOpen(false), [location.pathname])
@@ -109,8 +110,8 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               <n.icon size={16} strokeWidth={1.9} />
               <span className="flex-1">{n.label}</span>
-              {n.to === '/decisions' && openDecisions > 0 && (
-                <span className="rounded-full bg-human px-1.5 text-[11px] leading-[18px] font-semibold text-on-accent">{openDecisions}</span>
+              {n.to === '/inbox' && waiting > 0 && (
+                <span className="rounded-full bg-human px-1.5 text-[11px] leading-[18px] font-semibold text-on-accent">{waiting}</span>
               )}
             </NavLink>
           </li>

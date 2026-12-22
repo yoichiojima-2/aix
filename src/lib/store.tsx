@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as seed from '../data/mock'
-import type { Agent, Autonomy, Decision, Goal, Output, Rule, WorkItem, WorkStatus } from '../data/types'
+import type { Agent, Autonomy, Decision, Goal, Notice, Output, Rule, WorkItem, WorkStatus } from '../data/types'
 
 // One in-memory store for the whole prototype. It stands in for the API:
 // every mutation here is a call the real backend would expose.
@@ -30,6 +30,8 @@ interface Store {
   resolveDecision: (id: string, outcome: 'approved' | 'declined', optionLabel: string) => void
   rules: Rule[]
   toggleRule: (id: string) => void
+  notices: Notice[]
+  dismissNotice: (id: string) => void
   outputs: Output[]
   markRead: (id: string) => void
   openWorkKey: string | null
@@ -46,6 +48,7 @@ export interface Snapshot {
   work: WorkItem[]
   decisions: Decision[]
   rules: Rule[]
+  notices: Notice[]
   outputs: Output[]
 }
 
@@ -84,6 +87,8 @@ export function StoreProvider({
   const [decisions, setDecisions] = useState<Decision[]>(() => list(initial?.decisions, seed.decisions))
   const [rules, setRules] = useState<Rule[]>(() => list(initial?.rules, seed.rules))
   const [outputs, setOutputs] = useState<Output[]>(() => list(initial?.outputs, seed.outputs))
+  // Unlike the lists above, an empty saved list is meaningful here: every notice was acknowledged.
+  const [notices, setNotices] = useState<Notice[]>(() => (Array.isArray(initial?.notices) ? initial.notices : seed.notices))
   const [openWorkKey, openWork] = useState<string | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
 
@@ -97,8 +102,8 @@ export function StoreProvider({
   }, [theme])
 
   useEffect(() => {
-    onChange?.({ herdPaused, agents, goals, work, decisions, rules, outputs })
-  }, [onChange, herdPaused, agents, goals, work, decisions, rules, outputs])
+    onChange?.({ herdPaused, agents, goals, work, decisions, rules, notices, outputs })
+  }, [onChange, herdPaused, agents, goals, work, decisions, rules, notices, outputs])
 
   const toast = useCallback((text: string, tone: Toast['tone'] = 'ok') => {
     const id = toastId++
@@ -157,6 +162,8 @@ export function StoreProvider({
       },
       rules,
       toggleRule: (id) => setRules((list) => list.map((r) => (r.id === id && !r.locked ? { ...r, enabled: !r.enabled } : r))),
+      notices,
+      dismissNotice: (id) => setNotices((l) => l.filter((n) => n.id !== id)),
       outputs,
       markRead: (id) => setOutputs((list) => list.map((o) => (o.id === id ? { ...o, read: true } : o))),
       openWorkKey,
@@ -164,7 +171,7 @@ export function StoreProvider({
       toasts,
       toast,
     }),
-    [theme, herdPaused, agents, goals, work, decisions, rules, outputs, openWorkKey, toasts, toast],
+    [theme, herdPaused, agents, goals, work, decisions, rules, notices, outputs, openWorkKey, toasts, toast],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

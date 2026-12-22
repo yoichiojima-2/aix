@@ -10,11 +10,81 @@ a human. It is a personal agent, but for an organisation.
 
 The product is general. Nothing in it is specific to one company or one industry.
 
+## Where aix sits
+
+A control plane for agents is no longer a new idea. Before building, it is worth
+being exact about what already exists and what does not.
+
+**What exists (checked December 2026):**
+
+- **Open-source agent companies.** [Paperclip](https://github.com/paperclipai/paperclip)
+  (MIT) describes itself as open-source orchestration for teams of AI agents, with an
+  org chart, goals, ticket threads, budgets that pause, and review and approval stages.
+- **Vendor control planes.** Google's Gemini Enterprise Agent Platform gives each
+  agent [its own identity](https://docs.cloud.google.com/iam/docs/agent-identity-overview),
+  a runtime and a gateway. Microsoft's
+  [Entra Agent ID](https://learn.microsoft.com/en-us/entra/agent-id/whats-new-agent-id)
+  gives each agent a human sponsor and separate policies for acting for a user and
+  acting alone. These are sold to IT and are not open.
+- **Work trackers** now let an agent be assigned a ticket like a person.
+
+**The bet aix makes.** As far as we could find, none of the above puts governed
+data zones at the centre. Isolation between agents inside one company is left to
+whatever permissions the source systems already have. aix starts from the data: one zone per domain, one
+identity per agent, declared bridges, and approvals that fire only at a boundary.
+The board, the goals and the inbox are the visible half. The zones are what make
+it safe to leave agents alone.
+
+**What supports the bet.** The evidence comes from coding agents and from the
+vendor's own numbers, so it is a strong hint and not proof for office work:
+
+- People accept [93% of permission prompts](https://anthropic.com/engineering/claude-code-auto-mode)
+  anyway. A prompt per action is a ritual, not a control.
+- Sandboxing cut permission prompts by
+  [84%](https://anthropic.com/engineering/claude-code-sandboxing) in one vendor's
+  internal use.
+- The automated reviewer that replaces the human still missed
+  [17% of real overeager actions](https://anthropic.com/engineering/claude-code-auto-mode).
+  So the hard boundary has to be the layer that holds when everything else misses.
+
+**The strongest case against.** An open-source project already has the board, the
+org chart, budgets and approvals, and could add governed data faster than a new
+project can catch up on the rest. A company on Google Cloud gets the isolation
+parts natively. And nobody has yet shown that data zones cut approvals in work that
+is not coding. aix is worth building only if that last point turns out true, so the
+first milestone should measure it.
+
+### Borrowed on purpose
+
+- **An exception inbox, not a feed.** Three kinds of item, after
+  [LangChain's ambient agents](https://www.langchain.com/blog/introducing-ambient-agents):
+  notify, question, review. In aix: Know, Answer, Decide.
+- **A human sponsor for every agent**, and an agent that pauses when its sponsor
+  leaves, after Entra Agent ID.
+- **Budgets that pause.** A warning at 80% of the cap, a stop at 100%.
+- **Review between agents before a person**, with the original author never
+  reviewing its own work, and a person stepping in when agents cannot agree.
+- **One writer per work item.** Other agents review or advise. They do not write
+  the same thing in parallel.
+- **Self-improvement only through pull requests**, with guardrail code, tests and
+  the audit trail outside the agent's write access.
+
+### Avoided on purpose
+
+- **"Replace your staff."** aix gives people a herd to direct. It is not pitched as
+  a way to remove them.
+- **A manager agent as the control.** An agent supervising agents shares their blind
+  spots. Controls live in the platform: zones, the gateway, the rules.
+- **Approval prompts as the safety mechanism.** See the 93% above.
+- **A reviewer agent with no boundary under it.** The reviewer is one layer of three.
+- **An open marketplace of unreviewed skills.** Agent playbooks live in the
+  repository and change through review.
+
 ## Who uses it
 
 | Person | What they want | Where they spend time |
 | --- | --- | --- |
-| Owner or executive | Ten minutes a day, no surprises | Today, Decisions |
+| Owner or executive | Ten minutes a day, no surprises | Today, Inbox |
 | Department lead | Their goals moving, their agents behaving | Goals, Board, Agents |
 | Data or IT lead | To know what can see what | Data, Guardrails, Activity |
 | Everyone else | To answer a question from an agent quickly | Slack, Notion |
@@ -41,11 +111,14 @@ The product is general. Nothing in it is specific to one company or one industry
   freedom and a spending cap.
 - **Work item**: one piece of work toward a goal, owned by an agent or a person.
   Lanes: Queued, In progress, Peer check, Needs a person, Done.
-- **Agent**: an AI employee with a job, a manager, a home zone, tools and a budget.
+- **Agent**: an AI employee with a job, a human sponsor, a home zone, tools and a
+  budget. An agent never runs without a sponsor.
 - **Zone**: an isolated home for one domain's data (Finance, Sales, and so on).
 - **Bridge**: a declared, narrowed, read-only path for data between two zones.
-- **Decision**: something only a person should settle, with the rule that sent it,
-  a recommendation, the evidence and the options.
+- **Inbox item**: one of exactly three things. A **decision** (an agent wants to act
+  and a rule says a person approves first, with the rule, a recommendation, the
+  evidence and the options). A **question** (an agent is missing a fact or a
+  judgment and asks instead of guessing). A **notice** (worth knowing, nothing to do).
 - **Output**: a finished document a person may want to read. Reading is optional.
 - **Improvement**: a change to aix itself, proposed by the software engineer agent
   as a pull request.
@@ -81,8 +154,8 @@ Rules 2, 3 and 5 cannot be switched off.
   team, data, freedom and budget, then start it.
 - **Follow the work** (Board): every card, agent or human, with drag and drop and
   a drawer that explains plan, data touched, conversation and output.
-- **Decide** (Decisions): the short list, each with the rule that sent it.
-- **Manage the herd** (Agents): job, freedom, budget, what each can see, pause.
+- **Decide, answer, know** (Inbox): the short list, each item saying why it is there.
+- **Manage the herd** (Agents): job, sponsor, freedom, budget, what each can see, pause.
 - **Trust the data** (Data, Guardrails): zones, bridges, the catalog, who sees what.
 - **Watch** (Activity): runs, spend, and the audit trail.
 - **Improve** (Improve): the loop from noticed friction to a merged pull request.
@@ -97,7 +170,7 @@ buttons. The prototype exists to judge the experience first.
 | Step | Outcome |
 | --- | --- |
 | 0 | This prototype: the experience on mock data |
-| 1 | One zone, one agent, a real gateway, decisions answered from Slack |
+| 1 | One zone, one agent, a real gateway, decisions answered from Slack. Measure how many approvals the zone removes |
 | 2 | Two zones and one bridge, peer check, outputs in Notion |
 | 3 | The improvement loop: recorded runs, replay, pull requests |
 | 4 | Packaged as a cell that deploys into a first customer's own cloud |

@@ -57,7 +57,7 @@ export function WorkDrawer() {
               </div>
               <p className="mt-1 text-[13.5px] text-ink">{decision ? decision.recommendation : item.ask}</p>
               {decision ? (
-                <Link to={`/decisions?d=${decision.id}`} onClick={() => s.openWork(null)} className="btn btn-primary mt-3">
+                <Link to={`/inbox?i=${decision.id}`} onClick={() => s.openWork(null)} className="btn btn-primary mt-3">
                   Open the decision <ArrowUpRight size={14} />
                 </Link>
               ) : (

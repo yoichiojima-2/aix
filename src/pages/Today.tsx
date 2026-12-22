@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Check, Hand, Undo2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bell, Check, CircleHelp, Hand, Undo2 } from 'lucide-react'
 import { agentById, autoActions, humanById, me, ruleById, totals } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
@@ -27,7 +27,8 @@ export function Today() {
             <>
               The herd finished <b className="font-semibold text-ink">212 pieces of work</b> since yesterday evening.{' '}
               <b className="font-semibold text-human">
-                {open.length} {open.length === 1 ? 'decision needs' : 'decisions need'} a person
+                {open.length} {open.length === 1 ? 'decision' : 'decisions'}
+                {asks.length > 0 && ` and ${asks.length} ${asks.length === 1 ? 'question' : 'questions'}`} wait for a person
               </b>
               . Everything else stayed inside its guardrails.
             </>
@@ -40,11 +41,11 @@ export function Today() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <Section
-            title="Needs a decision"
-            hint="Only what the six rules send to a person"
+            title="Needs a person"
+            hint="Decisions first, then questions, then what is worth knowing"
             right={
-              <Link to="/decisions" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-2 hover:text-ink">
-                All decisions <ArrowRight size={13} />
+              <Link to="/inbox" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-ink-2 hover:text-ink">
+                Open the inbox <ArrowRight size={13} />
               </Link>
             }
           >
@@ -61,7 +62,7 @@ export function Today() {
             ) : (
               <div className="flex flex-col gap-3">
                 {open.map((d) => (
-                  <Link key={d.id} to={`/decisions?d=${d.id}`} className="card group block p-4 transition-shadow hover:shadow-pop">
+                  <Link key={d.id} to={`/inbox?i=${d.id}`} className="card group block p-4 transition-shadow hover:shadow-pop">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="chip chip-human">
                         <Hand size={11} /> {ruleById(d.ruleId).name}
@@ -86,14 +87,22 @@ export function Today() {
                 ))}
               </div>
             )}
-            {asks.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-[12.5px] text-ink-2">
-                <span className="muted">Waiting on others:</span>
+            {(asks.length > 0 || s.notices.length > 0) && (
+              <div className="card-flat mt-3 divide-y divide-line">
                 {asks.map((w) => (
-                  <button key={w.key} onClick={() => s.openWork(w.key)} className="inline-flex cursor-pointer items-center gap-1.5 hover:text-ink">
-                    <Avatar who={w.assignee} size={18} />
-                    <span className="underline-offset-2 hover:underline">{w.ask}</span>
-                  </button>
+                  <Link key={w.key} to={`/inbox?i=${w.key}`} className="row-hover flex items-center gap-2.5 px-4 py-2.5 text-[13.5px] first:rounded-t-xl last:rounded-b-xl">
+                    <CircleHelp size={14} className="shrink-0 text-human" />
+                    <span className="min-w-0 flex-1 truncate">{w.ask}</span>
+                    <span className="muted hidden shrink-0 text-[12px] sm:inline">question for</span>
+                    <Avatar who={w.assignee} size={20} />
+                  </Link>
+                ))}
+                {s.notices.map((n) => (
+                  <Link key={n.id} to={`/inbox?i=${n.id}`} className="row-hover flex items-center gap-2.5 px-4 py-2.5 text-[13.5px] first:rounded-t-xl last:rounded-b-xl">
+                    <Bell size={14} className="shrink-0 text-ink-3" />
+                    <span className="min-w-0 flex-1 truncate text-ink-2">{n.title}</span>
+                    <span className="muted hidden shrink-0 text-[12px] sm:inline">worth knowing</span>
+                  </Link>
                 ))}
               </div>
             )}

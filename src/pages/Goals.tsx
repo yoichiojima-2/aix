@@ -205,7 +205,7 @@ export function GoalDetail() {
               <span className="muted">cap {usd(g.budget.cap)}</span>
             </div>
             <Meter value={g.budget.spent} max={g.budget.cap} tone={g.budget.spent / g.budget.cap > 0.8 ? 'human' : 'agent'} />
-            <p className="muted mt-2 text-[12.5px]">Agents stop and tell {owner.name.split(' ')[0]} at 80% of the cap.</p>
+            <p className="muted mt-2 text-[12.5px]">{owner.name.split(' ')[0]} hears at 80%. Work on this goal pauses at 100%.</p>
           </div>
 
           <div className="card p-4">

@@ -1,7 +1,7 @@
-import { Outlet, Route, Routes } from 'react-router-dom'
+import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { Shell } from './components/Shell'
 import { Today } from './pages/Today'
-import { Decisions } from './pages/Decisions'
+import { Inbox } from './pages/Inbox'
 import { GoalDetail, Goals } from './pages/Goals'
 import { Board } from './pages/Board'
 import { AgentDetail, Agents } from './pages/Agents'
@@ -16,7 +16,7 @@ import { Floor } from './directions/Floor'
 
 export const routes = [
   '/',
-  '/decisions',
+  '/inbox',
   '/goals',
   '/goals/g-dso',
   '/board',
@@ -48,7 +48,8 @@ export function App() {
       <Route path="/directions/floor" element={<Floor />} />
       <Route element={<InShell />}>
         <Route path="/" element={<Today />} />
-        <Route path="/decisions" element={<Decisions />} />
+        <Route path="/inbox" element={<Inbox />} />
+        <Route path="/decisions" element={<Navigate to="/inbox" replace />} />
         <Route path="/goals" element={<Goals />} />
         <Route path="/goals/:id" element={<GoalDetail />} />
         <Route path="/board" element={<Board />} />

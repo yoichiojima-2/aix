@@ -36,7 +36,7 @@ export function Agents() {
     <>
       <PageHeader
         title="Agents"
-        lead="Your AI employees. Each has a job, a manager, a zone it lives in and a budget. Squares are agents, circles are people."
+        lead="Your AI employees. Each has a job, a human sponsor, a zone it lives in and a budget. Squares are agents, circles are people."
       />
       <div className="card mb-6 grid grid-cols-2 gap-5 p-5 md:grid-cols-4">
         <Stat label="On the team" value={s.agents.length} sub={`${s.agents.filter((a) => a.state === 'working').length} working right now`} />
@@ -80,7 +80,7 @@ export function Agents() {
               <div className="mt-3 flex items-center justify-between gap-2 text-[12px]">
                 <AutonomyDial value={a.autonomy} compact />
                 <span className="muted inline-flex items-center gap-1.5">
-                  Reports to <Avatar who={{ kind: 'human', id: a.managerId }} size={18} />
+                  Sponsor <Avatar who={{ kind: 'human', id: a.sponsorId }} size={18} />
                 </span>
               </div>
             </Link>
@@ -105,7 +105,7 @@ export function AgentDetail() {
       </div>
     )
   }
-  const manager = humanById(a.managerId)
+  const sponsor = humanById(a.sponsorId)
   const paused = a.state === 'paused'
   const reads = datasets.filter((d) => d.readers.includes(a.id))
   const viaBridge = reads.filter((d) => d.zone !== a.zone)
@@ -124,7 +124,7 @@ export function AgentDetail() {
             <ZoneChip zone={a.zone} />
           </div>
           <div className="text-[14px] text-ink-2">
-            {a.role} · reports to {manager.name}
+            {a.role} · sponsored by {sponsor.name}
           </div>
           <div className="mt-1.5 text-[13px]">
             <StateLine a={a} />
@@ -216,6 +216,19 @@ export function AgentDetail() {
             </div>
           </div>
           <div className="card p-4">
+            <div className="eyebrow mb-3">Sponsor</div>
+            <div className="flex items-center gap-2.5">
+              <Avatar who={{ kind: 'human', id: sponsor.id }} size={28} />
+              <div className="min-w-0">
+                <div className="truncate text-[13.5px] font-medium">{sponsor.name}</div>
+                <div className="muted truncate text-[12px]">{sponsor.title}</div>
+              </div>
+            </div>
+            <p className="muted mt-2.5 text-[12.5px]">
+              Accountable for what {a.name} does. If {sponsor.name.split(' ')[0]} changes role or leaves, {a.name} pauses until a new sponsor is named.
+            </p>
+          </div>
+          <div className="card p-4">
             <div className="eyebrow mb-3">Tools it may use</div>
             <ul className="flex flex-col gap-2">
               {a.tools.map((t) => (
@@ -233,6 +246,9 @@ export function AgentDetail() {
               <span className="muted">cap {usd(a.budgetMonth)}</span>
             </div>
             <Meter value={a.costMonth} max={a.budgetMonth} tone={a.costMonth / a.budgetMonth > 0.8 ? 'human' : 'agent'} />
+            <p className="muted mt-2 text-[12.5px]">
+              {sponsor.name.split(' ')[0]} hears at 80%. {a.name} pauses by itself at 100% until the cap is raised.
+            </p>
             <div className="muted mt-3 text-[12.5px]">Model: {a.model}</div>
             <div className="muted text-[12.5px]">Identity: its own service account, no shared keys</div>
           </div>

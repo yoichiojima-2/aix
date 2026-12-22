@@ -34,17 +34,17 @@ npm test           # render every screen and walk the core flows
 | Screen | What it shows |
 | --- | --- |
 | **Today** | What needs a person, how the goals are doing, and what the herd did without you |
-| **Decisions** | The short list only a person should settle, each with the rule that sent it there |
+| **Inbox** | The only three things that may interrupt a person: a decision, a question, or something worth knowing |
 | **Goals** | Outcomes with a measure, a team, a level of freedom and a budget. Try **New goal** |
 | **Board** | Every piece of work, agent or human, in five lanes. Drag cards, click one for the full story |
-| **Agents** | The AI employees: job, manager, freedom, budget, what each can see |
+| **Agents** | The AI employees: job, human sponsor, freedom, budget, what each can see |
 | **Data** | Zones, the bridges between them, and the governed catalog |
 | **Guardrails** | The six rules that decide what reaches a person, and who can see what |
 | **Activity** | Runs, spend and the audit trail |
 | **Improve** | How aix fixes itself through pull requests |
 | **Connections** | Slack, Notion, GitHub and Google Cloud |
 
-Things to try: settle a decision, start a new goal from the top bar, drag a card on
+Things to try: settle a decision, answer a question in one press, start a new goal from the top bar, drag a card on
 the board, change an agent's freedom, press **Pause all**, switch to dark mode.
 
 ## Two ideas the design rests on
@@ -71,7 +71,8 @@ same data, under **UI directions** in the sidebar.
 
 ## Docs
 
-- [Product outline](docs/product.md): principles, objects, the six rules, roadmap
+- [Product outline](docs/product.md): where aix sits among what exists, principles,
+  objects, the six rules, roadmap
 - [Architecture outline](docs/architecture.md): Google Cloud design, the isolation
   model, the agent runtime, Slack, Notion and the GitHub improvement loop
 - [Playground on Google Cloud](terraform/README.md): Terraform for a folder with one

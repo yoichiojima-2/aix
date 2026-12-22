@@ -26,11 +26,30 @@ describe('every screen renders on mock data', () => {
 
 describe('core flows', () => {
   it('a decision can be settled and leaves the open list', () => {
-    renderAt('/decisions?d=dec-1')
-    expect(screen.getByText('Open · 3')).toBeTruthy()
+    renderAt('/inbox?i=dec-1')
+    expect(screen.getByText('Decide · 3')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: /Confirm: Approve the 60-day plan/ }))
-    expect(screen.getByText('Open · 2')).toBeTruthy()
+    expect(screen.getByText('Decide · 2')).toBeTruthy()
     expect(screen.getByText(/You approved this just now/)).toBeTruthy()
+  })
+
+  it('a question can be answered with one press and leaves the inbox', () => {
+    renderAt('/inbox?i=SAL-63')
+    expect(screen.getByText('Answer · 3')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Tier B' }))
+    expect(screen.getByText('Answer · 2')).toBeTruthy()
+  })
+
+  it('a notice can be acknowledged', () => {
+    renderAt('/inbox?i=n-budget')
+    expect(screen.getByText('Know · 3')).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Got it/ }))
+    expect(screen.getByText('Know · 2')).toBeTruthy()
+  })
+
+  it('the old decisions address still lands on the inbox', () => {
+    renderAt('/decisions')
+    expect(screen.getByRole('heading', { name: 'Inbox' })).toBeTruthy()
   })
 
   it('a card on the board opens the work drawer', () => {

@@ -67,6 +67,18 @@ Consequences:
 - **The sealed zone.** Some data (employee records) gets a zone with no agents and
   no bridges until the company decides otherwise.
 
+### Three layers before a person
+
+1. **The boundary.** Zone, identity and sandbox. Deterministic, enforced by the
+   cloud, and built to fail closed.
+2. **An automated check.** The gateway's rules, and a peer check by a second agent
+   that starts from a clean context and never reviews its own work.
+3. **A person**, for the short list below.
+
+Automated reviewers miss things: one vendor reports its reviewer missing
+[17% of real overeager actions](https://anthropic.com/engineering/claude-code-auto-mode).
+That is acceptable only because layer 1 does not depend on layer 2 being right.
+
 ### What still needs a person
 
 | Trigger | Example | Why isolation is not enough |
@@ -114,6 +126,8 @@ engine and own the layer above it.
   identity, durable pause and resume, and a clean event stream soonest.
 - **Models** are reached only through the gateway, so the model can change per
   agent without touching agent code.
+- **Agents sleep until woken.** No polling. A run starts for assigned work, a reply
+  from a person, or a schedule.
 - **Long work** is durable: a run is a sequence of recorded steps, so a restart or
   a pause for a decision resumes from the last step instead of starting over.
 - **Peer check.** A finished piece of work goes to a second agent, chosen from a
@@ -123,9 +137,24 @@ engine and own the layer above it.
 
 - **Slack.** Decisions arrive as one message per decision in a channel per zone,
   with the options as buttons. A reply in the thread goes back to the agent. A daily
-  digest replaces status pings.
+  digest replaces status pings. Agents work in channels and not in direct messages,
+  so every exchange is on the record.
 - **Notion.** Outputs land in one database, each page linked back to its work item
   and evidence. Comments on a page return to the agent as feedback.
+
+Two limits shape the integrations:
+
+- **Slack throttles history reads for some apps.** Commercially distributed apps
+  outside the Slack Marketplace get
+  [one request a minute](https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps)
+  on `conversations.history` and `conversations.replies`. Apps a customer builds for
+  itself are not affected. So aix should rely on events pushed by Slack, keep its own
+  copy of the threads it takes part in, and ship as an app each customer installs as
+  its own.
+- **Notion allows about three requests a second** per connection on most plans, with
+  [size limits per request](https://developers.notion.com/reference/request-limits).
+  That is fine for review pages and too slow for bulk output. Large artefacts stay in
+  the zone's storage, and the Notion page carries a summary and a link.
 - **The web app.** The same decisions, plus everything the other two cannot show:
   the board, the data map, the guardrails and the audit trail.
 
@@ -147,8 +176,14 @@ repository and improve through the same loop.
 
 ## Safety controls beyond isolation
 
-- **Budgets.** A monthly cap per agent and per goal. Agents stop at 80% and tell
-  the owner.
+- **Sponsors.** Every agent has a named person accountable for it. When the sponsor
+  changes role or leaves, the agent pauses until a new one is named, so no agent is
+  left running for nobody.
+- **Two modes of acting.** An agent working toward a goal acts alone, with its own
+  identity and its zone's limits. An agent doing something for a specific person
+  never gets more than that person could do.
+- **Budgets.** A monthly cap per agent and per goal. The sponsor hears at 80%. Work
+  pauses at 100% until the cap is raised.
 - **Kill switches.** Per agent, per zone, and global. A pause parks work in flight
   and resumes from the same step.
 - **Evaluation before promotion.** An agent moves up a freedom level on evidence,
@@ -175,3 +210,7 @@ platform project, and one project per zone with its data set and agent identity.
    support?
 3. How strict should the default money limits be per zone?
 4. Does the first version need Level 4 (act across bridges) at all?
+5. Build on an existing open-source control plane and add the data zones, or stay a
+   separate project? Undecided.
+6. A goal such as "prepare the quarterly review" needs data from several zones. Is
+   that one agent with bridges, or one agent per zone handing over summaries?

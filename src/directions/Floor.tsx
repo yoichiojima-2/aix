@@ -37,10 +37,10 @@ export function Floor() {
     }
     if (sel.kind === 'agent') {
       const a = s.agents.find((x) => x.id === sel.id)!
-      return (kind === 'goal' && goalsOf(a.id).includes(id)) || (kind === 'zone' && a.zone === id) || (kind === 'human' && a.managerId === id)
+      return (kind === 'goal' && goalsOf(a.id).includes(id)) || (kind === 'zone' && a.zone === id) || (kind === 'human' && a.sponsorId === id)
     }
     if (sel.kind === 'zone') return (kind === 'agent' && s.agents.find((a) => a.id === id)?.zone === sel.id) || (kind === 'goal' && s.goals.find((g) => g.id === id)?.zone === sel.id)
-    if (sel.kind === 'human') return (kind === 'goal' && s.goals.find((g) => g.id === id)?.ownerId === sel.id) || (kind === 'agent' && s.agents.find((a) => a.id === id)?.managerId === sel.id)
+    if (sel.kind === 'human') return (kind === 'goal' && s.goals.find((g) => g.id === id)?.ownerId === sel.id) || (kind === 'agent' && s.agents.find((a) => a.id === id)?.sponsorId === sel.id)
     return false
   }
   const dim = (kind: NonNullable<Sel>['kind'], id: string) => (related(kind, id) ? 1 : 0.18)
@@ -205,7 +205,7 @@ export function Floor() {
                 {waitingAgents.map((a) => {
                   const d = s.decisions.find((x) => x.agentId === a.id && x.status === 'open')
                   return (
-                    <Link key={a.id} to={d ? `/decisions?d=${d.id}` : '/decisions'} className="block rounded-xl border border-human/40 bg-human-soft p-3 hover:opacity-90">
+                    <Link key={a.id} to={d ? `/inbox?i=${d.id}` : '/inbox'} className="block rounded-xl border border-human/40 bg-human-soft p-3 hover:opacity-90">
                       <div className="flex items-center gap-2 text-[12.5px] font-semibold text-human">
                         <Hand size={13} /> {a.name} is waiting
                       </div>
@@ -270,7 +270,7 @@ export function Floor() {
                 </div>
               </div>
               <p className="mt-3 text-[13.5px] text-ink-2">
-                Owns {s.goals.filter((g) => g.ownerId === selHuman.id).length} goals and manages {s.agents.filter((a) => a.managerId === selHuman.id).length} agents.
+                Owns {s.goals.filter((g) => g.ownerId === selHuman.id).length} goals and manages {s.agents.filter((a) => a.sponsorId === selHuman.id).length} agents.
               </p>
             </>
           )}

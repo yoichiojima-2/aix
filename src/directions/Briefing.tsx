@@ -127,7 +127,7 @@ export function Briefing() {
                         >
                           <Check size={14} /> {d.options.find((x) => x.recommended)?.label ?? 'Approve'}
                         </button>
-                        <Link to={`/decisions?d=${d.id}`} className="btn">
+                        <Link to={`/inbox?i=${d.id}`} className="btn">
                           See the evidence <ArrowUpRight size={14} />
                         </Link>
                       </div>
