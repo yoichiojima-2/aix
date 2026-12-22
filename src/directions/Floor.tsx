@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link } from '../lib/nav'
-import { ArrowLeft, Hand } from 'lucide-react'
+import { ChevronLeft, Hand } from 'lucide-react'
 import { humans, zones } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt } from '../lib/goal'
-import { Avatar, cx, zoneColor } from '../components/ui'
+import { Aurora, sigil } from '../components/art'
+import { Avatar, Dot, cx, zoneColor } from '../components/ui'
 
 // Direction C: a live map. People on top, goals under them, agents under the
 // goals, data zones at the bottom. Lines show who is working for what, and
@@ -53,21 +54,32 @@ export function Floor() {
   const selHuman = sel?.kind === 'human' ? humans.find((h) => h.id === sel.id) : null
 
   return (
-    <div data-theme="dark" className="flex h-full flex-col bg-bg text-ink">
-      <header className="flex h-[52px] shrink-0 items-center gap-3 border-b border-line px-4 lg:px-6">
-        <Link to="/directions" className="btn btn-ghost h-8 px-2">
-          <ArrowLeft size={15} /> Directions
+    <div className="stage vt-page relative flex h-full flex-col">
+      <Aurora className="opacity-25" />
+      <header className="relative z-10 flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 lg:px-6">
+        <Link to="/directions" dir="back" className="muted inline-flex h-9 items-center gap-0.5 rounded-full pr-3 pl-1 text-[14px] font-medium hover:bg-surface-2 hover:text-ink">
+          <ChevronLeft size={18} /> Directions
         </Link>
-        <span className="chip chip-agent">Direction C · Floor</span>
-        <span className="muted hidden text-[12.5px] sm:inline">A live map of people, goals, agents and data</span>
-        <span className="ml-auto inline-flex items-center gap-2 text-[12.5px] text-ink-2">
-          <span className="live-dot size-2 rounded-full bg-ok" /> Live
+        <span className="ml-auto inline-flex items-center gap-2 text-[13px] text-ink-2">
+          <Dot tone={s.herdPaused ? 'bad' : 'ok'} live={!s.herdPaused} /> {s.herdPaused ? 'Paused' : 'Live'}
         </span>
+        <span className="chip chip-agent">C · Floor</span>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="min-h-0 min-w-0 flex-1 overflow-auto p-3 lg:p-6">
-          <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-full max-h-[760px] w-full min-w-[820px]" role="img" aria-label="Live map of the company">
+      <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="no-scrollbar h-[50dvh] min-w-0 shrink-0 overflow-auto p-3 lg:h-auto lg:flex-1 lg:shrink lg:p-6">
+          <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-full max-h-[760px] w-auto min-w-[760px] lg:w-full" role="img" aria-label="Live map of the company">
+            <defs>
+              {s.agents.map((a) => {
+                const g = sigil(a.id)
+                return (
+                  <linearGradient key={a.id} id={`fl-${a.id}`} x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor={g.from} />
+                    <stop offset="1" stopColor={g.to} />
+                  </linearGradient>
+                )
+              })}
+            </defs>
             {[
               ['People', Y.human],
               ['Goals', Y.goal],
@@ -144,11 +156,11 @@ export function Floor() {
               const risk = g.health !== 'on-track'
               return (
                 <g key={g.id} transform={`translate(${gx(g.id) - 82},${Y.goal - 36})`} opacity={dim('goal', g.id)} className="cursor-pointer" onClick={() => pick('goal', g.id)}>
-                  <rect width={164} height={72} rx={12} fill="var(--surface)" stroke={sel?.id === g.id ? 'var(--ink)' : risk ? 'var(--human)' : 'var(--line-strong)'} strokeWidth={sel?.id === g.id ? 2 : 1.2} />
+                  <rect width={164} height={72} rx={16} fill="var(--surface)" stroke={sel?.id === g.id ? 'var(--ink)' : risk ? 'var(--human)' : 'var(--line-strong)'} strokeWidth={sel?.id === g.id ? 2 : 1.2} />
                   <text x={12} y={22} fontSize="11.5" fill="var(--ink-2)">
                     {short(g.metric.label, 25)}
                   </text>
-                  <text x={12} y={48} fontSize="20" fontWeight={600} fill="var(--ink)">
+                  <text x={12} y={50} fontSize="27" fontFamily="var(--font-display)" fill="var(--ink)">
                     {fmt(g.metric.now, g.metric.unit)}
                   </text>
                   <circle cx={146} cy={41} r={4.5} fill={risk ? 'var(--human)' : 'var(--ok)'}>
@@ -173,8 +185,8 @@ export function Floor() {
               return (
                 <g key={a.id} transform={`translate(${ax(a.id)},${Y.agent})`} opacity={dim('agent', a.id)} className="cursor-pointer" onClick={() => pick('agent', a.id)}>
                   {waiting && <rect x={-29} y={-29} width={58} height={58} rx={17} fill="none" stroke="var(--human)" strokeWidth={2} className="live-dot" style={{ transformOrigin: 'center', transformBox: 'fill-box' }} />}
-                  <rect x={-22} y={-22} width={44} height={44} rx={13} fill={paused ? 'var(--surface-3)' : 'var(--agent)'} stroke={sel?.id === a.id ? 'var(--ink)' : 'none'} strokeWidth={2} />
-                  <text textAnchor="middle" y={6} fontSize="17" fontWeight={600} fill={paused ? 'var(--ink-3)' : '#14142e'}>
+                  <rect x={-22} y={-22} width={44} height={44} rx={13} fill={paused ? 'var(--surface-3)' : `url(#fl-${a.id})`} stroke={sel?.id === a.id ? 'var(--ink)' : 'none'} strokeWidth={2} />
+                  <text textAnchor="middle" y={8} fontSize="26" fontFamily="var(--font-display)" fill={paused ? 'var(--ink-3)' : '#fff'}>
                     {a.name[0]}
                   </text>
                   <text textAnchor="middle" y={40} fontSize="12" fontWeight={600} fill="var(--ink)">
@@ -196,16 +208,17 @@ export function Floor() {
           </svg>
         </div>
 
-        <aside className="w-full shrink-0 overflow-y-auto border-t border-line p-5 lg:w-[320px] lg:border-t-0 lg:border-l">
+        <aside key={sel ? sel.kind + sel.id : 'none'} className="rise min-h-0 w-full flex-1 overflow-y-auto border-t border-line p-5 lg:w-[340px] lg:flex-none lg:border-t-0 lg:border-l">
           {!sel && (
             <>
               <div className="eyebrow mb-3">Needs a person</div>
+              <h2 className="font-display mb-4 text-[26px] leading-[1.1]">{waitingAgents.length === 0 ? 'Every line is flowing' : `${waitingAgents.length} ${waitingAgents.length === 1 ? 'agent is' : 'agents are'} waiting`}</h2>
               {waitingAgents.length === 0 && <p className="muted text-[13px]">Nothing. Every line on the map is flowing.</p>}
               <div className="flex flex-col gap-2.5">
                 {waitingAgents.map((a) => {
                   const d = s.decisions.find((x) => x.agentId === a.id && x.status === 'open')
                   return (
-                    <Link key={a.id} to={d ? `/inbox?i=${d.id}` : '/inbox'} className="block rounded-xl border border-human/40 bg-human-soft p-3 hover:opacity-90">
+                    <Link key={a.id} to={d ? `/inbox/${d.id}` : '/inbox'} dir="forward" className="press block rounded-[20px] border border-human/40 bg-human-soft p-4">
                       <div className="flex items-center gap-2 text-[12.5px] font-semibold text-human">
                         <Hand size={13} /> {a.name} is waiting
                       </div>
@@ -214,17 +227,17 @@ export function Floor() {
                   )
                 })}
               </div>
-              <p className="muted mt-5 text-[12.5px]">
-                Select anything on the map to see what it is connected to. Moving lines are agents at work. An amber ring is an agent waiting for a person.
+              <p className="muted mt-5 text-[13.5px] leading-snug">
+                Tap anything on the map to see what it is connected to. Moving lines are agents at work. A saffron ring is an agent waiting for a person. On a phone, drag the map to look around.
               </p>
             </>
           )}
           {selGoal && (
             <>
               <div className="eyebrow mb-2">Goal</div>
-              <h2 className="text-[16px] leading-snug font-semibold">{selGoal.title}</h2>
+              <h2 className="font-display text-[26px] leading-[1.1]">{selGoal.title}</h2>
               <p className="mt-2 text-[13.5px] text-ink-2">{selGoal.note}</p>
-              <Link to={`/goals/${selGoal.id}`} className="btn mt-4">
+              <Link to={`/goals/${selGoal.id}`} dir="forward" className="btn btn-primary mt-4">
                 Open the goal
               </Link>
             </>
@@ -243,7 +256,7 @@ export function Floor() {
               <div className={cx('mt-3 text-[13px]', selAgent.state === 'waiting' && 'text-human')}>
                 {selAgent.state === 'working' ? `Working on ${selAgent.currentWork}` : selAgent.state === 'waiting' ? `Waiting for a person on ${selAgent.currentWork}` : selAgent.state === 'paused' ? 'Paused' : 'Idle'}
               </div>
-              <Link to={`/agents/${selAgent.id}`} className="btn mt-4">
+              <Link to={`/agents/${selAgent.id}`} dir="forward" className="btn btn-primary mt-4">
                 Open the agent
               </Link>
             </>
@@ -254,7 +267,7 @@ export function Floor() {
               <h2 className="text-[16px] font-semibold">{selZone.name}</h2>
               <div className="mono muted mt-0.5">{selZone.project}</div>
               <p className="mt-2 text-[13.5px] text-ink-2">{selZone.summary}</p>
-              <Link to="/data" className="btn mt-4">
+              <Link to="/data" dir="forward" className="btn btn-primary mt-4">
                 Open the data map
               </Link>
             </>
@@ -270,8 +283,11 @@ export function Floor() {
                 </div>
               </div>
               <p className="mt-3 text-[13.5px] text-ink-2">
-                Owns {s.goals.filter((g) => g.ownerId === selHuman.id).length} goals and manages {s.agents.filter((a) => a.sponsorId === selHuman.id).length} agents.
+                Owns {s.goals.filter((g) => g.ownerId === selHuman.id).length} goals and sponsors {s.agents.filter((a) => a.sponsorId === selHuman.id).length} agents.
               </p>
+              <Link to={`/people/${selHuman.id}`} dir="forward" className="btn btn-primary mt-4">
+                Open the person
+              </Link>
             </>
           )}
         </aside>

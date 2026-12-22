@@ -112,13 +112,13 @@ export function Today() {
             ) : (
               <>
                 {open.length > 0 && (
-                  <div className="no-scrollbar stagger -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-2 lg:overflow-visible lg:px-0 xl:grid-cols-3">
+                  <div className="no-scrollbar stagger -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:-mx-2 lg:px-2">
                     {open.map((d) => (
                       <Link
                         key={d.id}
                         to={`/inbox/${d.id}`}
                         dir="forward"
-                        className="card press lift relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden p-5 sm:w-[60%] lg:w-auto"
+                        className="card press relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden p-5 sm:w-[340px] lg:snap-start"
                       >
                         <span className="absolute inset-x-0 top-0 h-1 bg-human-bright" />
                         <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-human">

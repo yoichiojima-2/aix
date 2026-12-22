@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router-dom'
 import {
   Activity,
@@ -57,16 +57,18 @@ const tertiary: NavItem[] = [
 ]
 
 export function Logo({ size = 26 }: { size?: number }) {
+  // Each copy needs its own gradient id: a hidden copy would otherwise blank the visible one.
+  const id = useId().replace(/:/g, '')
   return (
     <span className="inline-flex items-center gap-2">
       <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden>
         <defs>
-          <linearGradient id="aix-logo" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="#8f7dff" />
             <stop offset="1" stopColor="#4a36e0" />
           </linearGradient>
         </defs>
-        <rect width="28" height="28" rx="9" fill="url(#aix-logo)" />
+        <rect width="28" height="28" rx="9" fill={`url(#${id})`} />
         <circle cx="9.5" cy="10.5" r="2.6" fill="#fff" />
         <circle cx="18.5" cy="10.5" r="2.6" fill="#fff" opacity=".6" />
         <circle cx="14" cy="18.5" r="2.6" fill="#ffc069" />
@@ -282,7 +284,7 @@ function TabBar({ waiting, onMore, moreActive }: { waiting: number; onMore: () =
       className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 lg:hidden"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', viewTransitionName: 'tabbar' }}
     >
-      <div className="glass pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between rounded-[28px] border border-line p-1.5 shadow-pop">
+      <div className="glass-strong pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between rounded-[28px] border border-line p-1.5 shadow-pop">
         {primary.map((n) => (
           <NavLink
             key={n.to}
@@ -343,6 +345,8 @@ export function Shell({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     mainRef.current?.scrollTo?.(0, 0)
+    // Keep the keyboard on the page, so arrow keys and Page Down scroll it.
+    mainRef.current?.focus?.({ preventScroll: true })
   }, [location.pathname])
 
   useEffect(() => {
@@ -416,7 +420,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <main ref={mainRef} className="vt-page min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+        <main ref={mainRef} tabIndex={-1} className="vt-page min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none">
           <div key={location.pathname} className={cx(enter.current, 'mx-auto w-full max-w-[1180px] px-4 pt-[76px] pb-36 lg:px-10 lg:pt-2 lg:pb-20')}>
             {s.herdPaused && (
               <div className="pop-in mb-5 flex items-center justify-center gap-2 rounded-2xl bg-bad-soft px-4 py-3 text-center text-[13.5px] font-medium text-bad">

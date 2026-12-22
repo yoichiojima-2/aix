@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from '../lib/nav'
-import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Hand } from 'lucide-react'
+import { ArrowUp, ArrowUpRight, Check, ChevronLeft, Hand } from 'lucide-react'
 import { agentById, humanById, me, ruleById } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
-import { Avatar, Meter, Sparkline, cx, dueText, healthChip } from '../components/ui'
+import { Link } from '../lib/nav'
+import { Aurora, GoalPlate, HerdField } from '../components/art'
+import { Avatar, Dot, Meter, cx, dueText, healthChip } from '../components/ui'
 
 // Direction B: conversation first. The company is something you talk to.
 // The feed carries the same decisions, goals and outputs as the board,
@@ -19,13 +20,15 @@ function Bubble({ m }: { m: Msg }) {
     <div className={cx('rise flex gap-3', mine && 'justify-end')}>
       {!mine &&
         (agent ? (
-          <Avatar who={{ kind: 'agent', id: m.from }} size={30} />
+          <Link to={`/agents/${m.from}`} dir="forward" className="press shrink-0 self-start">
+            <Avatar who={{ kind: 'agent', id: m.from }} size={34} />
+          </Link>
         ) : (
-          <span className="inline-flex size-[30px] shrink-0 items-center justify-center rounded-[28%] bg-ink text-[13px] font-semibold text-bg">a</span>
+          <span className="font-display inline-flex size-[34px] shrink-0 items-center justify-center rounded-[30%] bg-ink text-[20px] text-bg italic">a</span>
         ))}
-      <div className={cx('min-w-0', mine ? 'max-w-[80%]' : 'flex-1')}>
-        {!mine && <div className="mb-1 text-[12.5px] font-semibold">{agent ? `${agentById(m.from).name} · ${agentById(m.from).role}` : 'aix'}</div>}
-        <div className={cx('text-[14.5px] leading-relaxed', mine ? 'rounded-2xl rounded-br-md bg-ink px-4 py-2.5 text-bg' : 'text-ink')}>{m.body}</div>
+      <div className={cx('min-w-0', mine ? 'max-w-[84%]' : 'flex-1')}>
+        {!mine && <div className="mb-1 text-[13px] font-semibold">{agent ? `${agentById(m.from).name} · ${agentById(m.from).role}` : 'aix'}</div>}
+        <div className={cx('text-[16px] leading-relaxed', mine ? 'rounded-[22px] rounded-br-md bg-ink px-4 py-2.5 text-bg' : 'text-ink')}>{m.body}</div>
       </div>
     </div>
   )
@@ -46,62 +49,72 @@ const canned: Record<string, { from: string; text: string }> = {
   },
 }
 
+const prompts = ['Why is plywood still at risk?', 'How is cash collection going?', 'Set a goal: win back lapsed customers']
+
 export function Briefing() {
   const s = useStore()
   const open = s.decisions.filter((d) => d.status === 'open')
   const [extra, setExtra] = useState<Msg[]>([])
+  const [typing, setTyping] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const first = humanById(me).name.split(' ')[0]
 
   useEffect(() => {
-    if (extra.length) end.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
-  }, [extra.length])
+    if (extra.length || typing) end.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
+  }, [extra.length, typing])
 
   const ask = (text: string) => {
-    if (!text.trim()) return
-    const key = /plywood|stock|supplier/i.test(text) ? 'plywood' : /cash|paid|invoice|money/i.test(text) ? 'cash' : 'default'
-    setExtra((x) => [...x, { from: 'me', body: text.trim() }])
+    const t = text.trim()
+    if (!t) return
     setDraft('')
-    setTimeout(() => setExtra((x) => [...x, { from: canned[key].from, body: canned[key].text }]), 700)
+    const goal = t.match(/^set a goal:?\s*(.+)$/i)
+    if (goal) {
+      setExtra((x) => [...x, { from: 'me', body: t }, { from: 'aix', body: 'Here is how I would plan that. Change anything before it starts.' }])
+      s.composeGoal(goal[1].charAt(0).toUpperCase() + goal[1].slice(1))
+      return
+    }
+    const key = /plywood|stock|supplier/i.test(t) ? 'plywood' : /cash|paid|invoice|money/i.test(t) ? 'cash' : 'default'
+    setExtra((x) => [...x, { from: 'me', body: t }])
+    setTyping(canned[key].from)
+    setTimeout(() => {
+      setTyping(null)
+      setExtra((x) => [...x, { from: canned[key].from, body: canned[key].text }])
+    }, 900)
   }
 
   return (
-    <div className="flex h-full flex-col bg-bg">
-      <header className="flex h-[52px] shrink-0 items-center gap-3 border-b border-line px-4 lg:px-6">
-        <Link to="/directions" className="btn btn-ghost h-8 px-2">
-          <ArrowLeft size={15} /> Directions
+    <div className="vt-page relative flex h-full flex-col bg-bg">
+      <header className="glass absolute inset-x-0 top-0 z-20 flex h-14 items-center gap-2 border-b border-line px-3 lg:px-6">
+        <Link to="/directions" dir="back" className="muted inline-flex h-9 items-center gap-0.5 rounded-full pr-3 pl-1 text-[14px] font-medium hover:bg-surface-2 hover:text-ink">
+          <ChevronLeft size={18} /> Directions
         </Link>
-        <span className="chip chip-agent">Direction B · Briefing</span>
-        <span className="muted hidden text-[12.5px] sm:inline">Conversation first: you talk to the company</span>
+        <span className="chip chip-agent ml-auto">B · Briefing</span>
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className="mx-auto flex max-w-[720px] flex-col gap-7 px-4 py-8">
-            <div className="text-center">
-              <div className="muted text-[12.5px]">Tuesday 22 December</div>
-              <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.025em]">Good morning, {first}.</h1>
-            </div>
-
-            <Bubble
-              m={{
-                from: 'aix',
-                body: (
-                  <>
-                    Overnight the company finished <b>212 pieces of work</b> without anyone being asked. Cash collection is 8% ahead of plan and quotes
-                    are going out in 2.6 hours.{' '}
-                    {open.length > 0 ? (
-                      <>
-                        <b>{open.length === 1 ? 'One thing needs' : `${open.length} things need`} a person today.</b>
-                      </>
-                    ) : (
-                      <b>Nothing needs you today.</b>
-                    )}
-                  </>
-                ),
-              }}
-            />
+        <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="mx-auto flex max-w-[720px] flex-col gap-7 px-4 pt-[72px] pb-8">
+            <section className="stage grain relative overflow-hidden rounded-[32px]">
+              <Aurora className="opacity-80" />
+              <HerdField seed="briefing" className="absolute inset-0 size-full opacity-60" waiting={open.length} paused={s.herdPaused} />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/40 to-transparent" />
+              <div className="stagger relative flex min-h-[300px] flex-col justify-end p-6 lg:p-8">
+                <div className="eyebrow text-ink-2">Tuesday 22 December</div>
+                <h1 className="h-hero mt-2">
+                  Good morning, <em>{first}.</em>
+                </h1>
+                <p className="mt-3 text-[17px] leading-relaxed text-ink-2">
+                  Overnight the company finished <span className="text-ink">212 pieces of work</span> without anyone being asked. Cash collection is 8% ahead of plan and quotes are going out in 2.6
+                  hours.{' '}
+                  {open.length > 0 ? (
+                    <span className="text-human">{open.length === 1 ? 'One thing needs' : `${open.length} things need`} a person today.</span>
+                  ) : (
+                    <span className="text-ok">Nothing needs you today.</span>
+                  )}
+                </p>
+              </div>
+            </section>
 
             {open.map((d) => (
               <Bubble
@@ -109,13 +122,14 @@ export function Briefing() {
                 m={{
                   from: d.agentId,
                   body: (
-                    <div className="card mt-1 p-4">
-                      <div className="flex items-center gap-1.5 text-[12px] font-medium text-human">
-                        <Hand size={12} /> {ruleById(d.ruleId).name} · {dueText(d.due).toLowerCase()}
+                    <div className="card relative mt-1 overflow-hidden p-5">
+                      <span className="absolute inset-x-0 top-0 h-1 bg-human-bright" />
+                      <div className="flex flex-wrap items-center gap-x-2 text-[12.5px] font-medium text-human">
+                        <Hand size={13} /> {ruleById(d.ruleId).name} · {dueText(d.due).toLowerCase()}
                       </div>
-                      <div className="mt-1.5 text-[15px] leading-snug font-semibold">{d.title}</div>
-                      <p className="mt-1 text-[13.5px] text-ink-2">{d.recommendation}</p>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className="font-display mt-2.5 text-[23px] leading-[1.12]">{d.title}</div>
+                      <p className="mt-2 text-[14.5px] leading-snug text-ink-2">{d.recommendation}</p>
+                      <div className="mt-4 flex flex-wrap gap-2">
                         <button
                           className="btn btn-primary"
                           onClick={() => {
@@ -124,10 +138,10 @@ export function Briefing() {
                             s.toast(`Decided. ${agentById(d.agentId).name} carries on.`)
                           }}
                         >
-                          <Check size={14} /> {d.options.find((x) => x.recommended)?.label ?? 'Approve'}
+                          <Check size={15} /> {d.options.find((x) => x.recommended)?.label ?? 'Approve'}
                         </button>
-                        <Link to={`/inbox?i=${d.id}`} className="btn">
-                          See the evidence <ArrowUpRight size={14} />
+                        <Link to={`/inbox/${d.id}`} dir="forward" className="btn">
+                          See the evidence <ArrowUpRight size={15} />
                         </Link>
                       </div>
                     </div>
@@ -141,25 +155,25 @@ export function Briefing() {
                 from: 'aix',
                 body: (
                   <>
-                    Two goals are worth a look. The rest are on track.
-                    <div className="mt-2 flex flex-col gap-2">
+                    {s.goals.filter((g) => g.health !== 'on-track').length === 0 ? 'Every goal is on track.' : 'Two goals are worth a look. The rest are on track.'}
+                    <div className="mt-3 flex flex-col gap-2.5">
                       {s.goals
                         .filter((g) => g.health !== 'on-track')
                         .map((g) => (
-                          <Link key={g.id} to={`/goals/${g.id}`} className="card flex items-center gap-3 p-3 hover:shadow-pop">
+                          <Link key={g.id} to={`/goals/${g.id}`} dir="forward" className="card press lift flex items-center gap-3.5 p-3">
+                            <GoalPlate seed={g.id} tone={g.zone} progress={progress(g)} className="size-14 shrink-0 rounded-2xl" style={{ viewTransitionName: `plate-${g.id}` }} />
                             <div className="min-w-0 flex-1">
-                              <div className="truncate text-[13.5px] font-medium">{g.title}</div>
+                              <div className="line-clamp-2 text-[14.5px] leading-snug font-medium">{g.title}</div>
                               <div className="mt-1.5 flex items-center gap-2">
-                                <span className="w-24">
+                                <span className="w-20">
                                   <Meter value={progress(g)} max={1} tone="human" />
                                 </span>
-                                <span className="muted text-[12px]">
+                                <span className="muted text-[12.5px]">
                                   {fmt(g.metric.now, g.metric.unit)} of {fmt(g.metric.target, g.metric.unit)}
                                 </span>
                               </div>
                             </div>
-                            <Sparkline data={g.history} width={72} height={26} color="var(--human)" />
-                            {healthChip(g.health)}
+                            <span className="hidden sm:block">{healthChip(g.health)}</span>
                           </Link>
                         ))}
                     </div>
@@ -171,35 +185,45 @@ export function Briefing() {
             {extra.map((m, i) => (
               <Bubble key={i} m={m} />
             ))}
+            {typing && (
+              <div className="rise flex items-center gap-3">
+                <Avatar who={{ kind: 'agent', id: typing }} size={34} />
+                <span className="inline-flex gap-1">
+                  {[0, 1, 2].map((i) => (
+                    <span key={i} className="live-dot size-2 rounded-full bg-ink-3" style={{ animationDelay: `${i * 0.18}s` }} />
+                  ))}
+                </span>
+              </div>
+            )}
             <div ref={end} />
           </div>
         </main>
 
-        <aside className="hidden w-[280px] shrink-0 overflow-y-auto border-l border-line p-5 xl:block">
+        <aside className="hidden w-[300px] shrink-0 overflow-y-auto border-l border-line px-5 pt-[76px] pb-6 xl:block">
           <div className="eyebrow mb-3">The herd, right now</div>
-          <div className="flex flex-col gap-3">
+          <div className="-mx-2 flex flex-col">
             {s.agents.map((a) => (
-              <div key={a.id} className="flex items-center gap-2.5">
-                <Avatar who={{ kind: 'agent', id: a.id }} size={26} />
+              <Link key={a.id} to={`/agents/${a.id}`} dir="forward" className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-2">
+                <Avatar who={{ kind: 'agent', id: a.id }} size={32} />
                 <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-medium">{a.name}</div>
-                  <div className="muted truncate text-[12px]">{a.role}</div>
+                  <div className="truncate text-[14px] font-medium">{a.name}</div>
+                  <div className="muted truncate text-[12.5px]">{a.role}</div>
                 </div>
-                <span
-                  className={cx('size-2 rounded-full', a.state === 'working' ? 'live-dot bg-ok' : a.state === 'waiting' ? 'bg-human' : a.state === 'paused' ? 'bg-bad' : 'bg-ink-3')}
-                  title={a.state}
+                <Dot
+                  tone={s.herdPaused || a.state === 'paused' ? 'bad' : a.state === 'working' ? 'ok' : a.state === 'waiting' ? 'human' : 'idle'}
+                  live={!s.herdPaused && a.state === 'working'}
                 />
-              </div>
+              </Link>
             ))}
           </div>
         </aside>
       </div>
 
-      <div className="shrink-0 border-t border-line bg-bg px-4 py-3">
+      <div className="glass shrink-0 border-t border-line px-4 pt-3" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
         <div className="mx-auto max-w-[720px]">
-          <div className="mb-2 flex flex-wrap gap-1.5">
-            {['Why is plywood still at risk?', 'How is cash collection going?', 'Set a goal: win back lapsed customers'].map((q) => (
-              <button key={q} className="chip h-7 cursor-pointer px-2.5 hover:bg-surface-3" onClick={() => ask(q)}>
+          <div className="no-scrollbar -mx-4 mb-2.5 flex gap-2 overflow-x-auto px-4">
+            {prompts.map((q) => (
+              <button key={q} className="chip press h-9 shrink-0 px-3.5 text-[13.5px] hover:bg-surface-3" onClick={() => ask(q)}>
                 {q}
               </button>
             ))}
@@ -211,15 +235,9 @@ export function Briefing() {
               ask(draft)
             }}
           >
-            <input
-              value={draft}
-              onChange={(e) => setDraft(e.target.value)}
-              placeholder="Ask the company anything, or give it a goal"
-              aria-label="Ask the company"
-              className="h-12 w-full rounded-full border border-line-strong bg-surface pr-14 pl-5 text-[15px] shadow-card outline-none placeholder:text-ink-3 focus:border-agent"
-            />
-            <button className="absolute top-1.5 right-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-ink text-bg disabled:opacity-40" disabled={!draft.trim()} aria-label="Send">
-              <ArrowUp size={17} />
+            <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask the company anything, or give it a goal" aria-label="Ask the company" className="field h-[52px] rounded-full pr-14 pl-5" />
+            <button className="absolute top-1.5 right-1.5 inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-ink text-bg transition-transform active:scale-90 disabled:opacity-40" disabled={!draft.trim()} aria-label="Send">
+              <ArrowUp size={18} />
             </button>
           </form>
         </div>

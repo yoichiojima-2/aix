@@ -42,9 +42,9 @@ export function LineChart({
         Target
       </text>
       <path d={`${line} L${x(data.length - 1)},${height - pad.b} L${x(0)},${height - pad.b} Z`} fill={color} opacity={0.08} />
-      <path d={line} fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <path d={line} fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ ['--len' as string]: 900 } as React.CSSProperties} />
       <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r={4} fill={color} stroke="var(--surface)" strokeWidth={2} />
-      <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 4} fontSize="12" fontWeight={600} fill="var(--ink)">
+      <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 6} fontSize="19" fontFamily="var(--font-display)" fill="var(--ink)">
         {label(data[data.length - 1])}
       </text>
       <text x={pad.l} y={height - 4} fontSize="11" fill="var(--ink-3)">
@@ -74,7 +74,7 @@ export function StackedBars({ data, height = 150 }: { data: { h: string; auto: n
         const base = height - pad.b
         return (
           <g key={d.h}>
-            <rect x={x} y={base - ha} width={width} height={ha} rx={3} fill="var(--agent)" opacity={0.85} />
+            <rect x={x} y={base - ha} width={width} height={ha} rx={5} fill="var(--agent)" opacity={0.85} className="grow-y" style={{ animationDelay: `${i * 30}ms` }} />
             {d.human > 0 && <rect x={x} y={base - ha - hh - 2} width={width} height={hh} rx={1.5} fill="var(--human)" />}
             <text x={x + width / 2} y={height - 6} fontSize="11" textAnchor="middle" fill="var(--ink-3)">
               {d.h}

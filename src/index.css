@@ -167,6 +167,11 @@ body {
     -webkit-backdrop-filter: blur(22px) saturate(1.5);
     backdrop-filter: blur(22px) saturate(1.5);
   }
+  .glass-strong {
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(1.6);
+    backdrop-filter: blur(28px) saturate(1.6);
+  }
   /* Anything you can press gives a little under the finger. */
   .press {
     @apply cursor-pointer transition-[transform,box-shadow,background-color,border-color,opacity] duration-200 active:scale-[0.985];
