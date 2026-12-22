@@ -1,106 +1,282 @@
+import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { Link } from '../lib/nav'
-import { ArrowLeft, Pause, Play, Wrench } from 'lucide-react'
-import { autonomyLevels, bridges, datasets, humanById, zoneName } from '../data/mock'
+import { Check, ChevronRight, Fingerprint, Hand, Pause, Play, ShieldCheck, Wrench, X } from 'lucide-react'
+import { autonomyLevels, bridges, datasets, humanById, humans, zoneName } from '../data/mock'
+import { toolInfo } from '../data/tools'
 import type { Agent } from '../data/types'
 import { useStore } from '../lib/store'
 import { statusMeta } from '../lib/status'
-import { AutonomyDial, Avatar, Meter, PageHeader, Section, SensitivityChip, Sparkline, Stat, ZoneChip, cx, pct, usd } from '../components/ui'
+import { Link, useGo } from '../lib/nav'
+import { Aurora } from '../components/art'
+import { Sheet, SheetBody, SheetHeader, useSheetClose } from '../components/Sheet'
+import {
+  AutonomyDial,
+  Avatar,
+  BackLink,
+  Dot,
+  Meter,
+  PageHeader,
+  Section,
+  Seg,
+  SensitivityChip,
+  Sparkline,
+  Stat,
+  StatBand,
+  Switch,
+  ZoneChip,
+  cx,
+  firstName,
+  pct,
+  usd,
+} from '../components/ui'
 
+/** One line that says what an agent is doing this minute. */
 function StateLine({ a }: { a: Agent }) {
   const s = useStore()
   const paused = s.herdPaused || a.state === 'paused'
   const item = s.work.find((w) => w.key === a.currentWork)
-  if (paused) return <span className="inline-flex items-center gap-1.5 text-bad"><span className="size-1.5 rounded-full bg-bad" /> Paused</span>
+  if (paused)
+    return (
+      <span className="inline-flex min-w-0 items-center gap-2 text-bad">
+        <Dot tone="bad" /> <span className="truncate">Paused. Its work is parked.</span>
+      </span>
+    )
   if (a.state === 'working')
     return (
-      <span className="inline-flex min-w-0 items-center gap-1.5">
-        <span className="live-dot size-1.5 shrink-0 rounded-full bg-ok" />
+      <span className="inline-flex min-w-0 items-center gap-2">
+        <Dot tone="ok" live />
         <span className="truncate">Now: {item ? item.title : a.currentWork}</span>
       </span>
     )
   if (a.state === 'waiting')
     return (
-      <span className="inline-flex min-w-0 items-center gap-1.5 text-human">
-        <span className="size-1.5 shrink-0 rounded-full bg-human" />
+      <span className="inline-flex min-w-0 items-center gap-2 text-human">
+        <Dot tone="human" />
         <span className="truncate">Waiting for a person on {a.currentWork}</span>
       </span>
     )
-  return <span className="muted inline-flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-ink-3" /> Idle, watching for new work</span>
+  return (
+    <span className="muted inline-flex min-w-0 items-center gap-2">
+      <Dot tone="idle" /> <span className="truncate">Idle, watching for new work</span>
+    </span>
+  )
 }
 
 export function Agents() {
   const s = useStore()
   const totalCost = s.agents.reduce((n, a) => n + a.costMonth, 0)
   const done = s.agents.reduce((n, a) => n + a.done7d, 0)
+  const working = s.herdPaused ? 0 : s.agents.filter((a) => a.state === 'working').length
   return (
     <>
       <PageHeader
-        title="Agents"
-        lead="Your AI employees. Each has a job, a human sponsor, a zone it lives in and a budget. Squares are agents, circles are people."
+        eyebrow={`${s.agents.length} agents · ${working} working right now`}
+        title={
+          <>
+            Your <em>AI employees</em>
+          </>
+        }
+        lead="Each has a job, a human sponsor, a zone it lives in and a budget. Squares are agents, circles are people."
       />
-      <div className="card mb-6 grid grid-cols-2 gap-5 p-5 md:grid-cols-4">
-        <Stat label="On the team" value={s.agents.length} sub={`${s.agents.filter((a) => a.state === 'working').length} working right now`} />
+
+      <StatBand>
+        <Stat label="On the team" value={s.agents.length} sub={`${working} working right now`} />
         <Stat label="Finished, 7 days" value={done.toLocaleString('en-US')} sub="pieces of work" />
-        <Stat label="Passed peer check first time" value="96.2%" sub="a second agent verified it" />
-        <Stat label="Cost this month" value={usd(totalCost)} sub="about 3% of the same work done by hand" />
-      </div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <Stat label="Passed peer check" value="96.2%" sub="first time, by a second agent" tone="ok" />
+        <Stat label="Cost this month" value={usd(totalCost)} sub="about 3% of the same work by hand" />
+      </StatBand>
+
+      <div className="stagger mb-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {s.agents.map((a) => {
           const paused = s.herdPaused || a.state === 'paused'
           return (
-            <Link key={a.id} to={`/agents/${a.id}`} className={cx('card flex flex-col p-4 transition-shadow hover:shadow-pop', paused && 'opacity-75')}>
-              <div className="flex items-start gap-3">
-                <Avatar who={{ kind: 'agent', id: a.id }} size={40} />
+            <Link key={a.id} to={`/agents/${a.id}`} dir="forward" className={cx('card press lift group flex flex-col p-5', paused && 'opacity-75')}>
+              <div className="flex items-start gap-4">
+                <Avatar who={{ kind: 'agent', id: a.id }} size={56} style={{ viewTransitionName: `agent-${a.id}` }} />
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[15px] font-semibold tracking-[-0.01em]">{a.name}</span>
-                    <ZoneChip zone={a.zone} />
-                  </div>
-                  <div className="muted truncate text-[13px]">{a.role}</div>
+                  <div className="font-display text-[28px] leading-none tracking-[-0.01em]">{a.name}</div>
+                  <div className="muted mt-1.5 truncate text-[14px]">{a.role}</div>
                 </div>
-                <Sparkline data={a.trend} width={64} height={26} />
+                <ChevronRight size={18} className="mt-1 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />
               </div>
-              <div className="mt-3 min-w-0 text-[12.5px]">
-                <StateLine a={a} />
-              </div>
-              <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-line pt-3 text-[12.5px]">
-                <div>
-                  <div className="muted text-[11.5px]">Done, 7 days</div>
-                  <div className="font-semibold">{a.done7d}</div>
+              <div className="mt-4 flex min-w-0 items-center gap-2 text-[13.5px]">
+                <div className="min-w-0 flex-1">
+                  <StateLine a={a} />
                 </div>
+                <ZoneChip zone={a.zone} />
+              </div>
+              <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
                 <div>
-                  <div className="muted text-[11.5px]">Without a person</div>
-                  <div className="font-semibold">{pct(a.selfServed)}</div>
+                  <div className="num text-[26px]">{a.done7d}</div>
+                  <div className="muted mt-1 text-[12px] leading-tight">done in 7 days</div>
                 </div>
                 <div>
-                  <div className="muted text-[11.5px]">Budget used</div>
-                  <div className="font-semibold">{pct(a.costMonth / a.budgetMonth)}</div>
+                  <div className="num text-[26px]">{pct(a.selfServed)}</div>
+                  <div className="muted mt-1 text-[12px] leading-tight">without a person</div>
+                </div>
+                <div>
+                  <div className={cx('num text-[26px]', a.costMonth / a.budgetMonth > 0.8 && 'text-human')}>{pct(a.costMonth / a.budgetMonth)}</div>
+                  <div className="muted mt-1 text-[12px] leading-tight">of its budget</div>
                 </div>
               </div>
-              <div className="mt-3 flex items-center justify-between gap-2 text-[12px]">
+              <div className="mt-auto flex items-center justify-between gap-3 pt-4">
                 <AutonomyDial value={a.autonomy} compact />
-                <span className="muted inline-flex items-center gap-1.5">
-                  Sponsor <Avatar who={{ kind: 'human', id: a.sponsorId }} size={18} />
+                <span className="muted inline-flex shrink-0 items-center gap-2 text-[12.5px]">
+                  {firstName(a.sponsorId)} <Avatar who={{ kind: 'human', id: a.sponsorId }} size={24} />
                 </span>
               </div>
             </Link>
           )
         })}
       </div>
+
+      <Section title="People" hint="Every agent answers to one of them. Open a person to see what they own and what waits on them.">
+        <div className="card stagger divide-y divide-line">
+          {humans.map((h) => {
+            const sponsored = s.agents.filter((a) => a.sponsorId === h.id)
+            const waiting =
+              s.decisions.filter((d) => d.status === 'open' && d.forId === h.id).length +
+              s.work.filter((w) => w.status === 'needs-human' && !w.decisionId && w.ask && w.assignee.kind === 'human' && w.assignee.id === h.id).length
+            return (
+              <Link key={h.id} to={`/people/${h.id}`} dir="forward" className="row">
+                <Avatar who={{ kind: 'human', id: h.id }} size={40} />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-medium">{h.name}</span>
+                  <span className="muted block truncate text-[13px]">
+                    {h.title}
+                    {sponsored.length > 0 && ` · sponsors ${sponsored.map((a) => a.name).join(', ')}`}
+                  </span>
+                </span>
+                {waiting > 0 && (
+                  <span className="chip chip-human shrink-0">
+                    <Hand size={11} /> {waiting}
+                  </span>
+                )}
+                <ChevronRight size={17} className="shrink-0 text-ink-3" />
+              </Link>
+            )
+          })}
+        </div>
+      </Section>
     </>
   )
 }
 
+/** What one tool lets this agent do, what is checked on every call, and the switch to withhold it. */
+function ToolSheet({ agent, name, onClose }: { agent: Agent; name: string; onClose: () => void }) {
+  return (
+    <Sheet onClose={onClose} label={`${name}, a tool ${agent.name} may use`} kind="modal">
+      <ToolInside agent={agent} name={name} />
+    </Sheet>
+  )
+}
+
+function ToolInside({ agent, name }: { agent: Agent; name: string }) {
+  const s = useStore()
+  const go = useGo()
+  const close = useSheetClose()
+  const t = toolInfo(name)
+  const key = `agent:${agent.id}:tool:${name}`
+  const allowed = s.flags[key] !== false
+  return (
+    <>
+      <SheetHeader eyebrow={`${t.kind} · tool for ${agent.name}`}>
+        <h2 className="font-display text-[30px] leading-[1.06] tracking-[-0.012em]">{name}</h2>
+      </SheetHeader>
+      <SheetBody>
+        <div className="card-flat flex items-center gap-4 p-4">
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-medium">{allowed ? `${agent.name} may use this tool` : `Withheld from ${agent.name}`}</span>
+            <span className="muted block text-[13px] leading-snug">
+              {allowed ? 'Switch it off and work that needs it waits for a person.' : 'Work that needs it now stops and asks. Switch it back on at any time.'}
+            </span>
+          </span>
+          <Switch
+            checked={allowed}
+            label={`Allow ${name} for ${agent.name}`}
+            onChange={(v) => {
+              s.setFlag(key, v)
+              s.toast(v ? `${agent.name} may use ${name} again` : `${name} is withheld from ${agent.name}`, v ? 'ok' : 'bad')
+            }}
+          />
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
+          <div className="bg-surface px-4 py-3.5">
+            <div className="eyebrow mb-1.5">Last used</div>
+            <div className="text-[15px] font-medium">{t.lastUsed}</div>
+          </div>
+          <div className="bg-surface px-4 py-3.5">
+            <div className="eyebrow mb-1.5">Calls, 7 days</div>
+            <div className="num text-[26px]">{t.calls7d.toLocaleString('en-US')}</div>
+          </div>
+        </div>
+
+        <h3 className="eyebrow mt-7 mb-3">What it may do</h3>
+        <ul className="flex flex-col gap-2.5">
+          {t.may.map((m) => (
+            <li key={m} className="flex items-start gap-3 text-[15px] leading-snug">
+              <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-ok-soft text-ok">
+                <Check size={12} strokeWidth={3} />
+              </span>
+              {m}
+            </li>
+          ))}
+          <li className="flex items-start gap-3 text-[15px] leading-snug text-ink-2">
+            <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-3 text-ink-2">
+              <X size={12} strokeWidth={3} />
+            </span>
+            <span>
+              <span className="font-medium text-ink">Never:</span> {t.mayNot.charAt(0).toLowerCase() + t.mayNot.slice(1)}
+            </span>
+          </li>
+        </ul>
+
+        <h3 className="eyebrow mt-7 mb-3">What the gateway checks</h3>
+        <div className="flex items-start gap-3 rounded-[20px] bg-agent-soft p-4 text-[14.5px] leading-snug">
+          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-agent" />
+          <span>{t.gateway}</span>
+        </div>
+
+        <div className="mt-6 flex flex-wrap gap-2">
+          {t.connectionId && (
+            <button
+              className="btn"
+              onClick={() => {
+                close()
+                window.setTimeout(() => go(`/connections/${t.connectionId}`, { dir: 'forward' }), 200)
+              }}
+            >
+              Open the connection <ChevronRight size={15} />
+            </button>
+          )}
+          <button
+            className="btn"
+            onClick={() => {
+              close()
+              window.setTimeout(() => go('/guardrails', { dir: 'forward' }), 200)
+            }}
+          >
+            See the six rules <ChevronRight size={15} />
+          </button>
+        </div>
+      </SheetBody>
+    </>
+  )
+}
+
+const caps = [300, 600, 900, 1200, 1800]
+
 export function AgentDetail() {
   const s = useStore()
   const { id } = useParams()
+  const [tool, setTool] = useState<string | null>(null)
   const a = s.agents.find((x) => x.id === id)
   if (!a) {
     return (
-      <div className="muted py-20 text-center">
-        This agent does not exist.{' '}
-        <Link to="/agents" className="underline">
+      <div className="py-24 text-center">
+        <div className="font-display text-[32px]">This agent does not exist.</div>
+        <Link to="/agents" className="btn mt-5">
           Back to agents
         </Link>
       </div>
@@ -110,94 +286,124 @@ export function AgentDetail() {
   const paused = a.state === 'paused'
   const reads = datasets.filter((d) => d.readers.includes(a.id))
   const viaBridge = reads.filter((d) => d.zone !== a.zone)
+  const usedBridges = bridges.filter((b) => b.to === a.zone && viaBridge.some((d) => d.zone === b.from))
   const myWork = s.work.filter((w) => w.assignee.kind === 'agent' && w.assignee.id === a.id)
+  const capOptions = [...new Set([...caps, a.budgetMonth])].sort((x, y) => x - y)
+  const over = a.costMonth / a.budgetMonth > 0.8
 
   return (
     <>
-      <Link to="/agents" className="muted mb-4 inline-flex items-center gap-1.5 text-[13px] hover:text-ink">
-        <ArrowLeft size={14} /> Agents
-      </Link>
-      <div className="mb-6 flex flex-wrap items-start gap-4">
-        <Avatar who={{ kind: 'agent', id: a.id }} size={56} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="h-page">{a.name}</h1>
-            <ZoneChip zone={a.zone} />
+      <BackLink to="/agents">Agents</BackLink>
+
+      <section className="stage grain relative mb-8 overflow-hidden rounded-[32px]">
+        <Aurora tone={a.zone} className="opacity-70" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/60 to-transparent" />
+        <div className="relative flex min-h-[420px] flex-col justify-between gap-8 p-6 lg:min-h-[380px] lg:p-10">
+          <div className="flex items-start justify-between gap-3">
+            <Avatar who={{ kind: 'agent', id: a.id }} size={84} style={{ viewTransitionName: `agent-${a.id}` }} />
+            <button
+              className={cx('btn shrink-0', paused && 'btn-primary')}
+              onClick={() => {
+                s.toggleAgentPaused(a.id)
+                s.toast(paused ? `${a.name} resumed where it stopped` : `${a.name} is paused. Its work is parked.`, paused ? 'ok' : 'bad')
+              }}
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />} {paused ? 'Resume' : 'Pause'}
+            </button>
           </div>
-          <div className="text-[14px] text-ink-2">
-            {a.role} · sponsored by {sponsor.name}
-          </div>
-          <div className="mt-1.5 text-[13px]">
-            <StateLine a={a} />
+          <div className="stagger min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <ZoneChip zone={a.zone} />
+              <span className="chip">{autonomyLevels[a.autonomy - 1].name}</span>
+            </div>
+            <h1 className="h-hero mt-3">{a.name}</h1>
+            <div className="mt-2 text-[16px] text-ink-2">
+              {a.role} · sponsored by {sponsor.name}
+            </div>
+            <div className="mt-3 flex min-w-0 text-[14.5px]">
+              <StateLine a={a} />
+            </div>
+            <p className="font-display mt-6 max-w-2xl text-[23px] leading-[1.22] text-ink lg:text-[27px]">“{a.charter}”</p>
           </div>
         </div>
-        <button
-          className={cx('btn', !paused && 'btn-danger')}
-          onClick={() => {
-            s.toggleAgentPaused(a.id)
-            s.toast(paused ? `${a.name} resumed` : `${a.name} is paused. Its work is parked.`, paused ? 'ok' : 'bad')
-          }}
-        >
-          {paused ? <Play size={14} /> : <Pause size={14} />} {paused ? 'Resume' : 'Pause this agent'}
-        </button>
-      </div>
+      </section>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <StatBand>
+        <Stat label="Done, 7 days" value={a.done7d} sub="pieces of work" />
+        <Stat label="Without a person" value={pct(a.selfServed)} tone={a.selfServed > 0.9 ? 'ok' : undefined} sub="finished on its own" />
+        <Stat label="Passed peer check" value={pct(a.quality)} sub="first time" />
         <div className="min-w-0">
-          <div className="card mb-8 p-5">
-            <div className="eyebrow mb-1.5">Job</div>
-            <p className="text-[16px] leading-relaxed font-medium tracking-[-0.005em]">{a.charter}</p>
-            <div className="mt-5 grid grid-cols-2 gap-5 border-t border-line pt-5 md:grid-cols-4">
-              <Stat label="Done, 7 days" value={a.done7d} />
-              <Stat label="Without a person" value={pct(a.selfServed)} tone={a.selfServed > 0.9 ? 'ok' : undefined} />
-              <Stat label="Passed peer check" value={pct(a.quality)} />
-              <Stat label="Cost this month" value={usd(a.costMonth)} sub={`cap ${usd(a.budgetMonth)}`} />
-            </div>
+          <div className="eyebrow">Trend, 10 weeks</div>
+          <div className="mt-3">
+            <Sparkline data={a.trend} width={120} height={44} />
           </div>
+        </div>
+      </StatBand>
 
+      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="min-w-0">
           <Section title="What it can see" hint={`Lives in ${zoneName(a.zone)}. Everything outside is invisible unless a bridge says otherwise.`}>
-            <div className="card divide-y divide-line">
-              {reads.map((d) => (
-                <div key={d.id} className="flex items-center gap-3 px-4 py-2.5 text-[13px]">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate font-medium">{d.name}</div>
-                    <div className="mono muted truncate">{d.path}</div>
-                  </div>
-                  {d.zone !== a.zone && <span className="chip chip-agent">via bridge from {zoneName(d.zone)}</span>}
-                  <span className="chip">{d.writers.includes(a.id) ? 'Read and write' : 'Read only'}</span>
-                  <SensitivityChip level={d.sensitivity} />
-                </div>
-              ))}
-              {reads.length === 0 && <div className="muted px-4 py-4 text-[13px]">No data access.</div>}
-            </div>
-            {viaBridge.length > 0 && (
-              <p className="muted mt-2 px-1 text-[12.5px]">
-                Bridges in use:{' '}
-                {bridges
-                  .filter((b) => b.to === a.zone && viaBridge.some((d) => d.zone === b.from))
-                  .map((b) => b.what.toLowerCase())
-                  .join('; ')}
-                .
+            {reads.length === 0 ? (
+              <div className="card-flat muted p-5 text-[14.5px]">No data access. {a.name} works only with what people hand it.</div>
+            ) : (
+              <div className="card stagger divide-y divide-line">
+                {reads.map((d) => (
+                  <Link key={d.id} to={`/data/${d.id}`} dir="forward" className="row items-start">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-medium">{d.name}</span>
+                      <span className="mono muted block truncate">{d.path}</span>
+                      <span className="mt-2 flex flex-wrap gap-1.5">
+                        <span className="chip">{d.writers.includes(a.id) ? 'Read and write' : 'Read only'}</span>
+                        <SensitivityChip level={d.sensitivity} />
+                        {d.zone !== a.zone && (
+                          <span className="chip chip-agent">
+                            <ShieldCheck size={11} /> bridge from {zoneName(d.zone)}
+                          </span>
+                        )}
+                      </span>
+                    </span>
+                    <ChevronRight size={17} className="mt-1 shrink-0 text-ink-3" />
+                  </Link>
+                ))}
+              </div>
+            )}
+            {usedBridges.length > 0 && (
+              <p className="muted mt-3 px-1 text-[13.5px] leading-snug">
+                Bridges in use: {usedBridges.map((b) => b.what.toLowerCase()).join('; ')}.{' '}
+                <Link to="/data" className="font-medium text-ink underline underline-offset-2">
+                  See the zone map
+                </Link>
               </p>
             )}
           </Section>
 
-          <Section title="Recent work">
-            <div className="card divide-y divide-line">
-              {myWork.map((w) => (
-                <button key={w.key} onClick={() => s.openWork(w.key)} className="row-hover flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left first:rounded-t-xl last:rounded-b-xl">
-                  <span className="mono muted w-[62px] shrink-0">{w.key}</span>
-                  <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium">{w.title}</span>
-                  <span className={cx('chip', statusMeta[w.status].chip)}>{statusMeta[w.status].label}</span>
-                </button>
-              ))}
-            </div>
+          <Section title="Recent work" hint={myWork.length > 0 ? `${myWork.length} pieces of work on the board.` : undefined}>
+            {myWork.length === 0 ? (
+              <div className="card-flat muted p-5 text-[14.5px]">Nothing on the board right now. {a.name} is watching for new work.</div>
+            ) : (
+              <div className="card stagger divide-y divide-line">
+                {myWork.map((w) => (
+                  <button key={w.key} onClick={() => s.openWork(w.key)} className="row">
+                    <span className="min-w-0 flex-1">
+                      <span className="line-clamp-2 text-[14.5px] leading-snug font-medium">{w.title}</span>
+                      <span className="muted mono">
+                        {w.key} · {w.updated}
+                      </span>
+                    </span>
+                    <span className={cx('chip shrink-0', statusMeta[w.status].chip)}>
+                      {w.status === 'needs-human' && <Hand size={11} />}
+                      {statusMeta[w.status].label}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
           </Section>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-4">
-          <div className="card p-4">
-            <div className="eyebrow mb-3">Freedom</div>
+        <aside className="stagger flex min-w-0 flex-col gap-4 pb-4">
+          <div className="card p-5">
+            <div className="eyebrow mb-1">Freedom</div>
             <AutonomyDial
               value={a.autonomy}
               onChange={(v) => {
@@ -205,56 +411,104 @@ export function AgentDetail() {
                 s.toast(`${a.name} is now on “${autonomyLevels[v - 1].name}”`)
               }}
             />
-            <p className="muted mt-2 text-[12.5px]">{autonomyLevels[a.autonomy - 1].detail}</p>
-            <div className="mt-3 flex flex-col gap-1.5 border-t border-line pt-3">
+            <p className="muted text-[13px] leading-snug">{autonomyLevels[a.autonomy - 1].detail}</p>
+            <div className="-mx-2 mt-3 flex flex-col border-t border-line pt-2">
               {autonomyLevels.map((l) => (
-                <div key={l.level} className={cx('flex items-baseline gap-2 text-[12.5px]', l.level === a.autonomy ? 'text-ink' : 'text-ink-3')}>
-                  <span className="w-3 font-mono">{l.level}</span>
-                  <span className="font-medium">{l.name}</span>
-                  <span className="truncate">{l.short}</span>
-                </div>
+                <button
+                  key={l.level}
+                  aria-pressed={l.level === a.autonomy}
+                  onClick={() => {
+                    if (l.level === a.autonomy) return
+                    s.setAgentAutonomy(a.id, l.level)
+                    s.toast(`${a.name} is now on “${l.name}”`)
+                  }}
+                  className={cx(
+                    'flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl px-2 text-left text-[13.5px] transition-colors hover:bg-surface-2',
+                    l.level === a.autonomy ? 'text-ink' : 'text-ink-3',
+                  )}
+                >
+                  <span className="num w-4 shrink-0 text-[18px]">{l.level}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="font-medium">{l.name}</span> <span className="text-ink-3">· {l.short}</span>
+                  </span>
+                  {l.level === a.autonomy && <Check size={15} className="shrink-0 text-agent" />}
+                </button>
               ))}
             </div>
           </div>
-          <div className="card p-4">
+
+          <div className="card p-5">
             <div className="eyebrow mb-3">Sponsor</div>
-            <div className="flex items-center gap-2.5">
-              <Avatar who={{ kind: 'human', id: sponsor.id }} size={28} />
-              <div className="min-w-0">
-                <div className="truncate text-[13.5px] font-medium">{sponsor.name}</div>
-                <div className="muted truncate text-[12px]">{sponsor.title}</div>
-              </div>
-            </div>
-            <p className="muted mt-2.5 text-[12.5px]">
-              Accountable for what {a.name} does. If {sponsor.name.split(' ')[0]} changes role or leaves, {a.name} pauses until a new sponsor is named.
+            <Link to={`/people/${sponsor.id}`} dir="forward" className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-2">
+              <Avatar who={{ kind: 'human', id: sponsor.id }} size={40} />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14.5px] font-medium">{sponsor.name}</span>
+                <span className="muted block truncate text-[12.5px]">{sponsor.title}</span>
+              </span>
+              <ChevronRight size={16} className="shrink-0 text-ink-3" />
+            </Link>
+            <p className="muted mt-3 text-[13px] leading-snug">
+              Accountable for what {a.name} does. If {firstName(sponsor.id)} changes role or leaves, {a.name} pauses until a new sponsor is named.
             </p>
           </div>
-          <div className="card p-4">
-            <div className="eyebrow mb-3">Tools it may use</div>
-            <ul className="flex flex-col gap-2">
-              {a.tools.map((t) => (
-                <li key={t} className="flex items-center gap-2 text-[13px]">
-                  <Wrench size={13} className="text-ink-3" /> {t}
-                </li>
-              ))}
-            </ul>
-            <p className="muted mt-2.5 text-[12.5px]">Every tool call passes the gateway, where the six rules are checked.</p>
+
+          <div className="card p-5">
+            <div className="eyebrow mb-2">Tools it may use</div>
+            <div className="-mx-2 flex flex-col">
+              {a.tools.map((t) => {
+                const allowed = s.flags[`agent:${a.id}:tool:${t}`] !== false
+                return (
+                  <button
+                    key={t}
+                    onClick={() => setTool(t)}
+                    className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 text-left text-[14.5px] transition-colors hover:bg-surface-2"
+                  >
+                    <Wrench size={15} className={cx('shrink-0', allowed ? 'text-ink-3' : 'text-bad')} />
+                    <span className={cx('min-w-0 flex-1 truncate', !allowed && 'text-ink-3 line-through')}>{t}</span>
+                    {!allowed && <span className="chip chip-bad shrink-0">Withheld</span>}
+                    <ChevronRight size={16} className="shrink-0 text-ink-3" />
+                  </button>
+                )
+              })}
+            </div>
+            <p className="muted mt-3 text-[13px] leading-snug">Every tool call passes the gateway, where the six rules are checked.</p>
           </div>
-          <div className="card p-4">
+
+          <div className="card p-5">
             <div className="eyebrow mb-3">Budget this month</div>
-            <div className="mb-1.5 flex items-baseline justify-between text-[13px]">
-              <span className="font-semibold">{usd(a.costMonth)}</span>
-              <span className="muted">cap {usd(a.budgetMonth)}</span>
+            <div className="mb-2 flex items-baseline justify-between">
+              <span className={cx('num text-[34px]', over && 'text-human')}>{usd(a.costMonth)}</span>
+              <span className="muted text-[13px]">of {usd(a.budgetMonth)}</span>
             </div>
-            <Meter value={a.costMonth} max={a.budgetMonth} tone={a.costMonth / a.budgetMonth > 0.8 ? 'human' : 'agent'} />
-            <p className="muted mt-2 text-[12.5px]">
-              {sponsor.name.split(' ')[0]} hears at 80%. {a.name} pauses by itself at 100% until the cap is raised.
+            <Meter value={a.costMonth} max={a.budgetMonth} tone={over ? 'human' : 'agent'} />
+            <div className="mt-4">
+              <Seg
+                label="Monthly cap"
+                value={String(a.budgetMonth)}
+                onChange={(v) => {
+                  s.updateAgent(a.id, { budgetMonth: Number(v) })
+                  s.toast(`${a.name} may now spend up to ${usd(Number(v))} a month`)
+                }}
+                options={capOptions.map((c) => ({ id: String(c), label: usd(c) }))}
+              />
+            </div>
+            <p className="muted mt-3 text-[13px] leading-snug">
+              {firstName(sponsor.id)} hears at 80%. {a.name} pauses by itself at 100% until the cap is raised.
             </p>
-            <div className="muted mt-3 text-[12.5px]">Model: {a.model}</div>
-            <div className="muted text-[12.5px]">Identity: its own service account, no shared keys</div>
+          </div>
+
+          <div className="card p-5">
+            <div className="eyebrow mb-3">Identity</div>
+            <div className="flex items-start gap-3 text-[14px] leading-snug">
+              <Fingerprint size={17} className="mt-0.5 shrink-0 text-ink-3" />
+              <span>Its own service account, with no shared keys. It can only be granted what {zoneName(a.zone)} holds.</span>
+            </div>
+            <div className="muted mt-3 border-t border-line pt-3 text-[13px]">Model: {a.model}</div>
           </div>
         </aside>
       </div>
+
+      {tool && <ToolSheet agent={a} name={tool} onClose={() => setTool(null)} />}
     </>
   )
 }
