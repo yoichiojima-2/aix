@@ -308,6 +308,21 @@ body {
   color-scheme: dark;
 }
 
+.stage .chip:not(.chip-agent):not(.chip-human):not(.chip-ok):not(.chip-bad) {
+  background: rgba(11, 11, 13, 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+}
+.stage .chip-ok,
+.stage .chip-human,
+.stage .chip-agent,
+.stage .chip-bad {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  background-color: rgba(11, 11, 13, 0.5);
+}
+
 .grain::after {
   content: "";
   position: absolute;

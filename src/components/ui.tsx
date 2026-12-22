@@ -341,7 +341,7 @@ export const healthChip = (h: 'on-track' | 'at-risk' | 'off-track') =>
   )
 
 /** "Due Fri 25 Dec", or just "No deadline" when there is none. */
-export const dueText = (due: string) => (/^(no deadline|set after)/i.test(due) ? due : `Due ${due}`)
+export const dueText = (due: string) => (/^(no deadline|set after|ongoing)/i.test(due) ? due : `Due ${due}`)
 
 export const yen = (n: number) => `¥${n.toLocaleString('en-US')}`
 export const usd = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 2 : 0 })}`

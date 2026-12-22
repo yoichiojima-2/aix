@@ -114,7 +114,7 @@ export function GoalDetail() {
 
       <section className="stage grain relative mb-8 overflow-hidden rounded-[32px]">
         <GoalPlate seed={g.id} tone={g.zone} progress={p} rings={18} className="absolute inset-0 size-full" style={{ viewTransitionName: `plate-${g.id}` }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/45 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/70 to-black/25" />
         <div className="relative flex min-h-[400px] flex-col justify-between p-6 lg:min-h-[380px] lg:p-10">
           <div className="flex flex-wrap items-center gap-1.5">
             <ZoneChip zone={g.zone} />

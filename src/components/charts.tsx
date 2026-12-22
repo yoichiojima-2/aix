@@ -5,7 +5,7 @@ export function LineChart({
   data,
   target,
   unit,
-  height = 180,
+  height = 230,
   color = 'var(--agent)',
 }: {
   data: number[]
@@ -14,8 +14,9 @@ export function LineChart({
   height?: number
   color?: string
 }) {
-  const w = 640
-  const pad = { l: 36, r: 56, t: 12, b: 22 }
+  // Drawn narrow so the labels stay readable when the chart is as wide as a phone.
+  const w = 480
+  const pad = { l: 40, r: 64, t: 14, b: 28 }
   const all = [...data, target]
   const min = Math.min(...all)
   const max = Math.max(...all)
@@ -32,25 +33,25 @@ export function LineChart({
       {ticks.map((t) => (
         <g key={t}>
           <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="var(--line)" />
-          <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--ink-3)">
+          <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="13" fill="var(--ink-3)">
             {label(Math.round(t * 10) / 10)}
           </text>
         </g>
       ))}
       <line x1={pad.l} x2={w - pad.r} y1={y(target)} y2={y(target)} stroke="var(--ok)" strokeDasharray="5 5" strokeWidth={1.5} />
-      <text x={w - pad.r + 6} y={y(target) + 4} fontSize="11" fontWeight={600} fill="var(--ok)">
+      <text x={w - pad.r + 8} y={y(target) + 4} fontSize="13" fontWeight={600} fill="var(--ok)">
         Target
       </text>
       <path d={`${line} L${x(data.length - 1)},${height - pad.b} L${x(0)},${height - pad.b} Z`} fill={color} opacity={0.08} />
       <path d={line} fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ ['--len' as string]: 900 } as React.CSSProperties} />
       <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r={4} fill={color} stroke="var(--surface)" strokeWidth={2} />
-      <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 6} fontSize="19" fontFamily="var(--font-display)" fill="var(--ink)">
+      <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 6} fontSize="24" fontFamily="var(--font-display)" fill="var(--ink)">
         {label(data[data.length - 1])}
       </text>
-      <text x={pad.l} y={height - 4} fontSize="11" fill="var(--ink-3)">
+      <text x={pad.l} y={height - 6} fontSize="13" fill="var(--ink-3)">
         10 weeks ago
       </text>
-      <text x={w - pad.r} y={height - 4} fontSize="11" fill="var(--ink-3)" textAnchor="end">
+      <text x={w - pad.r} y={height - 6} fontSize="13" fill="var(--ink-3)" textAnchor="end">
         This week
       </text>
     </svg>
@@ -58,9 +59,9 @@ export function LineChart({
 }
 
 /** Stacked bars: what agents finished on their own against what went to a person. */
-export function StackedBars({ data, height = 150 }: { data: { h: string; auto: number; human: number }[]; height?: number }) {
-  const w = 640
-  const pad = { l: 8, r: 8, t: 8, b: 22 }
+export function StackedBars({ data, height = 190 }: { data: { h: string; auto: number; human: number }[]; height?: number }) {
+  const w = 480
+  const pad = { l: 4, r: 4, t: 8, b: 26 }
   const max = Math.max(...data.map((d) => d.auto + d.human))
   const bw = (w - pad.l - pad.r) / data.length
   const scale = (v: number) => (v / max) * (height - pad.t - pad.b)
@@ -76,7 +77,7 @@ export function StackedBars({ data, height = 150 }: { data: { h: string; auto: n
           <g key={d.h}>
             <rect x={x} y={base - ha} width={width} height={ha} rx={5} fill="var(--agent)" opacity={0.85} className="grow-y" style={{ animationDelay: `${i * 30}ms` }} />
             {d.human > 0 && <rect x={x} y={base - ha - hh - 2} width={width} height={hh} rx={1.5} fill="var(--human)" />}
-            <text x={x + width / 2} y={height - 6} fontSize="11" textAnchor="middle" fill="var(--ink-3)">
+            <text x={x + width / 2} y={height - 7} fontSize="13" textAnchor="middle" fill="var(--ink-3)">
               {d.h}
             </text>
           </g>
