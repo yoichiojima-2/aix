@@ -118,7 +118,7 @@ export function Today() {
                         key={d.id}
                         to={`/inbox/${d.id}`}
                         dir="forward"
-                        className="card press relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden p-5 sm:w-[340px] lg:w-[calc(50%-6px)] lg:snap-start"
+                        className="card press relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden p-5 sm:w-[340px] lg:w-[46%] lg:snap-start"
                       >
                         <span className="absolute inset-x-0 top-0 h-1 bg-human-bright" />
                         <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-human">

@@ -46,6 +46,9 @@ export function Sheet({
     return () => window.removeEventListener('keydown', onKey)
   }, [close])
 
+  // When the sheet goes, hand the keyboard back to the page underneath.
+  useEffect(() => () => document.querySelector<HTMLElement>('main')?.focus?.({ preventScroll: true }), [])
+
   // Flick the grabber down to dismiss, the way sheets behave on a phone.
   const onTouchStart = (e: React.TouchEvent) => {
     drag.current = { y: e.touches[0].clientY, dy: 0 }

@@ -305,7 +305,7 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-medium">{d.name}</span>
                 <span className="muted block truncate text-[12.5px]">
-                  {d.rows} rows · {d.freshness}
+                  {/files/.test(d.rows) ? d.rows : `${d.rows} rows`} · {d.freshness}
                 </span>
               </span>
               <SensitivityChip level={d.sensitivity} />

@@ -147,6 +147,10 @@ body {
 .no-scrollbar {
   scrollbar-width: none;
 }
+.seg-scroll[data-more="true"] {
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent);
+}
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -168,7 +172,7 @@ body {
     backdrop-filter: blur(22px) saturate(1.5);
   }
   .glass-strong {
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    background: color-mix(in srgb, var(--surface) 95%, transparent);
     -webkit-backdrop-filter: blur(28px) saturate(1.6);
     backdrop-filter: blur(28px) saturate(1.6);
   }

@@ -46,8 +46,28 @@ npm test           # render every screen and walk the core flows
 | **Improve** | How aix fixes itself through pull requests |
 | **Connections** | Slack, Notion, GitHub and Google Cloud |
 
-Things to try: settle a decision, answer a question in one press, start a new goal from the top bar, drag a card on
-the board, change an agent's freedom, press **Pause all**, switch to dark mode.
+Every card, row and button leads somewhere: a person, a data set, a pull request, a
+connection and a finished page each have their own screen, and smaller things open
+in a sheet.
+
+Things to try: settle a decision, answer a question in one press, give the herd a
+goal from the home screen, open a card on the board and move it, tap a zone on the
+data map, change an agent's freedom, press **Pause all**, switch between paper and ink.
+
+## How it looks
+
+Ink on paper, lit by an aurora. A serif speaks for the company (titles, numbers,
+statements) and a sans does the work. Violet means an agent, saffron means a person
+is needed, and everything else stays quiet so those two read first.
+
+The pictures are drawn from the things they stand for (`src/components/art.tsx`):
+a goal's plate grows rings as the goal advances, an agent's mark is cut from its
+name, and the home screen shows the herd as a field of work in motion. The same
+input always draws the same picture, and there are no image files.
+
+It is built for a phone first: a tab bar, sheets that rise from the bottom, and
+screens that slide in the direction you are going. On a desk the same screens sit
+beside a sidebar.
 
 ## Two ideas the design rests on
 
@@ -63,7 +83,7 @@ the data. An agent that cannot reach much does not need to be watched step by st
 ## Three UI directions
 
 The app is direction A. Two alternatives are built as single-screen mocks on the
-same data, under **UI directions** in the sidebar.
+same data, under **UI directions** (in **More** on a phone).
 
 | Direction | Idea | Best for |
 | --- | --- | --- |
@@ -83,14 +103,17 @@ same data, under **UI directions** in the sidebar.
 ## Stack
 
 Vite, React, TypeScript and Tailwind CSS, with react-router for navigation and
-lucide for icons. Charts are small hand-written SVG components. All state lives in
-one in-memory store (`src/lib/store.tsx`) that stands in for the future API.
+lucide for icons. Type is Instrument Serif and Geist. Charts and art are small
+hand-written SVG components. Page transitions use the View Transitions API where
+the browser has it (`src/lib/nav.tsx`) and a plain entrance where it does not. All
+state lives in one in-memory store (`src/lib/store.tsx`) that stands in for the
+future API.
 
 ```
 src/
   data/         types and the mock company
   lib/          the store and small helpers
-  components/   shell, work drawer, new-goal flow, shared UI pieces
+  components/   shell, sheets, work sheet, new-goal flow, art, shared UI pieces
   pages/        one file per screen
   directions/   the alternative UI mocks
 docs/           product and architecture outlines

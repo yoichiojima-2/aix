@@ -37,26 +37,26 @@ function StateLine({ a }: { a: Agent }) {
   const item = s.work.find((w) => w.key === a.currentWork)
   if (state === 'paused')
     return (
-      <span className="inline-flex min-w-0 items-center gap-2 text-bad">
+      <span className="flex min-w-0 items-center gap-2 text-bad">
         <Dot tone="bad" /> <span className="truncate">Paused. Its work is parked.</span>
       </span>
     )
   if (state === 'working')
     return (
-      <span className="inline-flex min-w-0 items-center gap-2">
+      <span className="flex min-w-0 items-center gap-2">
         <Dot tone="ok" live />
         <span className="truncate">Now: {item ? item.title : a.currentWork}</span>
       </span>
     )
   if (state === 'waiting')
     return (
-      <span className="inline-flex min-w-0 items-center gap-2 text-human">
+      <span className="flex min-w-0 items-center gap-2 text-human">
         <Dot tone="human" />
         <span className="truncate">Waiting for a person on {a.currentWork}</span>
       </span>
     )
   return (
-    <span className="muted inline-flex min-w-0 items-center gap-2">
+    <span className="muted flex min-w-0 items-center gap-2">
       <Dot tone="idle" /> <span className="truncate">Idle, watching for new work</span>
     </span>
   )

@@ -69,9 +69,9 @@ export function Floor() {
         <span className="chip chip-agent">C · Floor</span>
       </header>
 
-      <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="no-scrollbar h-[50dvh] min-w-0 shrink-0 overflow-auto p-3 lg:h-auto lg:flex-1 lg:shrink lg:p-6">
-          <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-full max-h-[760px] w-auto min-w-[1040px] lg:w-full lg:min-w-[820px]" role="img" aria-label="Live map of the company">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+        <div className="no-scrollbar min-w-0 shrink-0 overflow-x-auto p-3 lg:flex-1 lg:shrink lg:overflow-auto lg:p-6">
+          <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-[1100px] max-w-none lg:mx-auto lg:h-full lg:max-h-[760px] lg:w-full lg:min-w-[820px]" role="img" aria-label="Live map of the company">
             <defs>
               {s.agents.map((a) => {
                 const g = sigil(a.id)
@@ -204,14 +204,14 @@ export function Floor() {
                 <rect width={156} height={40} rx={20} fill="var(--surface)" stroke={sel?.id === z.id ? 'var(--ink)' : 'var(--line-strong)'} strokeDasharray={z.sealed ? '5 4' : undefined} strokeWidth={sel?.id === z.id ? 2 : 1.2} />
                 <circle cx={20} cy={20} r={4.5} fill={zoneColor(z.id)} />
                 <text x={32} y={24.5} fontSize="12.5" fontWeight={600} fill="var(--ink)">
-                  {short(z.name, 16)}
+                  {z.name.split(' ')[0]}
                 </text>
               </g>
             ))}
           </svg>
         </div>
 
-        <aside key={sel ? sel.kind + sel.id : 'none'} className="rise min-h-0 w-full flex-1 overflow-y-auto border-t border-line p-5 lg:w-[340px] lg:flex-none lg:border-t-0 lg:border-l">
+        <aside key={sel ? sel.kind + sel.id : 'none'} className="rise w-full shrink-0 border-t border-line p-5 pb-10 lg:min-h-0 lg:w-[340px] lg:flex-none lg:overflow-y-auto lg:border-t-0 lg:border-l">
           {!sel && (
             <>
               <div className="eyebrow mb-3">Needs a person</div>

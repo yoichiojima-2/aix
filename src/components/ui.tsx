@@ -304,8 +304,23 @@ export function Seg<T extends string>({ value, onChange, options, label }: { val
     if (!el || !on || el.scrollWidth <= el.clientWidth) return
     el.scrollTo?.({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' })
   }, [value])
+  // Fade the right edge while more options lie beyond it.
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    const mark = () => {
+      el.dataset.more = String(el.scrollWidth - el.clientWidth - el.scrollLeft > 6)
+    }
+    mark()
+    el.addEventListener('scroll', mark, { passive: true })
+    window.addEventListener('resize', mark)
+    return () => {
+      el.removeEventListener('scroll', mark)
+      window.removeEventListener('resize', mark)
+    }
+  }, [options.length])
   return (
-    <div ref={box} className="no-scrollbar max-w-full overflow-x-auto rounded-full">
+    <div ref={box} className="seg-scroll no-scrollbar max-w-full overflow-x-auto rounded-full">
       <div className="seg" role="group" aria-label={label}>
         {options.map((o) => (
           <button key={o.id} aria-pressed={value === o.id} onClick={() => onChange(o.id)} className="seg-item">
