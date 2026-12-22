@@ -21,6 +21,7 @@ interface Store {
   agents: Agent[]
   setAgentAutonomy: (id: string, level: Autonomy) => void
   toggleAgentPaused: (id: string) => void
+  updateAgent: (id: string, patch: Partial<Agent>) => void
   goals: Goal[]
   addGoal: (g: Goal) => void
   updateGoal: (id: string, patch: Partial<Goal>) => void
@@ -144,6 +145,7 @@ export function StoreProvider({
         setAgents((list) =>
           list.map((a) => (a.id === id ? { ...a, state: a.state === 'paused' ? (a.currentWork ? 'working' : 'idle') : 'paused' } : a)),
         ),
+      updateAgent: (id, patch) => setAgents((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a))),
       goals,
       addGoal: (g) => setGoals((list) => [g, ...list]),
       updateGoal: (id, patch) => setGoals((list) => list.map((g) => (g.id === id ? { ...g, ...patch } : g))),
