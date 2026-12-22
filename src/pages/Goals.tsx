@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Hand, Plus } from 'lucide-react'
-import { agentById, autonomyLevels, humanById, rules } from '../data/mock'
+import { ArrowLeft, ArrowRight, Hand, Plus, ShieldCheck } from 'lucide-react'
+import { agentById, autonomyLevels, datasetById, humanById, rules, zoneName } from '../data/mock'
 import type { Autonomy } from '../data/types'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { statusMeta, statusOrder } from '../lib/status'
 import { openNewGoal } from '../components/Shell'
 import { LineChart } from '../components/charts'
-import { AutonomyDial, Avatar, AvatarStack, Meter, PageHeader, Section, Sparkline, ZoneChip, cx, healthChip, usd, whoName } from '../components/ui'
+import { AutonomyDial, Avatar, AvatarStack, Meter, PageHeader, Section, SensitivityChip, Sparkline, ZoneChip, cx, healthChip, usd, whoName } from '../components/ui'
 
 export function Goals() {
   const s = useStore()
@@ -90,6 +90,11 @@ export function GoalDetail() {
   }
   const items = s.work.filter((w) => w.goalId === g.id)
   const owner = humanById(g.ownerId)
+  // The data this goal draws on, taken from the work done for it. Home zone first, then what comes over a bridge.
+  const data = [...new Set(items.flatMap((w) => w.datasetIds))]
+    .map(datasetById)
+    .sort((a, b) => Number(a.zone !== g.zone) - Number(b.zone !== g.zone))
+  const bridged = data.filter((d) => d.zone !== g.zone)
 
   return (
     <>
@@ -184,6 +189,37 @@ export function GoalDetail() {
                 )
               })}
             </div>
+          </div>
+
+          <div className="card p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="eyebrow">Data it draws on</span>
+              <ZoneChip zone={g.zone} />
+            </div>
+            {data.length === 0 ? (
+              <p className="muted text-[13px]">Nothing yet. The team asks for data as it plans.</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {data.map((d) => (
+                  <li key={d.id} className="flex items-center gap-2 text-[13px]">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{d.name}</span>
+                      {d.zone !== g.zone && (
+                        <span className="inline-flex items-center gap-1 text-[12px] text-agent">
+                          <ShieldCheck size={11} /> over a bridge from {zoneName(d.zone)}
+                        </span>
+                      )}
+                    </span>
+                    <SensitivityChip level={d.sensitivity} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="muted mt-2.5 text-[12.5px]">
+              {bridged.length === 0
+                ? `Everything stays inside the ${zoneName(g.zone)} zone.`
+                : `The rest of the company’s data is invisible to this team.`}
+            </p>
           </div>
 
           <div className="card p-4">
