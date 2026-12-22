@@ -161,7 +161,7 @@ export function ActivityPage() {
         <Stat label="Spend this month" value={usd(totals.spendMonth)} sub={`of ${usd(totals.budgetMonth)} budget`} />
       </StatBand>
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
         <Section title="Runs per hour, today" hint="Violet: finished by agents. Saffron: sent to a person.">
           <div className="card p-4 lg:p-6">
             <StackedBars data={runsByHour} />

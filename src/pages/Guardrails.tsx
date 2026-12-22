@@ -257,7 +257,7 @@ export function Guardrails() {
       </StatBand>
 
       <Section title="The six rules" hint="A person is asked only when one of these is true. Open a rule to change it or see what it sent.">
-        <div className="stagger grid gap-3 md:grid-cols-2">
+        <div className="stagger grid grid-cols-1 gap-3 md:grid-cols-2">
           {s.rules.map((r, i) => (
             <button key={r.id} className={cx('card press lift flex flex-col p-5 text-left', !r.enabled && 'opacity-60')} onClick={() => setOpenRule(r.id)}>
               <span className="flex items-center gap-2">
@@ -292,7 +292,7 @@ export function Guardrails() {
                 </span>
                 <ChevronRight size={17} className="shrink-0 text-ink-3" />
               </Link>
-              <div className="mt-3 grid grid-cols-6 gap-1.5">
+              <div className="mt-3 grid grid-cols-3 gap-1.5">
                 {zones.map((z) => {
                   const k = access(a, z)
                   return (
@@ -300,7 +300,7 @@ export function Guardrails() {
                       key={z.id}
                       title={`${z.name}: ${k === 'home' ? 'home zone' : k === 'bridge' ? 'read-only through a bridge' : k === 'sealed' ? 'sealed' : 'no access'}`}
                       className={cx(
-                        'flex h-[52px] min-w-0 flex-col items-center justify-center gap-1 rounded-[14px] border',
+                        'flex h-10 min-w-0 items-center gap-2 rounded-[14px] border px-2.5',
                         k === 'home' ? 'border-transparent bg-agent-soft text-agent' : k === 'bridge' ? 'border-agent/40 border-dashed text-ink-2' : 'border-line text-ink-3',
                       )}
                     >
@@ -309,7 +309,7 @@ export function Guardrails() {
                       ) : (
                         <span className="size-2 rounded-full" style={{ background: k === 'none' ? 'var(--surface-3)' : zoneColor(z.id) }} />
                       )}
-                      <span className="w-full truncate px-0.5 text-center text-[10px] leading-none font-medium">{z.name.split(' ')[0].slice(0, 7)}</span>
+                      <span className="min-w-0 truncate text-[12.5px] leading-none font-medium">{z.name.split(' ')[0]}</span>
                     </div>
                   )
                 })}

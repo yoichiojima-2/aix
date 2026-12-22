@@ -5,7 +5,7 @@ import { autonomyLevels, bridges, datasets, humanById, humans, zoneName } from '
 import { toolInfo } from '../data/tools'
 import type { Agent } from '../data/types'
 import { useStore } from '../lib/store'
-import { statusMeta } from '../lib/status'
+import { statusMeta, agentState } from '../lib/status'
 import { Link, useGo } from '../lib/nav'
 import { Aurora } from '../components/art'
 import { Sheet, SheetBody, SheetHeader, useSheetClose } from '../components/Sheet'
@@ -33,22 +33,22 @@ import {
 /** One line that says what an agent is doing this minute. */
 function StateLine({ a }: { a: Agent }) {
   const s = useStore()
-  const paused = s.herdPaused || a.state === 'paused'
+  const state = agentState(s, a)
   const item = s.work.find((w) => w.key === a.currentWork)
-  if (paused)
+  if (state === 'paused')
     return (
       <span className="inline-flex min-w-0 items-center gap-2 text-bad">
         <Dot tone="bad" /> <span className="truncate">Paused. Its work is parked.</span>
       </span>
     )
-  if (a.state === 'working')
+  if (state === 'working')
     return (
       <span className="inline-flex min-w-0 items-center gap-2">
         <Dot tone="ok" live />
         <span className="truncate">Now: {item ? item.title : a.currentWork}</span>
       </span>
     )
-  if (a.state === 'waiting')
+  if (state === 'waiting')
     return (
       <span className="inline-flex min-w-0 items-center gap-2 text-human">
         <Dot tone="human" />
@@ -86,7 +86,7 @@ export function Agents() {
         <Stat label="Cost this month" value={usd(totalCost)} sub="about 3% of the same work by hand" />
       </StatBand>
 
-      <div className="stagger mb-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="stagger mb-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {s.agents.map((a) => {
           const paused = s.herdPaused || a.state === 'paused'
           return (
@@ -340,7 +340,7 @@ export function AgentDetail() {
         </div>
       </StatBand>
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <Section title="What it can see" hint={`Lives in ${zoneName(a.zone)}. Everything outside is invisible unless a bridge says otherwise.`}>
             {reads.length === 0 ? (

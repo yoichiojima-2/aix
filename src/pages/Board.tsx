@@ -8,6 +8,9 @@ import { Avatar, PageHeader, Seg, cx, zoneColor } from '../components/ui'
 
 type WhoFilter = 'all' | 'agent' | 'human'
 
+// Short lane names, so all five fit a phone without scrolling far.
+const laneShort: Record<WorkStatus, string> = { queued: 'Queued', working: 'Doing', 'peer-check': 'Check', 'needs-human': 'Needs you', done: 'Done' }
+
 function Card({ w, onDragStart }: { w: WorkItem; onDragStart: () => void }) {
   const s = useStore()
   const needs = w.status === 'needs-human'
@@ -25,11 +28,11 @@ function Card({ w, onDragStart }: { w: WorkItem; onDragStart: () => void }) {
       onClick={() => s.openWork(w.key)}
       className={cx('press lift block w-full rounded-[18px] border bg-surface p-4 text-left shadow-card', needs ? 'border-human-bright/50' : 'border-line')}
     >
-      <div className="flex items-center gap-2">
-        <span className="size-2 rounded-full" style={{ background: zoneColor(w.zone) }} />
-        <span className="mono muted">{w.key}</span>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="size-2 shrink-0 rounded-full" style={{ background: zoneColor(w.zone) }} />
+        <span className="mono muted whitespace-nowrap">{w.key}</span>
         {w.priority === 'high' && <span className="chip h-5 px-2 text-[11px]">High</span>}
-        <span className="muted ml-auto text-[12px]">{w.updated}</span>
+        <span className="muted ml-auto text-[12px] whitespace-nowrap">{w.updated}</span>
       </div>
       <div className="mt-2 text-[15px] leading-snug font-medium lg:text-[14px]">{w.title}</div>
       {needs && (
@@ -79,7 +82,7 @@ export function Board() {
         lead="Every piece of work, whoever does it. Agents plan and move their own cards. You can move any card too."
       />
 
-      <div className="no-scrollbar -mx-4 mb-3 flex items-center gap-2 overflow-x-auto px-4 lg:mx-0 lg:mb-6 lg:flex-wrap lg:px-0">
+      <div className="mb-3 flex flex-col gap-2 lg:mb-6 lg:flex-row lg:flex-wrap lg:items-center">
         <Seg
           label="Zone"
           value={zone}
@@ -112,7 +115,7 @@ export function Board() {
       </div>
 
       {/* Phone: one lane at a time, chosen with the thumb. */}
-      <div className="no-scrollbar -mx-4 mb-4 overflow-x-auto px-4 lg:hidden">
+      <div className="mb-4 lg:hidden">
         <Seg
           label="Lane"
           value={lane}
@@ -122,14 +125,14 @@ export function Board() {
             label: (
               <>
                 {st === 'needs-human' && <Hand size={13} />}
-                {statusMeta[st].label} <span className="opacity-60">{count(st)}</span>
+                {laneShort[st]} <span className="opacity-60">{count(st)}</span>
               </>
             ),
           }))}
         />
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
         {statusOrder.map((st) => {
           const items = visible.filter((w) => w.status === st)
           const human = st === 'needs-human'

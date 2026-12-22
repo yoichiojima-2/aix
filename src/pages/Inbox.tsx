@@ -150,7 +150,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
         {d.evidence.map((e) => (
           <div key={e.label} className="bg-surface px-4 py-3.5">
             <div className="muted text-[12px] leading-tight">{e.label}</div>
@@ -422,7 +422,7 @@ export function Inbox() {
     <>
       <div className={cx(id && 'hidden lg:block')}>
         <PageHeader
-          eyebrow={open.length === 0 ? 'Nothing waiting' : `${open.length} waiting`}
+          eyebrow={open.length === 0 ? 'Nothing waiting' : `${open.filter((i) => i.kind !== 'know').length} waiting on a person · ${open.filter((i) => i.kind === 'know').length} to know`}
           title={
             <>
               Inbox <em className="text-ink-3">by exception</em>
@@ -441,7 +441,7 @@ export function Inbox() {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[390px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[390px_minmax(0,1fr)]">
         <div className={cx('min-w-0 flex-col gap-2', id ? 'hidden lg:flex' : 'flex')}>
           {open.length === 0 && (
             <div className="card flex items-center gap-4 p-5">

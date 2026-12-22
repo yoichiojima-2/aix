@@ -39,7 +39,7 @@ export function Settings() {
         lead="Who is here, how it looks, and what a new goal starts with. Rules about what reaches a person live under Guardrails."
       />
 
-      <div className="grid gap-x-10 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
         <div className="min-w-0">
           <Section title="Workspace">
             <div className="card divide-y divide-line">

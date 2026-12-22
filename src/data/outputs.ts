@@ -43,7 +43,7 @@ export const outputPages: Record<string, OutputPage> = {
         ],
       },
     ],
-    sources: ['Invoices and receipts', 'General ledger', 'Bank statement lines'],
+    sources: ['Invoices and receipts', 'General ledger', 'Bank feed'],
   },
   o2: {
     place: ['Agent outputs', 'Operations', 'Forecasts'],

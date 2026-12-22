@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
 import { cx } from './ui'
 
@@ -72,7 +73,9 @@ export function Sheet({
     panel.current.style.transform = ''
   }
 
-  return (
+  // Rendered at the top of the document: a sheet opened from inside an animated
+  // page must still be pinned to the screen, not to the page.
+  return createPortal(
     <div
       className={cx('fixed inset-0 z-50 flex items-end justify-center', kind === 'drawer' ? 'lg:items-stretch lg:justify-end' : 'lg:items-center lg:p-8')}
       role="dialog"
@@ -97,7 +100,8 @@ export function Sheet({
         </div>
         <CloseCtx.Provider value={close}>{children}</CloseCtx.Provider>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
 

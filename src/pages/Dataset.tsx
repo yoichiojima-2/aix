@@ -82,7 +82,7 @@ export function DatasetDetail() {
         </div>
       </section>
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <Section
             title="Columns"

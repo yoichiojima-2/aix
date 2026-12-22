@@ -5,7 +5,7 @@ import { agentById, bridges, datasets, humans, me, org, zoneName } from '../data
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Link } from '../lib/nav'
-import { GoalPlate } from '../components/art'
+import { Aurora, GoalPlate } from '../components/art'
 import { Avatar, BackLink, Dot, Meter, Section, SensitivityChip, ZoneChip, dueText, healthChip } from '../components/ui'
 
 // A person, seen through what they answer for: the goals they own, the agents
@@ -44,7 +44,9 @@ export function Person() {
     <>
       <BackLink to="/agents">Agents and people</BackLink>
 
-      <header className="stagger mb-8 lg:mb-10">
+      <header className="stage grain relative mb-8 overflow-hidden rounded-[32px] p-6 lg:mb-10 lg:p-10">
+        <Aurora tone="human" className="opacity-55" />
+        <div className="stagger relative">
         <Avatar who={{ kind: 'human', id: h.id }} size={84} />
         <div className="eyebrow mt-5">
           {org.name}
@@ -67,9 +69,10 @@ export function Person() {
             {owned.length} data {owned.length === 1 ? 'set' : 'sets'}
           </span>
         </div>
+      </div>
       </header>
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           <Section title={`Waiting on ${first}`} hint="Decisions first, then questions, then what is worth knowing.">
             {waiting === 0 && notices.length === 0 ? (
@@ -171,7 +174,7 @@ export function Person() {
                       <span className="mt-2 flex flex-wrap gap-1.5">
                         <ZoneChip zone={d.zone} />
                         <SensitivityChip level={d.sensitivity} />
-                        <span className="chip">{d.rows} rows</span>
+                        <span className="chip">{d.rows}</span>
                       </span>
                     </span>
                     <ChevronRight size={17} className="mt-1 shrink-0 text-ink-3" />

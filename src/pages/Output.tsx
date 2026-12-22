@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { ArrowUp, Check, ChevronRight, CircleDashed, Layers, MessageSquare } from 'lucide-react'
-import { agentById, datasetById } from '../data/mock'
+import { agentById, datasetById, datasets } from '../data/mock'
 import { outputPages } from '../data/outputs'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/nav'
@@ -110,11 +110,14 @@ export function OutputPage() {
           <section className="mb-10">
             <h2 className="h-section">Where the numbers come from</h2>
             <div className="mt-3 flex flex-wrap gap-2">
-              {page.sources.map((src) => (
-                <Link key={src} to="/data" className="chip h-8 px-3 text-[13px] hover:bg-surface-3">
-                  <Layers size={12} /> {src}
-                </Link>
-              ))}
+              {page.sources.map((src) => {
+                const d = datasets.find((x) => src.startsWith(x.name))
+                return (
+                  <Link key={src} to={d ? `/data/${d.id}` : '/data'} dir="forward" className="chip h-8 px-3 text-[13px] hover:bg-surface-3">
+                    <Layers size={12} /> {src}
+                  </Link>
+                )
+              })}
             </div>
           </section>
         </>

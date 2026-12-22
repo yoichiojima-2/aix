@@ -1277,7 +1277,7 @@ export const improvements: Improvement[] = [
     stage: 'observed',
     origin: 'Scout asks Atlas the same lead-time question about 20 times a week.',
     change: 'Not designed yet.',
-    impact: 'Unknown',
+    impact: 'Not measured yet',
     files: 0,
     touchesGuardrails: false,
     checks: [],

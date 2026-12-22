@@ -98,7 +98,7 @@ export function Directions() {
         }
         lead="The same company and the same data, seen three ways. The app you are in is direction A."
       />
-      <div className="stagger grid gap-4 lg:grid-cols-3">
+      <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-3">
         {directions.map((d) => (
           <Link key={d.id} to={d.to} dir="forward" className="card press lift group flex flex-col overflow-hidden">
             <div className="h-[190px] overflow-hidden border-b border-line">{d.thumb}</div>

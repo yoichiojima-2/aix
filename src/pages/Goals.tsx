@@ -27,7 +27,7 @@ export function Goals() {
           </button>
         }
       />
-      <div className="stagger grid gap-4 md:grid-cols-2">
+      <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2">
         {s.goals.map((g) => {
           const waiting = s.work.filter((w) => w.goalId === g.id && w.status === 'needs-human').length
           const active = s.work.filter((w) => w.goalId === g.id && (w.status === 'working' || w.status === 'peer-check')).length
@@ -84,7 +84,7 @@ export function Goals() {
   )
 }
 
-const caps = [1000, 2000, 4000, 8000]
+const caps = [1000, 2000, 4000]
 
 export function GoalDetail() {
   const s = useStore()
@@ -150,7 +150,7 @@ export function GoalDetail() {
         </div>
       </section>
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           <Section title="How it is going" hint={g.note}>
             <div className="card p-4 lg:p-6">

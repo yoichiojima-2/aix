@@ -25,6 +25,7 @@ import {
 } from 'lucide-react'
 import { humanById, me, org } from '../data/mock'
 import { useStore } from '../lib/store'
+import { agentState } from '../lib/status'
 import { Link, NavLink, isTransitioning, useGo } from '../lib/nav'
 import { Avatar, Dot, cx } from './ui'
 import { Sheet, SheetBody, SheetHeader, useSheetClose } from './Sheet'
@@ -118,13 +119,14 @@ function HerdSheet({ onClose }: { onClose: () => void }) {
     <Sheet onClose={onClose} label="The herd right now" kind="modal">
       <SheetHeader eyebrow="The herd, right now">
         <h2 className="h-section">
-          {s.herdPaused ? 'Everyone is paused' : `${s.agents.filter((a) => a.state === 'working').length} of ${s.agents.length} agents are working`}
+          {s.herdPaused ? 'Everyone is paused' : `${s.agents.filter((a) => agentState(s, a) === 'working').length} of ${s.agents.length} agents are working`}
         </h2>
       </SheetHeader>
       <SheetBody>
         <div className="card-flat stagger divide-y divide-line">
           {s.agents.map((a) => {
-            const paused = s.herdPaused || a.state === 'paused'
+            const state = agentState(s, a)
+            const paused = state === 'paused'
             const item = s.work.find((w) => w.key === a.currentWork)
             return (
               <HerdRow key={a.id} to={`/agents/${a.id}`} onGo={close}>
@@ -132,10 +134,10 @@ function HerdSheet({ onClose }: { onClose: () => void }) {
                 <span className="min-w-0 flex-1">
                   <span className="block text-[15px] font-medium">{a.name}</span>
                   <span className="muted block truncate text-[13px]">
-                    {paused ? 'Paused' : a.state === 'working' ? (item?.title ?? a.role) : a.state === 'waiting' ? 'Waiting for a person' : 'Idle, watching for new work'}
+                    {paused ? 'Paused' : state === 'working' ? (item?.title ?? a.role) : state === 'waiting' ? 'Waiting for a person' : 'Idle, watching for new work'}
                   </span>
                 </span>
-                <Dot tone={paused ? 'bad' : a.state === 'working' ? 'ok' : a.state === 'waiting' ? 'human' : 'idle'} live={!paused && a.state === 'working'} />
+                <Dot tone={paused ? 'bad' : state === 'working' ? 'ok' : state === 'waiting' ? 'human' : 'idle'} live={state === 'working'} />
               </HerdRow>
             )
           })}
@@ -277,7 +279,7 @@ function Sidebar({ waiting }: { waiting: number }) {
   )
 }
 
-function TabBar({ waiting, onMore, moreActive }: { waiting: number; onMore: () => void; moreActive: boolean }) {
+function TabBar({ waiting, onMore, moreActive, at }: { waiting: number; onMore: () => void; moreActive: boolean; at: string }) {
   return (
     <nav
       aria-label="Main"
@@ -290,12 +292,10 @@ function TabBar({ waiting, onMore, moreActive }: { waiting: number; onMore: () =
             key={n.to}
             to={n.to}
             end={n.end}
-            className={({ isActive }) =>
-              cx(
-                'relative flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10.5px] font-medium transition-[background-color,color,transform] duration-300 active:scale-90',
-                isActive && !moreActive ? 'bg-ink text-bg' : 'text-ink-2',
-              )
-            }
+            className={cx(
+              'relative flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10.5px] font-medium transition-[background-color,color,transform] duration-300 active:scale-90',
+              (n.end ? at === n.to : at.startsWith(n.to)) && !moreActive ? 'bg-ink text-bg' : 'text-ink-2',
+            )}
           >
             <n.icon size={21} strokeWidth={1.7} />
             {n.label}
@@ -331,8 +331,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const inputRef = useRef<HTMLInputElement>(null)
   const mainRef = useRef<HTMLElement>(null)
   const waiting = useWaiting()
-  const working = s.agents.filter((a) => a.state === 'working').length
-  const inPrimary = primary.some((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to)))
+  const working = s.agents.filter((a) => agentState(s, a) === 'working').length
+  // People belong with agents and finished pages with today, so those tabs stay lit on them.
+  const home = (path: string) => (path.startsWith('/people') ? '/agents' : path.startsWith('/outputs') ? '/' : path)
+  const at = home(location.pathname)
+  const inPrimary = primary.some((n) => (n.end ? at === n.to : at.startsWith(n.to)))
 
   // A page that arrives inside a view transition is already being animated.
   // Otherwise (first load, browser back) it rises in by itself.
@@ -431,7 +434,7 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </main>
 
-        <TabBar waiting={waiting} onMore={() => setMore(true)} moreActive={more || !inPrimary} />
+        <TabBar waiting={waiting} onMore={() => setMore(true)} moreActive={more || !inPrimary} at={at} />
       </div>
 
       {more && <MoreSheet onClose={() => setMore(false)} />}

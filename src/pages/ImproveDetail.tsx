@@ -80,7 +80,7 @@ export function ImproveDetail() {
                   >
                     {done ? <Check size={12} strokeWidth={3} /> : here && stage === 'merged' ? <Check size={12} strokeWidth={3} /> : n + 1}
                   </span>
-                  <span className={cx('mt-2 px-0.5 text-[11px] leading-tight sm:text-[12.5px]', here ? 'font-medium text-ink' : 'text-ink-3')}>{st.label}</span>
+                  <span className={cx('mt-2 px-0.5 text-[12px] leading-tight sm:text-[13px]', here ? 'font-medium text-ink' : 'text-ink-2')}>{st.label}</span>
                 </li>
               )
             })}
@@ -88,7 +88,7 @@ export function ImproveDetail() {
         </div>
       </section>
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="min-w-0">
           {i.touchesGuardrails && stage !== 'merged' && (
             <Link to="/guardrails" className="press mb-8 flex items-start gap-3 rounded-[20px] bg-human-soft p-4">
@@ -286,7 +286,7 @@ export function ImproveDetail() {
                 <Avatar who={{ kind: 'agent', id: 'forge' }} size={36} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[14.5px] font-medium">{forge.name}</div>
-                  <div className="muted truncate text-[12.5px]">Wrote it · {forge.role}</div>
+                  <div className="muted truncate text-[12.5px]">{i.pr > 0 ? 'Wrote it' : 'Noticed it'} · {forge.role}</div>
                 </div>
                 <ChevronRight size={16} className="text-ink-3" />
               </Link>

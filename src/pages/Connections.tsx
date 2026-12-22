@@ -32,7 +32,7 @@ export function Connections() {
         }
         lead="aix meets people where they already work. Nobody has to learn a new tool to manage an agent."
       />
-      <div className="stagger grid gap-4 md:grid-cols-2">
+      <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2">
         {connections.map((c) => {
           const Icon = icons[c.id as keyof typeof icons] ?? Plug
           const isOff = off(c.id)
@@ -148,7 +148,7 @@ export function ConnectionDetail() {
         </div>
       )}
 
-      <div className="grid gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           <Section title="What flows through it">
             <ul className="card stagger divide-y divide-line">

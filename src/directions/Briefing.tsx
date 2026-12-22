@@ -3,6 +3,7 @@ import { ArrowUp, ArrowUpRight, Check, ChevronLeft, Hand } from 'lucide-react'
 import { agentById, humanById, me, ruleById } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
+import { agentState } from '../lib/status'
 import { Link } from '../lib/nav'
 import { Aurora, GoalPlate, HerdField } from '../components/art'
 import { Avatar, Dot, Meter, cx, dueText, healthChip } from '../components/ui'
@@ -209,10 +210,7 @@ export function Briefing() {
                   <div className="truncate text-[14px] font-medium">{a.name}</div>
                   <div className="muted truncate text-[12.5px]">{a.role}</div>
                 </div>
-                <Dot
-                  tone={s.herdPaused || a.state === 'paused' ? 'bad' : a.state === 'working' ? 'ok' : a.state === 'waiting' ? 'human' : 'idle'}
-                  live={!s.herdPaused && a.state === 'working'}
-                />
+                <Dot tone={({ paused: 'bad', working: 'ok', waiting: 'human', idle: 'idle' } as const)[agentState(s, a)]} live={agentState(s, a) === 'working'} />
               </Link>
             ))}
           </div>

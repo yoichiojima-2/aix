@@ -4,6 +4,7 @@ import { ChevronLeft, Hand } from 'lucide-react'
 import { humans, zones } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt } from '../lib/goal'
+import { agentState } from '../lib/status'
 import { Aurora, sigil } from '../components/art'
 import { Avatar, Dot, cx, zoneColor } from '../components/ui'
 
@@ -19,7 +20,9 @@ const spread = (n: number, i: number, pad = 90) => pad + (i * (W - pad * 2)) / (
 const short = (t: string, n: number) => (t.length > n ? t.slice(0, n - 1).trimEnd() + '…' : t)
 
 export function Floor() {
-  const s = useStore()
+  const store = useStore()
+  // The map shows what each agent is doing now, not what the seed data said.
+  const s = { ...store, agents: store.agents.map((a) => ({ ...a, state: agentState(store, a) })) }
   const [sel, setSel] = useState<Sel>(null)
 
   const hx = (id: string) => spread(humans.length, humans.findIndex((h) => h.id === id))
@@ -68,7 +71,7 @@ export function Floor() {
 
       <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
         <div className="no-scrollbar h-[50dvh] min-w-0 shrink-0 overflow-auto p-3 lg:h-auto lg:flex-1 lg:shrink lg:p-6">
-          <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-full max-h-[760px] w-auto min-w-[760px] lg:w-full" role="img" aria-label="Live map of the company">
+          <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto h-full max-h-[760px] w-auto min-w-[1040px] lg:w-full lg:min-w-[820px]" role="img" aria-label="Live map of the company">
             <defs>
               {s.agents.map((a) => {
                 const g = sigil(a.id)

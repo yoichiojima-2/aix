@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { ChevronLeft, Lock } from 'lucide-react'
 import { agentById, autonomyLevels, humanById, zoneName } from '../data/mock'
 import type { Autonomy, Sensitivity, Who, ZoneId } from '../data/types'
@@ -56,7 +56,7 @@ export function Avatar({ who, size = 24, ring = false, style }: { who: Who; size
         'inline-flex shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface-2 font-medium text-ink-2 select-none',
         ring && 'ring-2 ring-surface',
       )}
-      style={{ width: size, height: size, fontSize: Math.max(9, size * 0.36), letterSpacing: '-0.02em', ...style }}
+      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), letterSpacing: '-0.02em', ...style }}
     >
       {initials(name)}
     </span>
@@ -79,7 +79,7 @@ export function AvatarStack({ whos, size = 24 }: { whos: Who[]; size?: number })
   return (
     <span className="inline-flex items-center">
       {whos.map((w, i) => (
-        <span key={w.kind + w.id} style={{ marginLeft: i ? -size * 0.22 : 0 }} className="inline-flex">
+        <span key={w.kind + w.id} style={{ marginLeft: i ? -size * 0.14 : 0, zIndex: whos.length - i }} className="relative inline-flex">
           <Avatar who={w} size={size} ring />
         </span>
       ))}
@@ -223,7 +223,7 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
   return (
     <div className="min-w-0">
       <div className="eyebrow">{label}</div>
-      <div className={cx('num mt-2 text-[38px] lg:text-[44px]', tone === 'ok' && 'text-ok', tone === 'human' && 'text-human', tone === 'agent' && 'text-agent')}>
+      <div className={cx('num mt-2 text-[34px] lg:text-[44px]', tone === 'ok' && 'text-ok', tone === 'human' && 'text-human', tone === 'agent' && 'text-agent')}>
         {value}
       </div>
       {sub && <div className="muted mt-1.5 text-[13px] leading-snug">{sub}</div>}
@@ -231,12 +231,10 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
   )
 }
 
-/** A band of headline numbers. Scrolls sideways on a phone instead of shrinking. */
+/** A band of headline numbers: two by two on a phone, one row on a desk. */
 export function StatBand({ children }: { children: ReactNode }) {
   return (
-    <div className="no-scrollbar -mx-4 mb-8 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-      <div className="card grid w-max min-w-full grid-flow-col gap-8 px-6 py-5 lg:w-full lg:auto-cols-fr [&>*]:w-[150px] lg:[&>*]:w-auto">{children}</div>
-    </div>
+    <div className="card mb-8 grid grid-cols-2 gap-x-5 gap-y-6 p-5 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:gap-8 lg:px-6">{children}</div>
   )
 }
 
@@ -298,13 +296,23 @@ export function More({ to, children }: { to: string; children: ReactNode }) {
 
 /** A segmented control. Scrolls sideways when it runs out of room. */
 export function Seg<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { id: T; label: ReactNode }[]; label: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  // Keep the chosen option in view when the control is wider than the screen.
+  useEffect(() => {
+    const el = box.current
+    const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!el || !on || el.scrollWidth <= el.clientWidth) return
+    el.scrollTo?.({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' })
+  }, [value])
   return (
-    <div className="seg" role="group" aria-label={label}>
-      {options.map((o) => (
-        <button key={o.id} aria-pressed={value === o.id} onClick={() => onChange(o.id)} className="seg-item">
-          {o.label}
-        </button>
-      ))}
+    <div ref={box} className="no-scrollbar max-w-full overflow-x-auto rounded-full">
+      <div className="seg" role="group" aria-label={label}>
+        {options.map((o) => (
+          <button key={o.id} aria-pressed={value === o.id} onClick={() => onChange(o.id)} className="seg-item">
+            {o.label}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

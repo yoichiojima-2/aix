@@ -77,7 +77,7 @@ export function Improve() {
                 </span>
               </div>
             </div>
-            <Sparkline data={[88, 89.5, 91, 92.2, 93, 93.8, 94.6, 95.1, 95.7, 96.0, 96.4]} width={130} height={44} color="#7fe3ab" />
+            <Sparkline data={[88, 89.5, 91, 92.2, 93, 93.8, 94.6, 95.1, 95.7, 96.0, 96.4]} width={160} height={56} color="#7fe3ab" />
             <div className="flex gap-10">
               <div>
                 <div className="eyebrow text-ink-2">Merged in 10 weeks</div>
@@ -110,7 +110,7 @@ export function Improve() {
             }))}
           />
         </div>
-        <div className="grid gap-3 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
           {stages.map((st) => {
             const items = at(st.id)
             const human = st.id === 'human-review'
@@ -152,14 +152,14 @@ export function Improve() {
               const stage = stageOf(i, s.flags)
               const flag = s.flags[`improve:${improveKey(i)}`]
               return (
-                <Link key={i.pr} to={`/improve/${improveKey(i)}`} dir="forward" className="card press lift grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_280px]">
+                <Link key={i.pr} to={`/improve/${improveKey(i)}`} dir="forward" className="card press lift grid grid-cols-1 gap-4 p-5 md:grid-cols-[minmax(0,1fr)_280px]">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="mono muted">#{i.pr}</span>
                       {stageChip(stage, flag)}
                     </div>
                     <h3 className="font-display mt-2 text-[23px] leading-[1.12]">{i.title}</h3>
-                    <dl className="mt-3 grid gap-x-4 gap-y-1.5 text-[14px] leading-snug sm:grid-cols-[72px_minmax(0,1fr)]">
+                    <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-[14px] leading-snug sm:grid-cols-[72px_minmax(0,1fr)]">
                       <dt className="muted">Seen</dt>
                       <dd className="text-ink-2">{i.origin}</dd>
                       <dt className="muted">Change</dt>

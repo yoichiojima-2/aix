@@ -799,7 +799,7 @@ export function Data() {
       </div>
 
       <Section title="Bridges" hint="Declared once by the owner of the data, then used without asking.">
-        <div className="stagger grid gap-3 md:grid-cols-2">
+        <div className="stagger grid grid-cols-1 gap-3 md:grid-cols-2">
           {bridges.map((b) => {
             const off = closed(b.id)
             return (
