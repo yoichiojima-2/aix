@@ -1,0 +1,87 @@
+// Small hand-rolled SVG charts. The prototype needs four shapes, so a charting
+// library would be more weight than value here.
+
+export function LineChart({
+  data,
+  target,
+  unit,
+  height = 180,
+  color = 'var(--agent)',
+}: {
+  data: number[]
+  target: number
+  unit: string
+  height?: number
+  color?: string
+}) {
+  const w = 640
+  const pad = { l: 36, r: 56, t: 12, b: 22 }
+  const all = [...data, target]
+  const min = Math.min(...all)
+  const max = Math.max(...all)
+  const span = max - min || 1
+  const lo = min - span * 0.12
+  const hi = max + span * 0.12
+  const x = (i: number) => pad.l + (i / (data.length - 1)) * (w - pad.l - pad.r)
+  const y = (v: number) => pad.t + (1 - (v - lo) / (hi - lo)) * (height - pad.t - pad.b)
+  const line = data.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+  const ticks = [lo + (hi - lo) * 0.15, (lo + hi) / 2, hi - (hi - lo) * 0.15]
+  const label = (v: number) => `${Number.isInteger(v) ? v : v.toFixed(1)}${unit === '%' || unit === 'h' ? unit : ''}`
+  return (
+    <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label="Metric over the last eleven weeks with the target line">
+      {ticks.map((t) => (
+        <g key={t}>
+          <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="var(--line)" />
+          <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--ink-3)">
+            {label(Math.round(t * 10) / 10)}
+          </text>
+        </g>
+      ))}
+      <line x1={pad.l} x2={w - pad.r} y1={y(target)} y2={y(target)} stroke="var(--ok)" strokeDasharray="5 5" strokeWidth={1.5} />
+      <text x={w - pad.r + 6} y={y(target) + 4} fontSize="11" fontWeight={600} fill="var(--ok)">
+        Target
+      </text>
+      <path d={`${line} L${x(data.length - 1)},${height - pad.b} L${x(0)},${height - pad.b} Z`} fill={color} opacity={0.08} />
+      <path d={line} fill="none" stroke={color} strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r={4} fill={color} stroke="var(--surface)" strokeWidth={2} />
+      <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 4} fontSize="12" fontWeight={600} fill="var(--ink)">
+        {label(data[data.length - 1])}
+      </text>
+      <text x={pad.l} y={height - 4} fontSize="11" fill="var(--ink-3)">
+        10 weeks ago
+      </text>
+      <text x={w - pad.r} y={height - 4} fontSize="11" fill="var(--ink-3)" textAnchor="end">
+        This week
+      </text>
+    </svg>
+  )
+}
+
+/** Stacked bars: what agents finished on their own against what went to a person. */
+export function StackedBars({ data, height = 150 }: { data: { h: string; auto: number; human: number }[]; height?: number }) {
+  const w = 640
+  const pad = { l: 8, r: 8, t: 8, b: 22 }
+  const max = Math.max(...data.map((d) => d.auto + d.human))
+  const bw = (w - pad.l - pad.r) / data.length
+  const scale = (v: number) => (v / max) * (height - pad.t - pad.b)
+  return (
+    <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label="Runs per hour today">
+      {data.map((d, i) => {
+        const x = pad.l + i * bw + bw * 0.18
+        const width = bw * 0.64
+        const ha = scale(d.auto)
+        const hh = Math.max(d.human ? 3 : 0, scale(d.human))
+        const base = height - pad.b
+        return (
+          <g key={d.h}>
+            <rect x={x} y={base - ha} width={width} height={ha} rx={3} fill="var(--agent)" opacity={0.85} />
+            {d.human > 0 && <rect x={x} y={base - ha - hh - 2} width={width} height={hh} rx={1.5} fill="var(--human)" />}
+            <text x={x + width / 2} y={height - 6} fontSize="11" textAnchor="middle" fill="var(--ink-3)">
+              {d.h}
+            </text>
+          </g>
+        )
+      })}
+    </svg>
+  )
+}

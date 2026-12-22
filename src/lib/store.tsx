@@ -1,0 +1,151 @@
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import * as seed from '../data/mock'
+import type { Agent, Autonomy, Decision, Goal, Output, Rule, WorkItem, WorkStatus } from '../data/types'
+
+// One in-memory store for the whole prototype. It stands in for the API:
+// every mutation here is a call the real backend would expose.
+
+type Theme = 'light' | 'dark'
+
+interface Toast {
+  id: number
+  text: string
+  tone: 'ok' | 'agent' | 'bad'
+}
+
+interface Store {
+  theme: Theme
+  toggleTheme: () => void
+  herdPaused: boolean
+  setHerdPaused: (v: boolean) => void
+  agents: Agent[]
+  setAgentAutonomy: (id: string, level: Autonomy) => void
+  toggleAgentPaused: (id: string) => void
+  goals: Goal[]
+  addGoal: (g: Goal) => void
+  work: WorkItem[]
+  moveWork: (key: string, status: WorkStatus) => void
+  answerAsk: (key: string, answer: string) => void
+  decisions: Decision[]
+  resolveDecision: (id: string, outcome: 'approved' | 'declined', optionLabel: string) => void
+  rules: Rule[]
+  toggleRule: (id: string) => void
+  outputs: Output[]
+  markRead: (id: string) => void
+  openWorkKey: string | null
+  openWork: (key: string | null) => void
+  toasts: Toast[]
+  toast: (text: string, tone?: Toast['tone']) => void
+}
+
+const Ctx = createContext<Store | null>(null)
+
+const initialTheme = (): Theme => {
+  if (typeof window === 'undefined') return 'light'
+  try {
+    const saved = window.localStorage?.getItem('aix-theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    // Storage can be blocked in a sandboxed frame. Fall through to the system setting.
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+let toastId = 1
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>(initialTheme)
+  const [herdPaused, setHerdPaused] = useState(false)
+  const [agents, setAgents] = useState<Agent[]>(seed.agents)
+  const [goals, setGoals] = useState<Goal[]>(seed.goals)
+  const [work, setWork] = useState<WorkItem[]>(seed.work)
+  const [decisions, setDecisions] = useState<Decision[]>(seed.decisions)
+  const [rules, setRules] = useState<Rule[]>(seed.rules)
+  const [outputs, setOutputs] = useState<Output[]>(seed.outputs)
+  const [openWorkKey, openWork] = useState<string | null>(null)
+  const [toasts, setToasts] = useState<Toast[]>([])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      window.localStorage?.setItem('aix-theme', theme)
+    } catch {
+      // Storage can be unavailable (private mode, sandboxed frame). The theme still applies.
+    }
+  }, [theme])
+
+  const toast = useCallback((text: string, tone: Toast['tone'] = 'ok') => {
+    const id = toastId++
+    setToasts((t) => [...t, { id, text, tone }])
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3600)
+  }, [])
+
+  const value = useMemo<Store>(
+    () => ({
+      theme,
+      toggleTheme: () => setTheme((t) => (t === 'light' ? 'dark' : 'light')),
+      herdPaused,
+      setHerdPaused,
+      agents,
+      setAgentAutonomy: (id, level) => setAgents((list) => list.map((a) => (a.id === id ? { ...a, autonomy: level } : a))),
+      toggleAgentPaused: (id) =>
+        setAgents((list) =>
+          list.map((a) => (a.id === id ? { ...a, state: a.state === 'paused' ? (a.currentWork ? 'working' : 'idle') : 'paused' } : a)),
+        ),
+      goals,
+      addGoal: (g) => setGoals((list) => [g, ...list]),
+      work,
+      moveWork: (key, status) => setWork((list) => list.map((w) => (w.key === key ? { ...w, status, updated: 'Just now' } : w))),
+      answerAsk: (key, answer) =>
+        setWork((list) =>
+          list.map((w) =>
+            w.key === key
+              ? {
+                  ...w,
+                  status: 'working',
+                  updated: 'Just now',
+                  ask: undefined,
+                  thread: [...w.thread, { from: { kind: 'human', id: seed.me }, at: 'Now', via: 'aix', text: answer }],
+                }
+              : w,
+          ),
+        ),
+      decisions,
+      resolveDecision: (id, outcome, optionLabel) => {
+        const d = decisions.find((x) => x.id === id)
+        setDecisions((list) => list.map((x) => (x.id === id ? { ...x, status: outcome } : x)))
+        if (d) {
+          setWork((list) =>
+            list.map((w) =>
+              w.key === d.workKey
+                ? {
+                    ...w,
+                    status: outcome === 'approved' ? 'working' : 'queued',
+                    updated: 'Just now',
+                    thread: [...w.thread, { from: { kind: 'human', id: seed.me }, at: 'Now', via: 'aix', text: `Decided: ${optionLabel}.` }],
+                  }
+                : w,
+            ),
+          )
+        }
+      },
+      rules,
+      toggleRule: (id) => setRules((list) => list.map((r) => (r.id === id && !r.locked ? { ...r, enabled: !r.enabled } : r))),
+      outputs,
+      markRead: (id) => setOutputs((list) => list.map((o) => (o.id === id ? { ...o, read: true } : o))),
+      openWorkKey,
+      openWork,
+      toasts,
+      toast,
+    }),
+    [theme, herdPaused, agents, goals, work, decisions, rules, outputs, openWorkKey, toasts, toast],
+  )
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+}
+
+export function useStore() {
+  const s = useContext(Ctx)
+  if (!s) throw new Error('useStore must be used inside StoreProvider')
+  return s
+}
