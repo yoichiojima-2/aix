@@ -151,9 +151,9 @@ export function Floor() {
                   <text x={12} y={48} fontSize="20" fontWeight={600} fill="var(--ink)">
                     {fmt(g.metric.now, g.metric.unit)}
                   </text>
-                  <text x={152} y={48} fontSize="11.5" textAnchor="end" fill={risk ? 'var(--human)' : 'var(--ok)'}>
-                    {risk ? 'at risk' : 'on track'}
-                  </text>
+                  <circle cx={146} cy={41} r={4.5} fill={risk ? 'var(--human)' : 'var(--ok)'}>
+                    <title>{risk ? 'At risk' : 'On track'}</title>
+                  </circle>
                   <rect x={12} y={58} width={140} height={4} rx={2} fill="var(--surface-3)" />
                   <rect
                     x={12}

@@ -9,6 +9,8 @@ human. Think of a personal agent, but for a whole organisation.
 This repository is the first step: a clickable prototype of the product on mock
 data, so the experience can be judged before any backend exists.
 
+**Live demo: <https://yoichiojima-2.github.io/aix/>**
+
 > Everything in the prototype is fictional. "Hinoki Supply Co.", its people, its
 > customers and its suppliers are invented for the demo.
 

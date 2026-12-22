@@ -119,7 +119,7 @@ export function Data() {
 
       <Section title={zone ? `Data in ${zoneName(zone)}` : 'Catalog'} hint="Classified at the column level. Sensitive columns are masked before an agent reads them.">
         <div className="card overflow-x-auto">
-          <table className="w-full min-w-[860px] text-left text-[13px]">
+          <table className="w-full min-w-[980px] text-left text-[13px]">
             <thead>
               <tr className="border-b border-line text-[11.5px] tracking-wide text-ink-3 uppercase">
                 <th className="px-4 py-2.5 font-semibold">Data set</th>
@@ -129,7 +129,7 @@ export function Data() {
                 <th className="px-3 py-2.5 text-right font-semibold">Size</th>
                 <th className="px-3 py-2.5 font-semibold">Fresh</th>
                 <th className="px-3 py-2.5 font-semibold">Owner</th>
-                <th className="px-4 py-2.5 font-semibold">Agents with access</th>
+                <th className="px-4 py-2.5 font-semibold whitespace-nowrap">Agents</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -137,7 +137,7 @@ export function Data() {
                 <tr key={d.id} className="row-hover">
                   <td className="px-4 py-2.5">
                     <div className="font-medium">{d.name}</div>
-                    <div className="mono muted">
+                    <div className="mono muted whitespace-nowrap">
                       {d.store} · {d.path}
                     </div>
                   </td>

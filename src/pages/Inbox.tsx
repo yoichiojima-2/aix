@@ -4,7 +4,7 @@ import { Bell, Check, CircleHelp, Hand, MessageSquare, ShieldCheck, Undo2, X } f
 import { agentById, goalById, humanById, ruleById, totals } from '../data/mock'
 import type { Decision, Notice, WorkItem } from '../data/types'
 import { useStore } from '../lib/store'
-import { Avatar, PageHeader, ZoneChip, cx, pct } from '../components/ui'
+import { Avatar, PageHeader, ZoneChip, cx, dueText, pct } from '../components/ui'
 
 // The exception inbox. Exactly three kinds of thing may land here:
 //   decide  an agent wants to do something only a person should approve
@@ -29,7 +29,7 @@ function Row({ item, selected, onSelect }: { item: Item; selected: boolean; onSe
   const agentId = item.kind === 'decide' ? item.d.agentId : item.kind === 'answer' ? item.w.askBy : item.n.agentId
   const forId = item.kind === 'decide' ? item.d.forId : item.kind === 'answer' ? item.w.assignee.id : item.n.forId
   const title = item.kind === 'decide' ? item.d.title : item.kind === 'answer' ? (item.w.ask ?? item.w.title) : item.n.title
-  const meta = item.kind === 'decide' ? `Due ${item.d.due}` : item.kind === 'answer' ? item.w.updated : item.n.at
+  const meta = item.kind === 'decide' ? dueText(item.d.due) : item.kind === 'answer' ? item.w.updated : item.n.at
   return (
     <button
       onClick={onSelect}

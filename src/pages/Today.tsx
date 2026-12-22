@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Bell, Check, CircleHelp, Hand, Undo2 } from '
 import { agentById, autoActions, humanById, me, ruleById, totals } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
-import { Avatar, Meter, PageHeader, Section, Sparkline, healthChip, pct } from '../components/ui'
+import { Avatar, Meter, PageHeader, Section, Sparkline, dueText, healthChip, pct } from '../components/ui'
 
 const greeting = () => {
   const h = new Date().getHours()
@@ -67,7 +67,7 @@ export function Today() {
                       <span className="chip chip-human">
                         <Hand size={11} /> {ruleById(d.ruleId).name}
                       </span>
-                      <span className="muted text-[12px]">Due {d.due}</span>
+                      <span className="muted text-[12px]">{dueText(d.due)}</span>
                     </div>
                     <div className="mt-2 flex items-start gap-3">
                       <div className="min-w-0 flex-1">

@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Hand } from 'lucide-react'
 import { agentById, humanById, me, ruleById } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
-import { Avatar, Meter, Sparkline, cx, healthChip } from '../components/ui'
+import { Avatar, Meter, Sparkline, cx, dueText, healthChip } from '../components/ui'
 import { Toasts } from '../components/Shell'
 
 // Direction B: conversation first. The company is something you talk to.
@@ -112,7 +112,7 @@ export function Briefing() {
                   body: (
                     <div className="card mt-1 p-4">
                       <div className="flex items-center gap-1.5 text-[12px] font-medium text-human">
-                        <Hand size={12} /> {ruleById(d.ruleId).name} · due {d.due}
+                        <Hand size={12} /> {ruleById(d.ruleId).name} · {dueText(d.due).toLowerCase()}
                       </div>
                       <div className="mt-1.5 text-[15px] leading-snug font-semibold">{d.title}</div>
                       <p className="mt-1 text-[13.5px] text-ink-2">{d.recommendation}</p>

@@ -53,7 +53,7 @@ export function AvatarStack({ whos, size = 22 }: { whos: Who[]; size?: number })
   return (
     <span className="inline-flex items-center">
       {whos.map((w, i) => (
-        <span key={w.kind + w.id} style={{ marginLeft: i ? -6 : 0 }}>
+        <span key={w.kind + w.id} style={{ marginLeft: i ? -4 : 0 }}>
           <Avatar who={w} size={size} ring />
         </span>
       ))}
@@ -209,10 +209,10 @@ export function Section({ title, hint, right, children }: { title: string; hint?
     <section className="mb-8">
       <div className="mb-3 flex items-baseline justify-between gap-4">
         <div className="flex min-w-0 items-baseline gap-2.5">
-          <h2 className="h-section">{title}</h2>
-          {hint && <span className="muted truncate text-[12.5px]">{hint}</span>}
+          <h2 className="h-section whitespace-nowrap">{title}</h2>
+          {hint && <span className="muted hidden truncate text-[12.5px] sm:inline">{hint}</span>}
         </div>
-        {right}
+        {right && <div className="shrink-0 whitespace-nowrap">{right}</div>}
       </div>
       {children}
     </section>
@@ -227,6 +227,9 @@ export const healthChip = (h: 'on-track' | 'at-risk' | 'off-track') =>
   ) : (
     <span className="chip chip-bad">Off track</span>
   )
+
+/** "Due Fri 25 Dec", or just "No deadline" when there is none. */
+export const dueText = (due: string) => (/^no deadline$/i.test(due) ? 'No deadline' : `Due ${due}`)
 
 export const yen = (n: number) => `¥${n.toLocaleString('en-US')}`
 export const usd = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: n < 10 ? 2 : 0 })}`
