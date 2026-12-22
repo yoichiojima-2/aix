@@ -50,3 +50,7 @@ export function Connections() {
     </>
   )
 }
+
+export function ConnectionDetail() {
+  return <PageHeader title="Connection" lead="This screen is being built. It will show the full detail for this connection, with its settings and what flows through it, so that nothing in the product is a dead end." />
+}

@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/nav'
 import { ArrowLeft, ArrowUp, ArrowUpRight, Check, Hand } from 'lucide-react'
 import { agentById, humanById, me, ruleById } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Avatar, Meter, Sparkline, cx, dueText, healthChip } from '../components/ui'
-import { Toasts } from '../components/Shell'
 
 // Direction B: conversation first. The company is something you talk to.
 // The feed carries the same decisions, goals and outputs as the board,
@@ -225,7 +224,6 @@ export function Briefing() {
           </form>
         </div>
       </div>
-      <Toasts />
     </div>
   )
 }

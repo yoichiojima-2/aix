@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/nav'
 import { ArrowRight } from 'lucide-react'
 import { PageHeader, cx } from '../components/ui'
 

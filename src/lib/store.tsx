@@ -23,19 +23,37 @@ interface Store {
   toggleAgentPaused: (id: string) => void
   goals: Goal[]
   addGoal: (g: Goal) => void
+  updateGoal: (id: string, patch: Partial<Goal>) => void
   work: WorkItem[]
   moveWork: (key: string, status: WorkStatus) => void
   answerAsk: (key: string, answer: string) => void
+  /** Say something on a piece of work without changing where it stands. */
+  messageWork: (key: string, text: string) => void
   decisions: Decision[]
   resolveDecision: (id: string, outcome: 'approved' | 'declined', optionLabel: string) => void
   rules: Rule[]
   toggleRule: (id: string) => void
+  setRuleThreshold: (id: string, threshold: string) => void
   notices: Notice[]
   dismissNotice: (id: string) => void
   outputs: Output[]
   markRead: (id: string) => void
   openWorkKey: string | null
   openWork: (key: string | null) => void
+  /** Things agents did on their own that a person has since reversed. */
+  undone: string[]
+  undoAction: (id: string) => void
+  /** The new-goal sheet. Any screen can open it, with or without a first sentence. */
+  composer: { open: boolean; text: string }
+  composeGoal: (text?: string) => void
+  closeComposer: () => void
+  /**
+   * Small pieces of prototype state that belong to one screen (a switch, a
+   * request that was sent, a pull request that was approved). Keyed by
+   * "screen:thing" so screens cannot collide.
+   */
+  flags: Record<string, string | number | boolean>
+  setFlag: (key: string, value: string | number | boolean) => void
   toasts: Toast[]
   toast: (text: string, tone?: Toast['tone']) => void
 }
@@ -90,6 +108,9 @@ export function StoreProvider({
   // Unlike the lists above, an empty saved list is meaningful here: every notice was acknowledged.
   const [notices, setNotices] = useState<Notice[]>(() => (Array.isArray(initial?.notices) ? initial.notices : seed.notices))
   const [openWorkKey, openWork] = useState<string | null>(null)
+  const [undone, setUndone] = useState<string[]>([])
+  const [composer, setComposer] = useState({ open: false, text: '' })
+  const [flags, setFlags] = useState<Record<string, string | number | boolean>>({})
   const [toasts, setToasts] = useState<Toast[]>([])
 
   useEffect(() => {
@@ -108,7 +129,7 @@ export function StoreProvider({
   const toast = useCallback((text: string, tone: Toast['tone'] = 'ok') => {
     const id = toastId++
     setToasts((t) => [...t, { id, text, tone }])
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3600)
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 3200)
   }, [])
 
   const value = useMemo<Store>(
@@ -125,6 +146,7 @@ export function StoreProvider({
         ),
       goals,
       addGoal: (g) => setGoals((list) => [g, ...list]),
+      updateGoal: (id, patch) => setGoals((list) => list.map((g) => (g.id === id ? { ...g, ...patch } : g))),
       work,
       moveWork: (key, status) => setWork((list) => list.map((w) => (w.key === key ? { ...w, status, updated: 'Just now' } : w))),
       answerAsk: (key, answer) =>
@@ -140,6 +162,10 @@ export function StoreProvider({
                 }
               : w,
           ),
+        ),
+      messageWork: (key, text) =>
+        setWork((list) =>
+          list.map((w) => (w.key === key ? { ...w, thread: [...w.thread, { from: { kind: 'human', id: seed.me }, at: 'Now', via: 'aix', text }] } : w)),
         ),
       decisions,
       resolveDecision: (id, outcome, optionLabel) => {
@@ -162,16 +188,24 @@ export function StoreProvider({
       },
       rules,
       toggleRule: (id) => setRules((list) => list.map((r) => (r.id === id && !r.locked ? { ...r, enabled: !r.enabled } : r))),
+      setRuleThreshold: (id, threshold) => setRules((list) => list.map((r) => (r.id === id ? { ...r, threshold } : r))),
       notices,
       dismissNotice: (id) => setNotices((l) => l.filter((n) => n.id !== id)),
       outputs,
       markRead: (id) => setOutputs((list) => list.map((o) => (o.id === id ? { ...o, read: true } : o))),
       openWorkKey,
       openWork,
+      undone,
+      undoAction: (id) => setUndone((l) => (l.includes(id) ? l : [...l, id])),
+      composer,
+      composeGoal: (text = '') => setComposer({ open: true, text }),
+      closeComposer: () => setComposer((c) => ({ ...c, open: false })),
+      flags,
+      setFlag: (key, value) => setFlags((f) => ({ ...f, [key]: value })),
       toasts,
       toast,
     }),
-    [theme, herdPaused, agents, goals, work, decisions, rules, notices, outputs, openWorkKey, toasts, toast],
+    [theme, herdPaused, agents, goals, work, decisions, rules, notices, outputs, openWorkKey, undone, composer, flags, toasts, toast],
   )
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

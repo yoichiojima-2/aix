@@ -4,7 +4,7 @@ import { zones } from '../data/mock'
 import type { WorkItem, WorkStatus, ZoneId } from '../data/types'
 import { useStore } from '../lib/store'
 import { statusMeta, statusOrder } from '../lib/status'
-import { Avatar, PageHeader, cx, zoneColor } from '../components/ui'
+import { Avatar, PageHeader, Seg, cx, zoneColor } from '../components/ui'
 
 type WhoFilter = 'all' | 'agent' | 'human'
 
@@ -23,35 +23,32 @@ function Card({ w, onDragStart }: { w: WorkItem; onDragStart: () => void }) {
         onDragStart()
       }}
       onClick={() => s.openWork(w.key)}
-      className={cx(
-        'block w-full cursor-pointer rounded-lg border bg-surface p-3 text-left shadow-card transition-shadow hover:shadow-pop',
-        needs ? 'border-human/40' : 'border-line',
-      )}
+      className={cx('press lift block w-full rounded-[18px] border bg-surface p-4 text-left shadow-card', needs ? 'border-human-bright/50' : 'border-line')}
     >
-      <div className="flex items-center gap-1.5">
-        <span className="size-1.5 rounded-full" style={{ background: zoneColor(w.zone) }} />
+      <div className="flex items-center gap-2">
+        <span className="size-2 rounded-full" style={{ background: zoneColor(w.zone) }} />
         <span className="mono muted">{w.key}</span>
-        {w.priority === 'high' && <span className="chip h-[18px] px-1 text-[10.5px]">High</span>}
-        <span className="muted ml-auto text-[11.5px]">{w.updated}</span>
+        {w.priority === 'high' && <span className="chip h-5 px-2 text-[11px]">High</span>}
+        <span className="muted ml-auto text-[12px]">{w.updated}</span>
       </div>
-      <div className="mt-1.5 text-[13.5px] leading-snug font-medium">{w.title}</div>
+      <div className="mt-2 text-[15px] leading-snug font-medium lg:text-[14px]">{w.title}</div>
       {needs && (
-        <div className="mt-2 flex items-start gap-1.5 rounded-md bg-human-soft px-2 py-1.5 text-[12px] text-ink">
-          <Hand size={12} className="mt-0.5 shrink-0 text-human" />
+        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-human-soft px-3 py-2 text-[13px] leading-snug text-ink">
+          <Hand size={13} className="mt-0.5 shrink-0 text-human" />
           <span className="line-clamp-2">{w.ask ?? 'A decision is waiting'}</span>
         </div>
       )}
-      <div className="mt-2.5 flex items-center gap-1.5">
-        <Avatar who={w.assignee} size={20} />
+      <div className="mt-3 flex items-center gap-2">
+        <Avatar who={w.assignee} size={24} />
         {w.checkedBy && (
-          <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3" title="Peer check by a second agent">
-            <ShieldCheck size={12} />
-            <Avatar who={{ kind: 'agent', id: w.checkedBy }} size={16} />
+          <span className="inline-flex items-center gap-1 text-[12px] text-ink-3" title="Peer check by a second agent">
+            <ShieldCheck size={13} />
+            <Avatar who={{ kind: 'agent', id: w.checkedBy }} size={18} />
           </span>
         )}
         {w.output && (
-          <span className="muted ml-auto inline-flex items-center gap-0.5 text-[11.5px]">
-            {w.output.where} <ArrowUpRight size={11} />
+          <span className="muted ml-auto inline-flex items-center gap-0.5 text-[12px]">
+            {w.output.where} <ArrowUpRight size={12} />
           </span>
         )}
       </div>
@@ -63,100 +60,124 @@ export function Board() {
   const s = useStore()
   const [zone, setZone] = useState<ZoneId | 'all'>('all')
   const [who, setWho] = useState<WhoFilter>('all')
+  const [lane, setLane] = useState<WorkStatus>('needs-human')
   const [over, setOver] = useState<WorkStatus | null>(null)
   const [dragging, setDragging] = useState<string | null>(null)
 
   const visible = s.work.filter((w) => (zone === 'all' || w.zone === zone) && (who === 'all' || w.assignee.kind === who))
+  const count = (st: WorkStatus) => visible.filter((w) => w.status === st).length
 
   return (
     <>
       <PageHeader
-        title="Board"
+        eyebrow={`${visible.length} pieces of work`}
+        title={
+          <>
+            The <em>board</em>
+          </>
+        }
         lead="Every piece of work, whoever does it. Agents plan and move their own cards. You can move any card too."
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="inline-flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-0.5">
-          {[{ id: 'all' as const, name: 'All zones' }, ...zones.filter((z) => s.work.some((w) => w.zone === z.id))].map((z) => (
-            <button
-              key={z.id}
-              onClick={() => setZone(z.id)}
-              className={cx('inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-[12.5px] font-medium', zone === z.id ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface-2')}
-            >
-              {z.id !== 'all' && <span className="size-1.5 rounded-full" style={{ background: zoneColor(z.id) }} />}
-              {z.name}
-            </button>
-          ))}
-        </div>
-        <div className="inline-flex gap-1 rounded-lg border border-line bg-surface p-0.5">
-          {(
-            [
-              ['all', 'Everyone'],
-              ['agent', 'Agents'],
-              ['human', 'People'],
-            ] as [WhoFilter, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              onClick={() => setWho(id)}
-              className={cx('h-7 cursor-pointer rounded-md px-2.5 text-[12.5px] font-medium', who === id ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface-2')}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <span className="muted ml-auto text-[12.5px]">{visible.length} items</span>
+      <div className="no-scrollbar -mx-4 mb-3 flex items-center gap-2 overflow-x-auto px-4 lg:mx-0 lg:mb-6 lg:flex-wrap lg:px-0">
+        <Seg
+          label="Zone"
+          value={zone}
+          onChange={setZone}
+          options={[
+            { id: 'all' as const, label: 'All zones' },
+            ...zones
+              .filter((z) => s.work.some((w) => w.zone === z.id))
+              .map((z) => ({
+                id: z.id,
+                label: (
+                  <>
+                    <span className="size-1.5 rounded-full" style={{ background: zoneColor(z.id) }} />
+                    {z.name}
+                  </>
+                ),
+              })),
+          ]}
+        />
+        <Seg
+          label="Who"
+          value={who}
+          onChange={setWho}
+          options={[
+            { id: 'all', label: 'Everyone' },
+            { id: 'agent', label: 'Agents' },
+            { id: 'human', label: 'People' },
+          ]}
+        />
       </div>
 
-      <div className="-mx-4 overflow-x-auto px-4 pb-4 lg:-mx-8 lg:px-8">
-        <div className="grid min-w-[1080px] grid-cols-5 gap-3">
-          {statusOrder.map((st) => {
-            const items = visible.filter((w) => w.status === st)
-            const human = st === 'needs-human'
-            return (
-              <section
-                key={st}
-                aria-label={statusMeta[st].label}
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  setOver(st)
-                }}
-                onDragLeave={() => setOver((o) => (o === st ? null : o))}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  const key = e.dataTransfer.getData('text/plain') || dragging
-                  setOver(null)
-                  setDragging(null)
-                  if (key) {
-                    s.moveWork(key, st)
-                    s.toast(`${key} moved to ${statusMeta[st].label}`)
-                  }
-                }}
-                className={cx(
-                  'flex min-h-[420px] flex-col rounded-xl border p-2 transition-colors',
-                  human ? 'border-human/25 bg-human-soft/50' : 'border-line bg-surface-2/60',
-                  over === st && 'border-agent bg-agent-soft',
-                )}
-              >
-                <header className="mb-2 px-1.5 pt-1">
-                  <div className="flex items-center gap-2">
-                    {human && <Hand size={13} className="text-human" />}
-                    <h2 className={cx('text-[13px] font-semibold', human && 'text-human')}>{statusMeta[st].label}</h2>
-                    <span className="muted text-[12px]">{items.length}</span>
-                  </div>
-                  <div className="muted text-[11.5px]">{statusMeta[st].hint}</div>
-                </header>
-                <div className="flex flex-col gap-2">
-                  {items.map((w) => (
-                    <Card key={w.key} w={w} onDragStart={() => setDragging(w.key)} />
-                  ))}
-                  {items.length === 0 && <div className="muted px-1.5 py-6 text-center text-[12.5px]">{human ? 'Nobody is being asked for anything' : 'Empty'}</div>}
-                </div>
-              </section>
-            )
-          })}
-        </div>
+      {/* Phone: one lane at a time, chosen with the thumb. */}
+      <div className="no-scrollbar -mx-4 mb-4 overflow-x-auto px-4 lg:hidden">
+        <Seg
+          label="Lane"
+          value={lane}
+          onChange={setLane}
+          options={statusOrder.map((st) => ({
+            id: st,
+            label: (
+              <>
+                {st === 'needs-human' && <Hand size={13} />}
+                {statusMeta[st].label} <span className="opacity-60">{count(st)}</span>
+              </>
+            ),
+          }))}
+        />
       </div>
+
+      <div className="grid gap-3 lg:grid-cols-5">
+        {statusOrder.map((st) => {
+          const items = visible.filter((w) => w.status === st)
+          const human = st === 'needs-human'
+          return (
+            <section
+              key={st}
+              aria-label={statusMeta[st].label}
+              onDragOver={(e) => {
+                e.preventDefault()
+                setOver(st)
+              }}
+              onDragLeave={() => setOver((o) => (o === st ? null : o))}
+              onDrop={(e) => {
+                e.preventDefault()
+                const key = e.dataTransfer.getData('text/plain') || dragging
+                setOver(null)
+                setDragging(null)
+                if (key) {
+                  s.moveWork(key, st)
+                  s.toast(`${key} moved to ${statusMeta[st].label}`)
+                }
+              }}
+              className={cx(
+                'min-h-[300px] flex-col rounded-[24px] border p-2.5 transition-colors lg:flex lg:min-h-[460px]',
+                lane === st ? 'flex' : 'hidden',
+                human ? 'border-human-bright/30 bg-human-soft/60' : 'border-line bg-surface-2/50',
+                over === st && 'border-agent bg-agent-soft',
+              )}
+            >
+              <header className="mb-3 px-2 pt-1.5">
+                <div className="flex items-center gap-2">
+                  {human && <Hand size={14} className="text-human" />}
+                  <h2 className={cx('font-display text-[21px] leading-none', human && 'text-human')}>{statusMeta[st].label}</h2>
+                  <span className="muted text-[13px]">{items.length}</span>
+                </div>
+                <div className="muted mt-1 text-[12.5px]">{statusMeta[st].hint}</div>
+              </header>
+              <div key={`${zone}-${who}`} className="stagger flex flex-col gap-2.5">
+                {items.map((w) => (
+                  <Card key={w.key} w={w} onDragStart={() => setDragging(w.key)} />
+                ))}
+                {items.length === 0 && <div className="muted px-2 py-8 text-center text-[13.5px]">{human ? 'Nobody is being asked for anything' : 'Nothing here'}</div>}
+              </div>
+            </section>
+          )
+        })}
+      </div>
+      <p className="muted mt-4 text-[13px] lg:hidden">Open a card to move it to another lane.</p>
     </>
   )
 }

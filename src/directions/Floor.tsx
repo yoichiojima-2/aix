@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../lib/nav'
 import { ArrowLeft, Hand } from 'lucide-react'
 import { humans, zones } from '../data/mock'
 import { useStore } from '../lib/store'

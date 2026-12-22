@@ -1,71 +1,349 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import {
   Activity,
-  Bot,
+  ArrowUp,
+  ChevronRight,
   Compass,
-  Database,
   GitPullRequest,
   Inbox,
-  KanbanSquare,
-  Menu,
+  Kanban,
+  Layers,
+  LayoutGrid,
   Moon,
+  Pause,
   Play,
   Plug,
-  Power,
-  Search,
+  Plus,
+  Settings2,
   ShieldCheck,
-  Sparkles,
+  Squircle,
   Sun,
+  Sunrise,
   Target,
-  X,
+  type LucideIcon,
 } from 'lucide-react'
 import { humanById, me, org } from '../data/mock'
 import { useStore } from '../lib/store'
-import { Avatar, cx } from './ui'
-import { WorkDrawer } from './WorkDrawer'
-import { NewGoal } from './NewGoal'
+import { Link, NavLink, isTransitioning, useGo } from '../lib/nav'
+import { Avatar, Dot, cx } from './ui'
+import { Sheet, SheetBody, SheetHeader, useSheetClose } from './Sheet'
 
-const nav = [
-  { to: '/', label: 'Today', icon: Sparkles, end: true },
-  { to: '/inbox', label: 'Inbox', icon: Inbox },
-  { to: '/goals', label: 'Goals', icon: Target },
-  { to: '/board', label: 'Board', icon: KanbanSquare },
-  { to: '/agents', label: 'Agents', icon: Bot },
-  { to: '/data', label: 'Data', icon: Database },
-  { to: '/guardrails', label: 'Guardrails', icon: ShieldCheck },
-  { to: '/activity', label: 'Activity', icon: Activity },
-  { to: '/improve', label: 'Improve', icon: GitPullRequest },
-  { to: '/connections', label: 'Connections', icon: Plug },
+interface NavItem {
+  to: string
+  label: string
+  icon: LucideIcon
+  hint: string
+  end?: boolean
+}
+
+const primary: NavItem[] = [
+  { to: '/', label: 'Today', icon: Sunrise, hint: 'What happened and what needs you', end: true },
+  { to: '/inbox', label: 'Inbox', icon: Inbox, hint: 'Decide, answer, know' },
+  { to: '/goals', label: 'Goals', icon: Target, hint: 'What the company is making true' },
+  { to: '/agents', label: 'Agents', icon: Squircle, hint: 'Your AI employees' },
+]
+const secondary: NavItem[] = [
+  { to: '/board', label: 'Board', icon: Kanban, hint: 'Every piece of work, in lanes' },
+  { to: '/data', label: 'Data', icon: Layers, hint: 'Zones, bridges and the catalog' },
+  { to: '/guardrails', label: 'Guardrails', icon: ShieldCheck, hint: 'The six rules and who sees what' },
+  { to: '/activity', label: 'Activity', icon: Activity, hint: 'Runs, spend and the audit trail' },
+  { to: '/improve', label: 'Improve', icon: GitPullRequest, hint: 'How aix repairs itself' },
+  { to: '/connections', label: 'Connections', icon: Plug, hint: 'Slack, Notion, GitHub, Google Cloud' },
+]
+const tertiary: NavItem[] = [
+  { to: '/directions', label: 'UI directions', icon: Compass, hint: 'Three ways this could feel' },
+  { to: '/settings', label: 'Settings', icon: Settings2, hint: 'Workspace, people and defaults' },
 ]
 
-function Logo() {
+export function Logo({ size = 26 }: { size?: number }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
-        <rect width="22" height="22" rx="6" fill="var(--ink)" />
-        <circle cx="7" cy="8" r="2" fill="var(--bg)" />
-        <circle cx="15" cy="8" r="2" fill="var(--bg)" opacity=".55" />
-        <circle cx="11" cy="15" r="2" fill="var(--bg)" opacity=".8" />
+      <svg width={size} height={size} viewBox="0 0 28 28" aria-hidden>
+        <defs>
+          <linearGradient id="aix-logo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#8f7dff" />
+            <stop offset="1" stopColor="#4a36e0" />
+          </linearGradient>
+        </defs>
+        <rect width="28" height="28" rx="9" fill="url(#aix-logo)" />
+        <circle cx="9.5" cy="10.5" r="2.6" fill="#fff" />
+        <circle cx="18.5" cy="10.5" r="2.6" fill="#fff" opacity=".6" />
+        <circle cx="14" cy="18.5" r="2.6" fill="#ffc069" />
       </svg>
-      <span className="text-[16px] font-semibold tracking-[-0.03em]">aix</span>
+      <span className="font-display text-[26px] leading-none tracking-[-0.02em] italic">aix</span>
     </span>
+  )
+}
+
+/** The count that may nag: decisions and questions. Notices never do. */
+export const useWaiting = () => {
+  const s = useStore()
+  return s.decisions.filter((d) => d.status === 'open').length + s.work.filter((w) => w.status === 'needs-human' && !w.decisionId && w.ask).length
+}
+
+function PauseButton({ compact = false }: { compact?: boolean }) {
+  const s = useStore()
+  return s.herdPaused ? (
+    <button
+      className="btn btn-primary"
+      onClick={() => {
+        s.setHerdPaused(false)
+        s.toast('Agents resumed where they stopped')
+      }}
+    >
+      <Play size={15} /> Resume{compact ? '' : ' all agents'}
+    </button>
+  ) : (
+    <button
+      className="btn"
+      title="Stop every agent at once. Work in flight is parked, nothing is lost."
+      onClick={() => {
+        s.setHerdPaused(true)
+        s.toast('Every agent is paused. Nothing is running.', 'bad')
+      }}
+    >
+      <Pause size={15} /> Pause all{compact ? '' : ' agents'}
+    </button>
+  )
+}
+
+/** Who is doing what right now, and the one switch that stops everything. */
+function HerdSheet({ onClose }: { onClose: () => void }) {
+  const s = useStore()
+  const close = useSheetCloseAnd()
+  return (
+    <Sheet onClose={onClose} label="The herd right now" kind="modal">
+      <SheetHeader eyebrow="The herd, right now">
+        <h2 className="h-section">
+          {s.herdPaused ? 'Everyone is paused' : `${s.agents.filter((a) => a.state === 'working').length} of ${s.agents.length} agents are working`}
+        </h2>
+      </SheetHeader>
+      <SheetBody>
+        <div className="card-flat stagger divide-y divide-line">
+          {s.agents.map((a) => {
+            const paused = s.herdPaused || a.state === 'paused'
+            const item = s.work.find((w) => w.key === a.currentWork)
+            return (
+              <HerdRow key={a.id} to={`/agents/${a.id}`} onGo={close}>
+                <Avatar who={{ kind: 'agent', id: a.id }} size={36} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium">{a.name}</span>
+                  <span className="muted block truncate text-[13px]">
+                    {paused ? 'Paused' : a.state === 'working' ? (item?.title ?? a.role) : a.state === 'waiting' ? 'Waiting for a person' : 'Idle, watching for new work'}
+                  </span>
+                </span>
+                <Dot tone={paused ? 'bad' : a.state === 'working' ? 'ok' : a.state === 'waiting' ? 'human' : 'idle'} live={!paused && a.state === 'working'} />
+              </HerdRow>
+            )
+          })}
+        </div>
+        <div className="mt-5 flex flex-wrap items-center gap-3">
+          <PauseButton />
+          <p className="muted min-w-0 flex-1 text-[13px]">Pausing parks work in flight. Nothing is lost, and it resumes from the same step.</p>
+        </div>
+      </SheetBody>
+    </Sheet>
+  )
+}
+
+/** Close the sheet first, then run something, so the two motions do not fight. */
+function useSheetCloseAnd() {
+  return (close: () => void, then: () => void) => {
+    close()
+    window.setTimeout(then, 180)
+  }
+}
+
+function HerdRow({ to, onGo, children }: { to: string; onGo: (close: () => void, then: () => void) => void; children: ReactNode }) {
+  const close = useSheetClose()
+  const go = useGo()
+  return (
+    <button className="row" onClick={() => onGo(close, () => go(to, { dir: 'forward' }))}>
+      {children}
+    </button>
+  )
+}
+
+/** Everything that is not on the tab bar, one thumb away. */
+function MoreSheet({ onClose }: { onClose: () => void }) {
+  const s = useStore()
+  const closeAnd = useSheetCloseAnd()
+  return (
+    <Sheet onClose={onClose} label="More" kind="modal">
+      <SheetHeader eyebrow={org.name}>
+        <h2 className="h-section">Everything else</h2>
+      </SheetHeader>
+      <SheetBody>
+        <div className="stagger grid grid-cols-2 gap-2.5">
+          {[...secondary, ...tertiary].map((n) => (
+            <MoreTile key={n.to} item={n} onGo={closeAnd} />
+          ))}
+        </div>
+        <div className="card-flat mt-4 divide-y divide-line">
+          <button className="row" onClick={s.toggleTheme}>
+            {s.theme === 'light' ? <Moon size={19} className="text-ink-2" /> : <Sun size={19} className="text-ink-2" />}
+            <span className="flex-1 text-[15px] font-medium">{s.theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
+            <span className="muted text-[13px]">{s.theme === 'light' ? 'Paper' : 'Ink'}</span>
+          </button>
+          <MoreRow to={`/people/${me}`} onGo={closeAnd}>
+            <Avatar who={{ kind: 'human', id: me }} size={30} />
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-medium">{humanById(me).name}</span>
+              <span className="muted block truncate text-[13px]">{humanById(me).title}</span>
+            </span>
+            <ChevronRight size={17} className="text-ink-3" />
+          </MoreRow>
+        </div>
+        <div className="mt-5">
+          <PauseButton />
+        </div>
+      </SheetBody>
+    </Sheet>
+  )
+}
+
+function MoreTile({ item, onGo }: { item: NavItem; onGo: (close: () => void, then: () => void) => void }) {
+  const close = useSheetClose()
+  const go = useGo()
+  return (
+    <button className="card-flat press flex flex-col items-start gap-2 p-4 text-left" onClick={() => onGo(close, () => go(item.to, { dir: 'tab' }))}>
+      <item.icon size={21} strokeWidth={1.7} className="text-agent" />
+      <span>
+        <span className="block text-[15px] font-medium">{item.label}</span>
+        <span className="muted block text-[12.5px] leading-snug">{item.hint}</span>
+      </span>
+    </button>
+  )
+}
+
+function MoreRow({ to, onGo, children }: { to: string; onGo: (close: () => void, then: () => void) => void; children: ReactNode }) {
+  const close = useSheetClose()
+  const go = useGo()
+  return (
+    <button className="row" onClick={() => onGo(close, () => go(to, { dir: 'forward' }))}>
+      {children}
+    </button>
+  )
+}
+
+function Sidebar({ waiting }: { waiting: number }) {
+  const s = useStore()
+  const item = (n: NavItem) => (
+    <li key={n.to}>
+      <NavLink
+        to={n.to}
+        end={n.end}
+        className={({ isActive }) =>
+          cx(
+            'group flex h-10 items-center gap-3 rounded-full px-3.5 text-[14.5px] transition-colors',
+            isActive ? 'bg-ink font-medium text-bg' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+          )
+        }
+      >
+        <n.icon size={18} strokeWidth={1.7} />
+        <span className="flex-1">{n.label}</span>
+        {n.to === '/inbox' && waiting > 0 && (
+          <span className="rounded-full bg-human-bright px-2 text-[11.5px] leading-[20px] font-semibold text-[#2a1800]">{waiting}</span>
+        )}
+      </NavLink>
+    </li>
+  )
+  return (
+    <nav className="hidden h-full w-[248px] shrink-0 flex-col px-4 py-6 lg:flex" aria-label="Main" style={{ viewTransitionName: 'sidebar' }}>
+      <Link to="/" className="mb-7 px-2.5">
+        <Logo />
+      </Link>
+      <ul className="flex flex-col gap-1">{primary.map(item)}</ul>
+      <div className="eyebrow mt-7 mb-2 px-3.5">Workspace</div>
+      <ul className="flex flex-col gap-1">{secondary.map(item)}</ul>
+      <div className="mt-auto flex flex-col gap-1">
+        <ul className="flex flex-col gap-1">{tertiary.map(item)}</ul>
+        <button onClick={s.toggleTheme} className="flex h-10 cursor-pointer items-center gap-3 rounded-full px-3.5 text-[14.5px] text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
+          {s.theme === 'light' ? <Moon size={18} strokeWidth={1.7} /> : <Sun size={18} strokeWidth={1.7} />}
+          {s.theme === 'light' ? 'Dark mode' : 'Light mode'}
+        </button>
+        <Link to={`/people/${me}`} className="mt-3 flex items-center gap-3 rounded-[20px] border border-line bg-surface px-3 py-2.5 transition-colors hover:bg-surface-2">
+          <Avatar who={{ kind: 'human', id: me }} size={34} />
+          <span className="min-w-0">
+            <span className="block truncate text-[14px] font-medium">{humanById(me).name}</span>
+            <span className="muted block truncate text-[12.5px]">{org.name}</span>
+          </span>
+        </Link>
+      </div>
+    </nav>
+  )
+}
+
+function TabBar({ waiting, onMore, moreActive }: { waiting: number; onMore: () => void; moreActive: boolean }) {
+  return (
+    <nav
+      aria-label="Main"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 lg:hidden"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', viewTransitionName: 'tabbar' }}
+    >
+      <div className="glass pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between rounded-[28px] border border-line p-1.5 shadow-pop">
+        {primary.map((n) => (
+          <NavLink
+            key={n.to}
+            to={n.to}
+            end={n.end}
+            className={({ isActive }) =>
+              cx(
+                'relative flex h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10.5px] font-medium transition-[background-color,color,transform] duration-300 active:scale-90',
+                isActive && !moreActive ? 'bg-ink text-bg' : 'text-ink-2',
+              )
+            }
+          >
+            <n.icon size={21} strokeWidth={1.7} />
+            {n.label}
+            {n.to === '/inbox' && waiting > 0 && (
+              <span className="absolute top-1 right-[18%] min-w-[18px] rounded-full bg-human-bright px-1 text-center text-[10.5px] leading-[18px] font-semibold text-[#2a1800]">
+                {waiting}
+              </span>
+            )}
+          </NavLink>
+        ))}
+        <button
+          onClick={onMore}
+          aria-label="More"
+          className={cx(
+            'flex h-[52px] flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-[22px] text-[10.5px] font-medium transition-[background-color,color,transform] duration-300 active:scale-90',
+            moreActive ? 'bg-ink text-bg' : 'text-ink-2',
+          )}
+        >
+          <LayoutGrid size={21} strokeWidth={1.7} />
+          More
+        </button>
+      </div>
+    </nav>
   )
 }
 
 export function Shell({ children }: { children: ReactNode }) {
   const s = useStore()
-  const navigate = useNavigate()
   const location = useLocation()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const [goalOpen, setGoalOpen] = useState(false)
+  const [more, setMore] = useState(false)
+  const [herd, setHerd] = useState(false)
   const [draft, setDraft] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
-  // The badge counts what waits for a person: decisions and questions. Notices never nag.
-  const waiting = s.decisions.filter((d) => d.status === 'open').length + s.work.filter((w) => w.status === 'needs-human' && !w.decisionId && w.ask).length
+  const mainRef = useRef<HTMLElement>(null)
+  const waiting = useWaiting()
   const working = s.agents.filter((a) => a.state === 'working').length
+  const inPrimary = primary.some((n) => (n.end ? location.pathname === n.to : location.pathname.startsWith(n.to)))
 
-  useEffect(() => setMenuOpen(false), [location.pathname])
+  // A page that arrives inside a view transition is already being animated.
+  // Otherwise (first load, browser back) it rises in by itself.
+  const enter = useRef('')
+  const lastPath = useRef<string | null>(null)
+  if (lastPath.current !== location.pathname) {
+    lastPath.current = location.pathname
+    enter.current = isTransitioning() ? '' : 'page-enter'
+  }
+
+  useLayoutEffect(() => {
+    mainRef.current?.scrollTo?.(0, 0)
+  }, [location.pathname])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -74,164 +352,86 @@ export function Shell({ children }: { children: ReactNode }) {
         inputRef.current?.focus()
       }
     }
-    const onNewGoal = () => setGoalOpen(true)
     window.addEventListener('keydown', onKey)
-    window.addEventListener('aix:new-goal', onNewGoal)
-    return () => {
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('aix:new-goal', onNewGoal)
-    }
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const sidebar = (
-    <nav className="flex h-full w-[212px] shrink-0 flex-col border-r border-line bg-bg px-3 py-4" aria-label="Main">
-      <div className="mb-5 flex items-center justify-between px-2">
-        <Logo />
-        <button className="btn btn-ghost h-7 px-1.5 lg:hidden" onClick={() => setMenuOpen(false)} aria-label="Close menu">
-          <X size={16} />
-        </button>
-      </div>
-      <div className="mb-4 rounded-lg border border-line bg-surface px-2.5 py-2">
-        <div className="truncate text-[13px] font-medium">{org.name}</div>
-        <div className="muted truncate text-[11.5px]">{org.plan}</div>
-      </div>
-      <ul className="flex flex-col gap-0.5">
-        {nav.map((n) => (
-          <li key={n.to}>
-            <NavLink
-              to={n.to}
-              end={n.end}
-              className={({ isActive }) =>
-                cx(
-                  'flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13.5px] transition-colors',
-                  isActive ? 'bg-surface font-medium text-ink shadow-card' : 'text-ink-2 hover:bg-surface-2',
-                )
-              }
-            >
-              <n.icon size={16} strokeWidth={1.9} />
-              <span className="flex-1">{n.label}</span>
-              {n.to === '/inbox' && waiting > 0 && (
-                <span className="rounded-full bg-human px-1.5 text-[11px] leading-[18px] font-semibold text-on-accent">{waiting}</span>
-              )}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-auto flex flex-col gap-0.5">
-        <NavLink
-          to="/directions"
-          className={({ isActive }) =>
-            cx('flex h-8 items-center gap-2.5 rounded-lg px-2 text-[13.5px]', isActive ? 'bg-surface font-medium shadow-card' : 'text-ink-2 hover:bg-surface-2')
-          }
-        >
-          <Compass size={16} strokeWidth={1.9} />
-          UI directions
-        </NavLink>
-        <button onClick={s.toggleTheme} className="flex h-8 cursor-pointer items-center gap-2.5 rounded-lg px-2 text-[13.5px] text-ink-2 hover:bg-surface-2">
-          {s.theme === 'light' ? <Moon size={16} strokeWidth={1.9} /> : <Sun size={16} strokeWidth={1.9} />}
-          {s.theme === 'light' ? 'Dark mode' : 'Light mode'}
-        </button>
-        <div className="mt-2 flex items-center gap-2 border-t border-line px-2 pt-3">
-          <Avatar who={{ kind: 'human', id: me }} size={26} />
-          <div className="min-w-0">
-            <div className="truncate text-[12.5px] font-medium">{humanById(me).name}</div>
-            <div className="muted truncate text-[11.5px]">{humanById(me).title}</div>
-          </div>
-        </div>
-      </div>
-    </nav>
+  const herdPill = (
+    <button
+      onClick={() => setHerd(true)}
+      className="press inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-ink-2 hover:bg-surface-2"
+      aria-label="The herd right now"
+    >
+      <Dot tone={s.herdPaused ? 'bad' : 'ok'} live={!s.herdPaused} />
+      {s.herdPaused ? 'Paused' : `${working} working`}
+    </button>
   )
 
   return (
     <div className="flex h-full">
-      <div className="hidden lg:flex">{sidebar}</div>
-      {menuOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMenuOpen(false)} />
-          <div className="absolute inset-y-0 left-0 shadow-pop">{sidebar}</div>
-        </div>
-      )}
+      <Sidebar waiting={waiting} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <div className="flex h-[52px] shrink-0 items-center gap-3 border-b border-line bg-bg px-4 lg:px-6">
-          <button className="btn btn-ghost h-8 px-2 lg:hidden" onClick={() => setMenuOpen(true)} aria-label="Open menu">
-            <Menu size={17} />
-          </button>
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        {/* Phone: a quiet bar. The page title does the talking. */}
+        <div className="glass absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-line px-4 lg:hidden" style={{ viewTransitionName: 'topbar' }}>
+          <Link to="/" aria-label="aix, today">
+            <Logo size={24} />
+          </Link>
+          <div className="flex items-center gap-2">
+            {herdPill}
+            <Link to={`/people/${me}`} aria-label="Your profile" className="press inline-flex">
+              <Avatar who={{ kind: 'human', id: me }} size={34} />
+            </Link>
+          </div>
+        </div>
+
+        {/* Desk: one line where a goal can be typed from anywhere. */}
+        <div className="hidden h-[76px] shrink-0 items-center gap-4 px-10 lg:flex" style={{ viewTransitionName: 'topbar-desk' }}>
           <form
             className="relative min-w-0 flex-1"
-            style={{ maxWidth: 560 }}
+            style={{ maxWidth: 620 }}
             onSubmit={(e) => {
               e.preventDefault()
-              setGoalOpen(true)
+              s.composeGoal(draft)
+              setDraft('')
             }}
           >
-            <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-3" />
+            <Plus size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-3" />
             <input
               ref={inputRef}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Give the herd a goal, in your own words"
               aria-label="Give the herd a goal"
-              className="h-9 w-full rounded-lg border border-line bg-surface pr-14 pl-9 text-[13.5px] outline-none placeholder:text-ink-3 focus:border-agent"
+              className="h-11 w-full rounded-full border border-line bg-surface pr-24 pl-11 text-[15px] outline-none transition-colors placeholder:text-ink-3 focus:border-agent"
             />
-            <kbd className="pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-line bg-surface-2 px-1.5 font-sans text-[11px] text-ink-3 sm:block">
-              ⌘K
-            </kbd>
+            <kbd className="pointer-events-none absolute top-1/2 right-12 -translate-y-1/2 rounded-md border border-line px-1.5 font-sans text-[11px] text-ink-3">⌘K</kbd>
+            <button className="absolute top-1.5 right-1.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-ink text-bg transition-transform active:scale-90" aria-label="Plan this goal">
+              <ArrowUp size={16} />
+            </button>
           </form>
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden items-center gap-2 text-[12.5px] text-ink-2 md:inline-flex">
-              <span className={cx('size-2 rounded-full', s.herdPaused ? 'bg-bad' : 'live-dot bg-ok')} />
-              {s.herdPaused ? 'All agents paused' : `${working} of ${s.agents.length} agents working`}
-            </span>
-            {s.herdPaused ? (
-              <button
-                className="btn"
-                onClick={() => {
-                  s.setHerdPaused(false)
-                  s.toast('Agents resumed where they stopped')
-                }}
-              >
-                <Play size={14} /> Resume
-              </button>
-            ) : (
-              <button
-                className="btn"
-                title="Stop every agent at once. Work in flight is parked, nothing is lost."
-                onClick={() => {
-                  s.setHerdPaused(true)
-                  s.toast('Every agent is paused. Nothing is running.', 'bad')
-                }}
-              >
-                <Power size={14} /> <span className="hidden sm:inline">Pause all</span>
-              </button>
-            )}
+            {herdPill}
+            <PauseButton compact />
           </div>
         </div>
-        {s.herdPaused && (
-          <div className="flex items-center justify-center gap-2 bg-bad-soft px-4 py-2 text-[13px] font-medium text-bad">
-            All agents are paused. Work in flight is parked and resumes from the same step.
-          </div>
-        )}
-        <main className="min-h-0 flex-1 overflow-y-auto">
-          <div key={location.pathname} className="rise mx-auto w-full max-w-[1240px] px-4 py-6 lg:px-8 lg:py-8">
+
+        <main ref={mainRef} className="vt-page min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+          <div key={location.pathname} className={cx(enter.current, 'mx-auto w-full max-w-[1180px] px-4 pt-[76px] pb-36 lg:px-10 lg:pt-2 lg:pb-20')}>
+            {s.herdPaused && (
+              <div className="pop-in mb-5 flex items-center justify-center gap-2 rounded-2xl bg-bad-soft px-4 py-3 text-center text-[13.5px] font-medium text-bad">
+                All agents are paused. Work in flight is parked and resumes from the same step.
+              </div>
+            )}
             {children}
           </div>
         </main>
+
+        <TabBar waiting={waiting} onMore={() => setMore(true)} moreActive={more || !inPrimary} />
       </div>
 
-      <WorkDrawer />
-      {goalOpen && (
-        <NewGoal
-          initial={draft}
-          onClose={() => setGoalOpen(false)}
-          onCreated={(id) => {
-            setGoalOpen(false)
-            setDraft('')
-            navigate(`/goals/${id}`)
-          }}
-        />
-      )}
-      <Toasts />
+      {more && <MoreSheet onClose={() => setMore(false)} />}
+      {herd && <HerdSheet onClose={() => setHerd(false)} />}
     </div>
   )
 }
@@ -239,19 +439,20 @@ export function Shell({ children }: { children: ReactNode }) {
 export function Toasts() {
   const s = useStore()
   return (
-    <div className="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex -translate-x-1/2 flex-col items-center gap-2">
+    <div className="pointer-events-none fixed inset-x-0 z-[70] flex flex-col items-center gap-2 px-4" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 96px)' }}>
       {s.toasts.map((t) => (
         <div
           key={t.id}
           role="status"
-          className={cx('rise rounded-lg px-3.5 py-2 text-[13px] font-medium whitespace-nowrap shadow-pop', t.tone === 'bad' ? 'bg-bad text-on-accent' : 'bg-ink text-bg')}
+          className={cx(
+            'toast flex max-w-full items-center gap-2.5 rounded-full px-4 py-2.5 text-[14px] font-medium shadow-pop',
+            t.tone === 'bad' ? 'bg-bad text-on-accent' : 'bg-ink text-bg',
+          )}
         >
-          {t.text}
+          <span className={cx('size-1.5 shrink-0 rounded-full', t.tone === 'agent' ? 'bg-agent-bright' : t.tone === 'bad' ? 'bg-on-accent' : 'bg-ok')} />
+          <span className="min-w-0">{t.text}</span>
         </div>
       ))}
     </div>
   )
 }
-
-/** Lets any page open the new-goal flow without lifting state through the router. */
-export const openNewGoal = () => window.dispatchEvent(new CustomEvent('aix:new-goal'))

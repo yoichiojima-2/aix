@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import { Link } from '../lib/nav'
 import { ArrowLeft, Pause, Play, Wrench } from 'lucide-react'
 import { autonomyLevels, bridges, datasets, humanById, zoneName } from '../data/mock'
 import type { Agent } from '../data/types'
