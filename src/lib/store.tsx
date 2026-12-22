@@ -38,7 +38,20 @@ interface Store {
   toast: (text: string, tone?: Toast['tone']) => void
 }
 
+/** The part of the store worth keeping across a reload. Plain JSON. */
+export interface Snapshot {
+  herdPaused: boolean
+  agents: Agent[]
+  goals: Goal[]
+  work: WorkItem[]
+  decisions: Decision[]
+  rules: Rule[]
+  outputs: Output[]
+}
+
 const Ctx = createContext<Store | null>(null)
+
+const list = <T,>(saved: unknown, fallback: T[]): T[] => (Array.isArray(saved) && saved.length ? (saved as T[]) : fallback)
 
 const initialTheme = (): Theme => {
   if (typeof window === 'undefined') return 'light'
@@ -53,15 +66,24 @@ const initialTheme = (): Theme => {
 
 let toastId = 1
 
-export function StoreProvider({ children }: { children: ReactNode }) {
+export function StoreProvider({
+  children,
+  initial,
+  onChange,
+}: {
+  children: ReactNode
+  /** State handed back by a host after a reload. Anything missing falls back to the mock data. */
+  initial?: Partial<Snapshot>
+  onChange?: (snapshot: Snapshot) => void
+}) {
   const [theme, setTheme] = useState<Theme>(initialTheme)
-  const [herdPaused, setHerdPaused] = useState(false)
-  const [agents, setAgents] = useState<Agent[]>(seed.agents)
-  const [goals, setGoals] = useState<Goal[]>(seed.goals)
-  const [work, setWork] = useState<WorkItem[]>(seed.work)
-  const [decisions, setDecisions] = useState<Decision[]>(seed.decisions)
-  const [rules, setRules] = useState<Rule[]>(seed.rules)
-  const [outputs, setOutputs] = useState<Output[]>(seed.outputs)
+  const [herdPaused, setHerdPaused] = useState(initial?.herdPaused === true)
+  const [agents, setAgents] = useState<Agent[]>(() => list(initial?.agents, seed.agents))
+  const [goals, setGoals] = useState<Goal[]>(() => list(initial?.goals, seed.goals))
+  const [work, setWork] = useState<WorkItem[]>(() => list(initial?.work, seed.work))
+  const [decisions, setDecisions] = useState<Decision[]>(() => list(initial?.decisions, seed.decisions))
+  const [rules, setRules] = useState<Rule[]>(() => list(initial?.rules, seed.rules))
+  const [outputs, setOutputs] = useState<Output[]>(() => list(initial?.outputs, seed.outputs))
   const [openWorkKey, openWork] = useState<string | null>(null)
   const [toasts, setToasts] = useState<Toast[]>([])
 
@@ -73,6 +95,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Storage can be unavailable (private mode, sandboxed frame). The theme still applies.
     }
   }, [theme])
+
+  useEffect(() => {
+    onChange?.({ herdPaused, agents, goals, work, decisions, rules, outputs })
+  }, [onChange, herdPaused, agents, goals, work, decisions, rules, outputs])
 
   const toast = useCallback((text: string, tone: Toast['tone'] = 'ok') => {
     const id = toastId++
