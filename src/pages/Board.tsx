@@ -4,6 +4,7 @@ import { zones } from '../data/mock'
 import type { WorkItem, WorkStatus, ZoneId } from '../data/types'
 import { useStore } from '../lib/store'
 import { statusMeta, statusOrder } from '../lib/status'
+import { checkMove, refusalText } from '../lib/work'
 import { Avatar, PageHeader, Seg, cx, zoneColor } from '../components/ui'
 
 type WhoFilter = 'all' | 'agent' | 'human'
@@ -11,7 +12,7 @@ type WhoFilter = 'all' | 'agent' | 'human'
 // Short lane names, so all five fit a phone without scrolling far.
 const laneShort: Record<WorkStatus, string> = { queued: 'Queued', working: 'Doing', 'peer-check': 'Check', 'needs-human': 'Needs you', done: 'Done' }
 
-function Card({ w, onDragStart }: { w: WorkItem; onDragStart: () => void }) {
+function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => void; onDragEnd: () => void }) {
   const s = useStore()
   const needs = w.status === 'needs-human'
   return (
@@ -25,6 +26,7 @@ function Card({ w, onDragStart }: { w: WorkItem; onDragStart: () => void }) {
         e.dataTransfer.effectAllowed = 'move'
         onDragStart()
       }}
+      onDragEnd={onDragEnd}
       onClick={() => s.openWork(w.key)}
       className={cx('press lift block w-full rounded-[18px] border bg-surface p-4 text-left shadow-card', needs ? 'border-human-bright/50' : 'border-line')}
     >
@@ -79,7 +81,7 @@ export function Board() {
             The <em>board</em>
           </>
         }
-        lead="Every piece of work, whoever does it. Agents plan and move their own cards. You can move any card too."
+        lead="Every piece of work, whoever does it. Agents plan and move their own cards. You can move a card too, unless it is waiting on a person."
       />
 
       <div className="mb-3 flex flex-col gap-2 lg:mb-6 lg:flex-row lg:flex-wrap lg:items-center">
@@ -136,13 +138,19 @@ export function Board() {
         {statusOrder.map((st) => {
           const items = visible.filter((w) => w.status === st)
           const human = st === 'needs-human'
+          // A lane only lights up for a card it would actually take.
+          const takes = (key: string | null) => {
+            const r = checkMove(s.work.find((w) => w.key === key), st, s.decisions)
+            return r.ok && r.changed
+          }
           return (
             <section
               key={st}
               aria-label={statusMeta[st].label}
               onDragOver={(e) => {
                 e.preventDefault()
-                setOver(st)
+                e.dataTransfer.dropEffect = 'move'
+                setOver(takes(dragging) ? st : null)
               }}
               onDragLeave={() => setOver((o) => (o === st ? null : o))}
               onDrop={(e) => {
@@ -150,10 +158,15 @@ export function Board() {
                 const key = e.dataTransfer.getData('text/plain') || dragging
                 setOver(null)
                 setDragging(null)
-                if (key) {
-                  s.moveWork(key, st)
-                  s.toast(`${key} moved to ${statusMeta[st].label}`)
+                if (!key) return
+                const moved = s.moveWork(key, st)
+                if (moved.ok) {
+                  if (moved.changed) s.toast(`${key} moved to ${statusMeta[st].label}`)
+                  return
                 }
+                // Say why nothing moved, and put the way forward in front of the person.
+                s.toast(refusalText(key, moved.reason), 'bad')
+                if (moved.hold) s.openWork(key)
               }}
               className={cx(
                 'min-h-[300px] flex-col rounded-[24px] border p-2.5 transition-colors lg:flex lg:min-h-[460px]',
@@ -172,7 +185,15 @@ export function Board() {
               </header>
               <div key={`${zone}-${who}`} className="stagger flex flex-col gap-2.5">
                 {items.map((w) => (
-                  <Card key={w.key} w={w} onDragStart={() => setDragging(w.key)} />
+                  <Card
+                    key={w.key}
+                    w={w}
+                    onDragStart={() => setDragging(w.key)}
+                    onDragEnd={() => {
+                      setDragging(null)
+                      setOver(null)
+                    }}
+                  />
                 ))}
                 {items.length === 0 && <div className="muted px-2 py-8 text-center text-[13.5px]">{human ? 'Nobody is being asked for anything' : 'Nothing here'}</div>}
               </div>
@@ -180,7 +201,7 @@ export function Board() {
           )
         })}
       </div>
-      <p className="muted mt-4 text-[13px] lg:hidden">Open a card to move it to another lane.</p>
+      <p className="muted mt-4 text-[13px] lg:hidden">Open a card to move it to another lane. A card waiting on a person moves when it is answered.</p>
     </>
   )
 }

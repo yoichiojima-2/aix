@@ -5,6 +5,7 @@ import type { WorkItem } from '../data/types'
 import { useStore } from '../lib/store'
 import { useGo } from '../lib/nav'
 import { statusMeta, statusOrder } from '../lib/status'
+import { holdOn, refusalText } from '../lib/work'
 import { Avatar, Seg, SensitivityChip, ZoneChip, cx, usd, whoName, whoPath } from './ui'
 import { Sheet, SheetBody, SheetFooter, SheetHeader, useSheetClose } from './Sheet'
 
@@ -30,6 +31,7 @@ function Inside({ item }: { item: WorkItem }) {
   const goal = s.goals.find((g) => g.id === item.goalId)
   const meta = statusMeta[item.status]
   const decision = s.decisions.find((d) => d.id === item.decisionId)
+  const hold = holdOn(item, s.decisions)
   // Leave the sheet first, then travel, so the two motions read as one.
   const leave = (to: string) => {
     close()
@@ -118,17 +120,30 @@ function Inside({ item }: { item: WorkItem }) {
         </div>
 
         <h3 className="eyebrow mt-7 mb-2.5">Where it stands</h3>
-        <div className="no-scrollbar -mx-5 overflow-x-auto px-5 lg:-mx-7 lg:px-7">
-          <Seg
-            label="Move to a lane"
-            value={item.status}
-            onChange={(st) => {
-              s.moveWork(item.key, st)
-              s.toast(`${item.key} moved to ${statusMeta[st].label}`)
-            }}
-            options={statusOrder.map((st) => ({ id: st, label: statusMeta[st].label }))}
-          />
-        </div>
+        {hold ? (
+          // Waiting work has one way out, and it is the panel above, not a lane picker.
+          <p className="text-[14.5px] leading-snug text-ink-2">
+            <span className="font-medium text-ink">{meta.label}.</span>{' '}
+            {hold.kind === 'decision' ? 'It moves on when the decision is settled.' : 'It moves on when the question is answered.'}
+          </p>
+        ) : (
+          <>
+            <div className="no-scrollbar -mx-5 overflow-x-auto px-5 lg:-mx-7 lg:px-7">
+              <Seg
+                label="Move to a lane"
+                value={item.status}
+                onChange={(st) => {
+                  const moved = s.moveWork(item.key, st)
+                  if (moved.ok) {
+                    if (moved.changed) s.toast(`${item.key} moved to ${statusMeta[st].label}`)
+                  } else s.toast(refusalText(item.key, moved.reason), 'bad')
+                }}
+                options={statusOrder.filter((st) => st !== 'needs-human' || st === item.status).map((st) => ({ id: st, label: statusMeta[st].label }))}
+              />
+            </div>
+            <p className="muted mt-2.5 text-[13px] leading-snug">Work reaches {statusMeta['needs-human'].label} only when a rule or an agent’s question sends it there.</p>
+          </>
+        )}
 
         <h3 className="eyebrow mt-7 mb-3">Plan</h3>
         <ol className="flex flex-col gap-2.5">

@@ -51,7 +51,8 @@ connection and a finished page each have their own screen, and smaller things op
 in a sheet.
 
 Things to try: settle a decision, answer a question in one press, give the herd a
-goal from the home screen, open a card on the board and move it, tap a zone on the
+goal from the home screen, open a card on the board and move it (one that waits on
+a person stays until it is answered), tap a zone on the
 data map, change an agent's freedom, press **Pause all**, switch between paper and ink.
 
 ## How it looks

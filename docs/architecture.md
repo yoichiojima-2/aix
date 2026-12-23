@@ -94,6 +94,21 @@ Temporary elevation (an agent needs wider access for one task) goes through a
 time-boxed grant that a named person approves and that expires by itself
 (Privileged Access Manager).
 
+### Waiting work has one way out
+
+Once a rule or an agent's question has put a piece of work in front of a person, the
+work graph holds it there. It leaves in exactly three ways: the decision is settled,
+the question is answered, or the ask is withdrawn by the agent that raised it or by
+its sponsor, with the reason kept in the audit trail. A generic status change (a drag
+on the board, a bulk edit, another agent's update) is refused for that work, and the
+refusal says which decision or question is in the way.
+
+The check lives in the control plane's API, not in any screen, so the board, Slack
+and a script all meet the same answer. The reverse holds too: nobody moves work into
+"Needs a person" by hand, so everything in the inbox can name the rule or the
+question that sent it. The prototype enforces this in its store (`src/lib/work.ts`)
+for decisions and questions. Withdrawing an ask is not in the prototype yet.
+
 ## Data plane
 
 - **Tables: BigQuery.** Storage and compute are separate, so very large tables are

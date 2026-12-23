@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import * as seed from '../data/mock'
 import type { Agent, Autonomy, Decision, Goal, Notice, Output, Rule, WorkItem, WorkStatus } from '../data/types'
+import { checkMove, holdOn, repairWork, type MoveResult } from './work'
 
 // One in-memory store for the whole prototype. It stands in for the API:
 // every mutation here is a call the real backend would expose.
@@ -26,7 +27,12 @@ interface Store {
   addGoal: (g: Goal) => void
   updateGoal: (id: string, patch: Partial<Goal>) => void
   work: WorkItem[]
-  moveWork: (key: string, status: WorkStatus) => void
+  /**
+   * Move work to another lane by hand. Refused, with the reason, while the work
+   * waits on a person: an open decision or an unanswered question is only ever
+   * cleared by resolveDecision or answerAsk. See lib/work.ts.
+   */
+  moveWork: (key: string, status: WorkStatus) => MoveResult
   answerAsk: (key: string, answer: string) => void
   /** Say something on a piece of work without changing where it stands. */
   messageWork: (key: string, text: string) => void
@@ -102,8 +108,9 @@ export function StoreProvider({
   const [herdPaused, setHerdPaused] = useState(initial?.herdPaused === true)
   const [agents, setAgents] = useState<Agent[]>(() => list(initial?.agents, seed.agents))
   const [goals, setGoals] = useState<Goal[]>(() => list(initial?.goals, seed.goals))
-  const [work, setWork] = useState<WorkItem[]>(() => list(initial?.work, seed.work))
   const [decisions, setDecisions] = useState<Decision[]>(() => list(initial?.decisions, seed.decisions))
+  // Saved state may predate the rule that waiting work cannot be moved by hand.
+  const [work, setWork] = useState<WorkItem[]>(() => repairWork(list(initial?.work, seed.work), list(initial?.decisions, seed.decisions)))
   const [rules, setRules] = useState<Rule[]>(() => list(initial?.rules, seed.rules))
   const [outputs, setOutputs] = useState<Output[]>(() => list(initial?.outputs, seed.outputs))
   // Unlike the lists above, an empty saved list is meaningful here: every notice was acknowledged.
@@ -150,11 +157,20 @@ export function StoreProvider({
       addGoal: (g) => setGoals((list) => [g, ...list]),
       updateGoal: (id, patch) => setGoals((list) => list.map((g) => (g.id === id ? { ...g, ...patch } : g))),
       work,
-      moveWork: (key, status) => setWork((list) => list.map((w) => (w.key === key ? { ...w, status, updated: 'Just now' } : w))),
+      moveWork: (key, status) => {
+        const result = checkMove(
+          work.find((w) => w.key === key),
+          status,
+          decisions,
+        )
+        if (result.ok && result.changed) setWork((list) => list.map((w) => (w.key === key ? { ...w, status, updated: 'Just now' } : w)))
+        return result
+      },
       answerAsk: (key, answer) =>
         setWork((list) =>
           list.map((w) =>
-            w.key === key
+            // Only an unanswered question can be answered. Work held by a decision leaves through the decision.
+            w.key === key && holdOn(w, decisions)?.kind === 'question'
               ? {
                   ...w,
                   status: 'working',
@@ -172,6 +188,8 @@ export function StoreProvider({
       decisions,
       resolveDecision: (id, outcome, optionLabel) => {
         const d = decisions.find((x) => x.id === id)
+        // A settled decision stays settled. Changing one's mind is a new decision, on the record.
+        if (d && d.status !== 'open') return
         setDecisions((list) => list.map((x) => (x.id === id ? { ...x, status: outcome } : x)))
         if (d) {
           setWork((list) =>

@@ -153,7 +153,9 @@ Rules 2, 3 and 5 cannot be switched off.
 - **Set a goal** (top bar or Goals): write a sentence, see the proposed measure,
   team, data, freedom and budget, then start it.
 - **Follow the work** (Board): every card, agent or human, with drag and drop and
-  a drawer that explains plan, data touched, conversation and output.
+  a drawer that explains plan, data touched, conversation and output. A card that
+  waits on a person cannot be dragged past them: it moves when the decision is
+  settled or the question is answered, and the board says so.
 - **Decide, answer, know** (Inbox): the short list, each item saying why it is there.
 - **Manage the herd** (Agents): job, sponsor, freedom, budget, what each can see, pause.
 - **Trust the data** (Data, Guardrails): zones, bridges, the catalog, who sees what.
