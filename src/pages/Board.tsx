@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { ArrowUpRight, Hand, ShieldCheck } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
+import { ArrowUpRight, ChevronsLeftRight, ChevronsRightLeft, Hand, ShieldCheck } from 'lucide-react'
 import { zones } from '../data/mock'
 import type { WorkItem, WorkStatus, ZoneId } from '../data/types'
 import { useStore } from '../lib/store'
@@ -11,6 +11,10 @@ type WhoFilter = 'all' | 'agent' | 'human'
 
 // Short lane names, so all five fit a phone without scrolling far.
 const laneShort: Record<WorkStatus, string> = { queued: 'Queued', working: 'Doing', 'peer-check': 'Check', 'needs-human': 'Needs you', done: 'Done' }
+
+// The two quiet ends of the board can fold into a narrow rail on a desk, so the
+// lanes where work is moving get the room. Done starts folded.
+const foldable: WorkStatus[] = ['queued', 'done']
 
 function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => void; onDragEnd: () => void }) {
   const s = useStore()
@@ -68,6 +72,8 @@ export function Board() {
   const [lane, setLane] = useState<WorkStatus>('needs-human')
   const [over, setOver] = useState<WorkStatus | null>(null)
   const [dragging, setDragging] = useState<string | null>(null)
+  const [folded, setFolded] = useState<Partial<Record<WorkStatus, boolean>>>({ done: true })
+  const lanes = { '--lanes': statusOrder.map((st) => (folded[st] ? '68px' : 'minmax(0, 1fr)')).join(' ') } as CSSProperties
 
   const visible = s.work.filter((w) => (zone === 'all' || w.zone === zone) && (who === 'all' || w.assignee.kind === who))
   const count = (st: WorkStatus) => visible.filter((w) => w.status === st).length
@@ -134,10 +140,12 @@ export function Board() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 lg:[grid-template-columns:var(--lanes)]" style={lanes}>
         {statusOrder.map((st) => {
           const items = visible.filter((w) => w.status === st)
           const human = st === 'needs-human'
+          const shut = !!folded[st]
+          const label = statusMeta[st].label
           // A lane only lights up for a card it would actually take.
           const takes = (key: string | null) => {
             const r = checkMove(s.work.find((w) => w.key === key), st, s.decisions)
@@ -172,17 +180,46 @@ export function Board() {
                 'min-h-[300px] flex-col rounded-[28px] p-2.5 transition-colors lg:flex lg:min-h-[460px]',
                 lane === st ? 'flex' : 'hidden',
                 over === st ? 'bg-agent-soft' : human ? 'bg-human-soft' : 'bg-surface',
+                shut && 'lg:p-0',
               )}
             >
-              <header className="mb-3 px-2 pt-1.5">
+              {/* Folded, on a desk: the count, the name, and one small square per card in its team's colour. */}
+              {shut && (
+                <button
+                  onClick={() => setFolded((f) => ({ ...f, [st]: false }))}
+                  aria-expanded={false}
+                  aria-label={`Open the ${label} lane, ${items.length} ${items.length === 1 ? 'card' : 'cards'}`}
+                  className="hidden w-full flex-1 cursor-pointer flex-col items-center gap-3 rounded-[28px] px-2 pt-4 pb-4 transition-colors hover:bg-tint lg:flex"
+                >
+                  <span className="num text-[24px]">{items.length}</span>
+                  <span className="text-[14px] leading-none font-semibold [writing-mode:vertical-rl]">{label}</span>
+                  <span className="mt-1 flex flex-col items-center gap-1.5">
+                    {items.slice(0, 12).map((w) => (
+                      <span key={w.key} className="size-3 rounded-[4px]" style={{ background: zoneColor(w.zone) }} />
+                    ))}
+                  </span>
+                  <ChevronsLeftRight size={15} className="mt-auto text-ink-3" />
+                </button>
+              )}
+              <header className={cx('mb-3 px-2 pt-1.5', shut && 'lg:hidden')}>
                 <div className="flex items-center gap-2">
                   {human && <Hand size={14} className="text-human" />}
-                  <h2 className={cx('text-[15.5px] leading-none font-semibold', human && 'text-human')}>{statusMeta[st].label}</h2>
+                  <h2 className={cx('text-[15.5px] leading-none font-semibold', human && 'text-human')}>{label}</h2>
                   <span className="muted text-[13px]">{items.length}</span>
+                  {foldable.includes(st) && (
+                    <button
+                      onClick={() => setFolded((f) => ({ ...f, [st]: true }))}
+                      aria-expanded
+                      aria-label={`Fold the ${label} lane`}
+                      className="-my-1.5 -mr-1 ml-auto hidden size-7 cursor-pointer items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-tint hover:text-ink lg:inline-flex"
+                    >
+                      <ChevronsRightLeft size={14} />
+                    </button>
+                  )}
                 </div>
                 <div className="muted mt-1 text-[12.5px]">{statusMeta[st].hint}</div>
               </header>
-              <div key={`${zone}-${who}`} className="flex flex-col gap-2.5">
+              <div key={`${zone}-${who}`} className={cx('flex flex-col gap-2.5', shut && 'lg:hidden')}>
                 {items.map((w) => (
                   <Card
                     key={w.key}

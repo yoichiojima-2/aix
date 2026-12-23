@@ -17,6 +17,8 @@ export interface Human {
   id: string
   name: string
   title: string
+  /** The person this one answers to, if any. */
+  reportsTo?: string
 }
 
 export interface Agent {

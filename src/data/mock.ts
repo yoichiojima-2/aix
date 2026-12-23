@@ -26,11 +26,11 @@ export const me = 'aya'
 
 export const humans: Human[] = [
   { id: 'aya', name: 'Aya Tanaka', title: 'Chief Operating Officer' },
-  { id: 'daniel', name: 'Daniel Okafor', title: 'Head of Finance' },
-  { id: 'priya', name: 'Priya Raman', title: 'Sales Operations Lead' },
-  { id: 'kenji', name: 'Kenji Mori', title: 'Head of Data' },
-  { id: 'sofia', name: 'Sofia Lind', title: 'Customer Support Lead' },
-  { id: 'marcus', name: 'Marcus Hale', title: 'Security and IT Lead' },
+  { id: 'daniel', name: 'Daniel Okafor', title: 'Head of Finance', reportsTo: 'aya' },
+  { id: 'priya', name: 'Priya Raman', title: 'Sales Operations Lead', reportsTo: 'aya' },
+  { id: 'kenji', name: 'Kenji Mori', title: 'Head of Data', reportsTo: 'aya' },
+  { id: 'sofia', name: 'Sofia Lind', title: 'Customer Support Lead', reportsTo: 'aya' },
+  { id: 'marcus', name: 'Marcus Hale', title: 'Security and IT Lead', reportsTo: 'aya' },
 ]
 
 export const zones: Zone[] = [

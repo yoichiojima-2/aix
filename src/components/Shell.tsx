@@ -406,7 +406,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
 
         <main ref={mainRef} tabIndex={-1} className="vt-page min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none">
-          <div key={location.pathname} className={cx(enter.current, 'mx-auto w-full max-w-[1180px] px-4 pt-[76px] pb-36 lg:px-10 lg:pt-2 lg:pb-20')}>
+          <div key={location.pathname} className={cx(enter.current, 'mx-auto w-full px-4 pt-[76px] pb-36 lg:px-10 lg:pt-2 lg:pb-20', location.pathname === '/board' ? 'max-w-[1720px]' : 'max-w-[1180px]')}>
             {s.herdPaused && (
               <div className="pop-in mb-5 flex items-center justify-center gap-2 rounded-[20px] bg-bad-soft px-4 py-3 text-center text-[13.5px] font-semibold text-bad">
                 All agents are paused. Work in flight is parked and resumes from the same step.

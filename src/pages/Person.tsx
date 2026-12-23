@@ -5,9 +5,9 @@ import { agentById, bridges, datasets, humans, me, org, zoneName } from '../data
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Link } from '../lib/nav'
-import { Level } from '../components/art'
-import { zoneBand } from '../lib/dusk'
-import { Avatar, BackLink, Dot, Meter, Section, SensitivityChip, ZoneChip, dueText, healthChip } from '../components/ui'
+import { GoalField, Level } from '../components/art'
+import { agentBand, agentRank, zoneBand } from '../lib/dusk'
+import { Avatar, AvatarStack, BackLink, Dot, Meter, Section, SensitivityChip, ZoneChip, cx, dueText, healthChip, usd } from '../components/ui'
 
 // A person, seen through what they answer for: the goals they own, the agents
 // they sponsor, the data they keep, and whatever is waiting on them right now.
@@ -32,44 +32,77 @@ export function Person() {
   }
   const first = h.name.split(' ')[0]
   const isMe = h.id === me
-  const decisions = s.decisions.filter((d) => d.status === 'open' && d.forId === h.id)
-  const asks = s.work.filter((w) => w.status === 'needs-human' && !w.decisionId && w.ask && w.assignee.kind === 'human' && w.assignee.id === h.id)
+  const openFor = (id: string) => s.decisions.filter((d) => d.status === 'open' && d.forId === id)
+  const asksFor = (id: string) => s.work.filter((w) => w.status === 'needs-human' && !w.decisionId && w.ask && w.assignee.kind === 'human' && w.assignee.id === id)
+  const decisions = openFor(h.id)
+  const asks = asksFor(h.id)
   const notices = s.notices.filter((n) => n.forId === h.id)
   const waiting = decisions.length + asks.length
   const goals = s.goals.filter((g) => g.ownerId === h.id)
   const sponsored = s.agents.filter((a) => a.sponsorId === h.id)
   const owned = datasets.filter((d) => d.ownerId === h.id)
   const opened = bridges.filter((b) => b.approvedBy === h.id)
+  const boss = h.reportsTo ? humans.find((x) => x.id === h.reportsTo) : undefined
+  // The people who answer to this one, each with what they hold and what is waiting on them.
+  const team = humans
+    .filter((x) => x.reportsTo === h.id)
+    .map((x) => ({
+      human: x,
+      goals: s.goals.filter((g) => g.ownerId === x.id),
+      agents: s.agents.filter((a) => a.sponsorId === x.id),
+      waiting: openFor(x.id).length + asksFor(x.id).length,
+    }))
+  const below = team.reduce((n, t) => n + t.waiting, 0)
+  // This month's spend by the agents this person answers for, against their caps.
+  const cap = sponsored.reduce((n, a) => n + a.budgetMonth, 0)
+  const spend = [...sponsored]
+    .sort((a, b) => agentRank(a.id) - agentRank(b.id))
+    .map((a) => ({ id: a.id, label: a.name, color: agentBand(a.id), amount: a.costMonth, share: cap ? a.costMonth / cap : 0 }))
+  const spent = spend.reduce((n, b) => n + b.amount, 0)
+  const tag = 'chip h-8 px-3 text-[13px]'
 
   return (
     <>
       <BackLink to="/agents">Agents and people</BackLink>
 
-      <header className="hero-human mb-9 p-6 lg:p-9">
-        <div className="relative">
-        <Avatar who={{ kind: 'human', id: h.id }} size={84} />
-        <div className="eyebrow mt-5">
-          {org.name}
-          {isMe && ' · signed in as you'}
+      <header className={cx('mb-10 grid grid-cols-1 gap-x-10 gap-y-8', sponsored.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end')}>
+        <div className="min-w-0">
+          <Avatar who={{ kind: 'human', id: h.id }} size={84} />
+          <div className="eyebrow mt-5">
+            {org.name}
+            {isMe && ' · signed in as you'}
+            {boss && ` · answers to ${boss.name.split(' ')[0]}`}
+          </div>
+          <h1 className="h-page mt-2">{h.name}</h1>
+          <p className="lead mt-2">{h.title}</p>
+          <div className="mt-5 flex flex-wrap gap-2">
+            <span className={cx(tag, waiting > 0 ? 'chip-human' : 'chip-ok')}>
+              {waiting > 0 ? <Hand size={12} /> : <Check size={12} />}
+              {waiting > 0 ? `${waiting} waiting on ${first}` : 'Nothing waiting'}
+            </span>
+            {team.length > 0 && <span className={tag}>{team.length} {team.length === 1 ? 'person' : 'people'}</span>}
+            {goals.length > 0 && <span className={tag}>{goals.length} {goals.length === 1 ? 'goal' : 'goals'}</span>}
+            {sponsored.length > 0 && <span className={tag}>{sponsored.length} {sponsored.length === 1 ? 'agent' : 'agents'}</span>}
+            {owned.length > 0 && <span className={tag}>{owned.length} data {owned.length === 1 ? 'set' : 'sets'}</span>}
+          </div>
         </div>
-        <h1 className="h-page mt-2">{h.name}</h1>
-        <p className="lead mt-2">{h.title}</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <span className={waiting > 0 ? 'chip chip-human h-8 px-3 text-[13px]' : 'chip chip-ok h-8 px-3 text-[13px]'}>
-            {waiting > 0 ? <Hand size={12} /> : <Check size={12} />}
-            {waiting > 0 ? `${waiting} waiting on ${first}` : 'Nothing waiting'}
-          </span>
-          <span className="chip h-8 px-3 text-[13px]">
-            {goals.length} {goals.length === 1 ? 'goal' : 'goals'}
-          </span>
-          <span className="chip h-8 px-3 text-[13px]">
-            {sponsored.length} {sponsored.length === 1 ? 'agent' : 'agents'}
-          </span>
-          <span className="chip h-8 px-3 text-[13px]">
-            {owned.length} data {owned.length === 1 ? 'set' : 'sets'}
-          </span>
-        </div>
-      </div>
+
+        {/* The one gradation on this screen: what this person's agents have spent this month, a band per agent. */}
+        {sponsored.length > 0 && (
+          <figure>
+            <GoalField
+              bands={spend}
+              unit={(v) => usd(Math.round(v))}
+              caption={`left of ${usd(cap)} this month`}
+              figure={usd(cap - spent)}
+              label={`Spend this month by the agents ${first} sponsors: ${usd(spent)} of ${usd(cap)}, in ${spend.length} ${spend.length === 1 ? 'band' : 'bands'}, one per agent`}
+              className="h-[250px] lg:h-[290px]"
+            />
+            <figcaption className="muted mt-3 px-1 text-[13.5px] leading-snug">
+              {first}&rsquo;s {sponsored.length === 1 ? 'agent has' : 'agents have'} spent <span className="font-semibold text-ink">{usd(spent)}</span> of {sponsored.length === 1 ? 'its' : 'their'} {usd(cap)} this month.
+            </figcaption>
+          </figure>
+        )}
       </header>
 
       <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -129,6 +162,33 @@ export function Person() {
             )}
           </Section>
 
+          {team.length > 0 && (
+            <Section title={`People who answer to ${first}`} hint={below > 0 ? `${below} ${below === 1 ? 'thing is' : 'things are'} waiting on them. Each is their call, not ${first}'s.` : 'Nothing is waiting on any of them.'}>
+              <div className="card">
+                {team.map((t) => (
+                  <Link key={t.human.id} to={`/people/${t.human.id}`} dir="forward" className="row gap-3.5">
+                    <Avatar who={{ kind: 'human', id: t.human.id }} size={44} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-medium">{t.human.name}</span>
+                      <span className="muted block truncate text-[12.5px]">
+                        {t.human.title} · {t.goals.length} {t.goals.length === 1 ? 'goal' : 'goals'}
+                      </span>
+                    </span>
+                    <span className="hidden shrink-0 sm:block">
+                      <AvatarStack whos={t.agents.map((a) => ({ kind: 'agent' as const, id: a.id }))} size={28} />
+                    </span>
+                    <span className={cx('chip shrink-0', t.waiting > 0 ? 'chip-human' : 'chip-ok')}>
+                      {t.waiting > 0 ? <Hand size={11} /> : <Check size={11} />}
+                      {t.waiting > 0 ? `${t.waiting} waiting` : 'Clear'}
+                    </span>
+                    <ChevronRight size={17} className="shrink-0 text-ink-3" />
+                  </Link>
+                ))}
+              </div>
+            </Section>
+          )}
+
+          {(goals.length > 0 || team.length === 0) && (
           <Section title={`Goals ${first} owns`} hint="The outcomes this person answers for.">
             {goals.length === 0 ? (
               <Empty>
@@ -160,11 +220,10 @@ export function Person() {
               </div>
             )}
           </Section>
+          )}
 
+          {owned.length > 0 && (
           <Section title={`Data ${first} owns`} hint="The owner of a data set decides who may read it and which bridges are opened.">
-            {owned.length === 0 ? (
-              <Empty>{first} owns no data set. Nothing here can be bridged on their word.</Empty>
-            ) : (
               <div className="card">
                 {owned.map((d) => (
                   <Link key={d.id} to={`/data/${d.id}`} dir="forward" className="row items-start">
@@ -181,15 +240,13 @@ export function Person() {
                   </Link>
                 ))}
               </div>
-            )}
           </Section>
+          )}
         </div>
 
         <aside className="min-w-0">
+          {sponsored.length > 0 && (
           <Section title={`Agents ${first} sponsors`} hint="An agent never runs without a person who answers for it.">
-            {sponsored.length === 0 ? (
-              <Empty>{first} sponsors no agent.</Empty>
-            ) : (
               <div className="flex flex-col gap-3">
                 {sponsored.map((a) => {
                   const paused = s.herdPaused || a.state === 'paused'
@@ -206,13 +263,11 @@ export function Person() {
                   )
                 })}
               </div>
-            )}
           </Section>
+          )}
 
+          {opened.length > 0 && (
           <Section title={`Bridges ${first} opened`} hint="Each one is a narrow, read-only door between two zones.">
-            {opened.length === 0 ? (
-              <Empty>{first} has opened no bridge.</Empty>
-            ) : (
               <div className="flex flex-col gap-3">
                 {opened.map((b) => (
                   <Link key={b.id} to="/data" dir="forward" className="card-flat press lift block p-4">
@@ -229,8 +284,8 @@ export function Person() {
                   </Link>
                 ))}
               </div>
-            )}
           </Section>
+          )}
 
           {isMe && (
             <Section title="Your settings">
