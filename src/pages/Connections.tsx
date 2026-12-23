@@ -4,11 +4,9 @@ import { connections, zoneName } from '../data/mock'
 import { connectionDetail } from '../data/connections-detail'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/nav'
-import { Aurora } from '../components/art'
 import { BackLink, Dot, PageHeader, Section, Switch, cx, zoneColor } from '../components/ui'
 
 const icons = { slack: MessageSquare, notion: BookOpen, github: GitPullRequest, gcp: Cloud } as const
-const tones = { slack: 'support', notion: 'platform', github: 'herd', gcp: 'sales' } as const
 
 const onward: Record<string, { to: string; label: string; hint: string }> = {
   slack: { to: '/inbox', label: 'The inbox', hint: 'The same decisions and questions, answerable here too.' },
@@ -32,7 +30,7 @@ export function Connections() {
         }
         lead="aix meets people where they already work. Nobody has to learn a new tool to manage an agent."
       />
-      <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {connections.map((c) => {
           const Icon = icons[c.id as keyof typeof icons] ?? Plug
           const isOff = off(c.id)
@@ -43,7 +41,7 @@ export function Connections() {
                   <Icon size={22} strokeWidth={1.7} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-[26px] leading-none">{c.name}</h2>
+                  <h2 className="font-display text-[21px] leading-none">{c.name}</h2>
                   <div className="mt-1.5 text-[14.5px] leading-snug text-ink-2">{c.role}</div>
                 </div>
                 {isOff ? (
@@ -82,7 +80,7 @@ export function ConnectionDetail() {
   if (!c || !d) {
     return (
       <div className="py-24 text-center">
-        <div className="font-display text-[32px]">This connection does not exist.</div>
+        <div className="h-section">This connection does not exist.</div>
         <Link to="/connections" dir="back" className="btn mt-5">
           Back to connections
         </Link>
@@ -101,21 +99,20 @@ export function ConnectionDetail() {
     <>
       <BackLink to="/connections">Connections</BackLink>
 
-      <section className="stage grain relative mb-8 overflow-hidden rounded-[32px] p-6 lg:p-10">
-        <Aurora tone={tones[c.id as keyof typeof tones] ?? 'herd'} className={cx('transition-opacity duration-500', off ? 'opacity-15' : 'opacity-60')} />
-        <div className="stagger relative">
+      <section className="hero mb-9 p-6 lg:p-9">
+        <div className="relative">
           <div className="flex items-center gap-2 text-[13.5px] font-medium">
             <Dot tone={off ? 'idle' : 'ok'} live={!off} />
             {off ? 'Disconnected' : 'Connected'}
           </div>
           <div className="mt-6 flex items-center gap-4">
-            <span className="glass inline-flex size-14 shrink-0 items-center justify-center rounded-[20px] border border-line">
-              <Icon size={26} strokeWidth={1.6} />
+            <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-[20px] bg-bg">
+              <Icon size={26} strokeWidth={1.9} />
             </span>
-            <h1 className="font-display text-[48px] leading-none tracking-[-0.02em] lg:text-[64px]">{c.name}</h1>
+            <h1 className="text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{c.name}</h1>
           </div>
           <p className="mt-4 text-[17px] leading-relaxed text-ink-2">{c.role}</p>
-          <div className="mono mt-2 text-ink-3">{c.detail}</div>
+          <div className="mono mt-2 text-ink-2">{c.detail}</div>
           <div className="mt-6">
             {off ? (
               <button
@@ -151,7 +148,7 @@ export function ConnectionDetail() {
       <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0">
           <Section title="What flows through it">
-            <ul className="card stagger divide-y divide-line">
+            <ul className="card">
               {c.items.map((i, n) => (
                 <li key={i} className="flex items-start gap-3.5 px-5 py-4 text-[15.5px] leading-snug">
                   <span className="num mt-px w-4 shrink-0 text-[20px] text-ink-3">{n + 1}</span>
@@ -162,7 +159,7 @@ export function ConnectionDetail() {
           </Section>
 
           <Section title="Settings" hint="Each change is written to the audit trail.">
-            <div className="card divide-y divide-line">
+            <div className="card">
               {d.settings.map((st) => {
                 const on = flag(st.key, st.on)
                 return (
@@ -188,7 +185,7 @@ export function ConnectionDetail() {
 
         <aside className="min-w-0">
           <Section title={`${d.noun} for each zone`} hint="A zone never shares one with another zone.">
-            <div className="card divide-y divide-line">
+            <div className="card">
               {d.mapping.map((m) => (
                 <Link key={m.zone} to="/data" className="row">
                   <span className="size-2 shrink-0 rounded-full" style={{ background: zoneColor(m.zone) }} />
@@ -221,7 +218,7 @@ export function ConnectionDetail() {
             <Link to={next.to} dir="forward" className="card press lift mb-10 flex items-center gap-4 p-5">
               <span className="min-w-0 flex-1">
                 <span className="eyebrow">See it in aix</span>
-                <span className="font-display mt-1.5 block text-[22px] leading-tight">{next.label}</span>
+                <span className="font-display mt-1.5 block text-[19px] leading-tight">{next.label}</span>
                 <span className="muted mt-1 block text-[13.5px] leading-snug">{next.hint}</span>
               </span>
               <ChevronRight size={18} className="shrink-0 text-ink-3" />

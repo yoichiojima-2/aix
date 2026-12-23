@@ -5,7 +5,6 @@ import { agentById, humanById } from '../data/mock'
 import { findImprovement, guardrailReviewer, improveKey, prFiles, prWork, stageOf, stages } from '../data/improve'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/nav'
-import { Aurora } from '../components/art'
 import { Avatar, BackLink, Section, cx } from '../components/ui'
 
 export function ImproveDetail() {
@@ -18,7 +17,7 @@ export function ImproveDetail() {
   if (!i) {
     return (
       <div className="py-24 text-center">
-        <div className="font-display text-[32px]">This improvement does not exist.</div>
+        <div className="h-section">This improvement does not exist.</div>
         <p className="muted mt-2">It may have been merged and tidied away.</p>
         <Link to="/improve" dir="back" className="btn mt-5">
           Back to the loop
@@ -46,9 +45,8 @@ export function ImproveDetail() {
     <>
       <BackLink to="/improve">Improve</BackLink>
 
-      <section className="stage grain relative mb-8 overflow-hidden rounded-[32px] p-6 lg:p-10">
-        <Aurora tone={waiting ? 'human' : stage === 'merged' ? 'finance' : 'platform'} className="opacity-60" />
-        <div className="stagger relative">
+      <section className="hero relative mb-8 overflow-hidden rounded-[32px] p-6 lg:p-10">
+        <div className="relative">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="chip">
               {stage === 'merged' ? <GitMerge size={12} /> : i.pr ? <GitPullRequest size={12} /> : <Lightbulb size={12} />}
@@ -61,7 +59,7 @@ export function ImproveDetail() {
               </span>
             )}
           </div>
-          <h1 className="font-display mt-5 max-w-3xl text-[36px] leading-[1.03] tracking-[-0.018em] lg:text-[52px]">{i.title}</h1>
+          <h1 className="mt-5 max-w-3xl text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{i.title}</h1>
           <p className="mt-3 text-[16px] leading-relaxed text-ok">{i.impact}</p>
 
           {/* Where it stands in the loop. */}
@@ -206,7 +204,7 @@ export function ImproveDetail() {
           )}
 
           <Section title="What and why">
-            <div className="card divide-y divide-line">
+            <div className="card">
               {(
                 [
                   ['Seen', i.origin, ''],
@@ -236,7 +234,7 @@ export function ImproveDetail() {
             {files.length === 0 ? (
               <div className="card-flat p-5 text-[14.5px] text-ink-2">No code yet. Files appear here once Forge opens the pull request.</div>
             ) : (
-              <div className="card stagger divide-y divide-line">
+              <div className="card">
                 {files.map((f) => (
                   <div key={f.path} className="flex items-center gap-3 px-4 py-3.5">
                     <FileText size={16} className="shrink-0 text-ink-3" />
@@ -251,7 +249,7 @@ export function ImproveDetail() {
           </Section>
         </div>
 
-        <aside className="stagger flex min-w-0 flex-col gap-4 pb-4">
+        <aside className="flex min-w-0 flex-col gap-4 pb-4">
           <div className="card p-5">
             <div className="eyebrow mb-3">Checks</div>
             {i.checks.length === 0 ? (
@@ -282,7 +280,7 @@ export function ImproveDetail() {
           <div className="card p-5">
             <div className="eyebrow mb-3">People and agents</div>
             <div className="-mx-2 flex flex-col">
-              <Link to="/agents/forge" dir="forward" className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-2">
+              <Link to="/agents/forge" dir="forward" className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-tint">
                 <Avatar who={{ kind: 'agent', id: 'forge' }} size={36} />
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[14.5px] font-medium">{forge.name}</div>
@@ -291,7 +289,7 @@ export function ImproveDetail() {
                 <ChevronRight size={16} className="text-ink-3" />
               </Link>
               {i.touchesGuardrails && (
-                <Link to={`/people/${reviewer.id}`} dir="forward" className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-2">
+                <Link to={`/people/${reviewer.id}`} dir="forward" className="flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-tint">
                   <Avatar who={{ kind: 'human', id: reviewer.id }} size={36} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[14.5px] font-medium">{reviewer.name}</div>

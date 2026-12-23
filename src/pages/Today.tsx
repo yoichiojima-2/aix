@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { ArrowUp, ArrowUpRight, Bell, Check, ChevronRight, CircleHelp, Hand, Undo2 } from 'lucide-react'
-import { agentById, autoActions, humanById, me, org, ruleById, totals } from '../data/mock'
+import { agentById, autoActions, humanById, me, org, ruleById, totals, zoneName } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Link, useGo } from '../lib/nav'
-import { Aurora, GoalPlate, HerdField } from '../components/art'
+import { Level, ShareBar } from '../components/art'
+import { zoneBand, zoneOrder } from '../lib/dusk'
 import { Avatar, Meter, More, Section, Sparkline, cx, dueText, healthChip, pct } from '../components/ui'
 
 const greeting = () => {
@@ -22,34 +23,42 @@ export function Today() {
   const share = totals.withoutHuman / totals.finishedThisWeek
   const first = humanById(me).name.split(' ')[0]
   const clear = open.length === 0 && asks.length === 0
+  const teams = zoneOrder
+    .map((z) => ({ id: z, label: zoneName(z), color: zoneBand(z), value: s.agents.filter((a) => a.zone === z).reduce((n, a) => n + a.done7d, 0) }))
+    .filter((t) => t.value > 0)
 
   return (
     <>
-      {/* The morning: the herd drawn as a field of work in motion, and the one sentence that matters. */}
-      <section className="stage grain relative mb-10 overflow-hidden rounded-[32px] lg:mb-12">
-        <Aurora tone={clear ? 'finance' : 'herd'} className="opacity-80" />
-        <HerdField className="absolute inset-0 size-full opacity-70" waiting={open.length + asks.length} paused={s.herdPaused} />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/55 to-transparent" />
-        <div className="stagger relative flex min-h-[470px] flex-col justify-end p-6 lg:min-h-[440px] lg:p-10">
-          <div className="eyebrow text-ink-2">Tuesday 22 December · {org.name}</div>
-          <h1 className="h-hero mt-3">
-            {greeting()}, <em>{first}.</em>
+      {/* The morning: one figure, the one sentence that matters, and the week's work split by team. */}
+      <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-8 lg:mb-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
+        <div className="min-w-0 px-1">
+          <div className="eyebrow">Tuesday 22 December · {org.name}</div>
+          <h1 className="h-hero mt-2">
+            {greeting()}, {first}.
           </h1>
-          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-ink-2 lg:text-[19px]">
-            The herd finished <span className="text-ink">212 pieces of work</span> since yesterday evening.{' '}
-            {clear ? (
-              <span className="text-ok">Nothing needs you right now.</span>
-            ) : (
-              <span className="text-human">
-                {open.length > 0 && `${open.length} ${open.length === 1 ? 'decision' : 'decisions'}`}
-                {open.length > 0 && asks.length > 0 && ' and '}
-                {asks.length > 0 && `${asks.length} ${asks.length === 1 ? 'question' : 'questions'}`} wait for a person.
-              </span>
-            )}
-          </p>
+          <div className="mt-5 flex items-end gap-4">
+            <span className="num -ml-1 text-[84px] lg:text-[104px]">212</span>
+            <span className="pb-2.5 text-[15px] leading-snug text-ink-2 lg:pb-4 lg:text-[16px]">
+              pieces of work finished
+              <br />
+              since yesterday evening
+            </span>
+          </div>
+          {clear ? (
+            <p className="chip chip-ok mt-4 h-8 px-3.5 text-[13.5px]">
+              <Check size={14} strokeWidth={2.5} /> Nothing needs you right now
+            </p>
+          ) : (
+            <Link to="/inbox" className="chip chip-human press mt-4 h-8 px-3.5 text-[13.5px]">
+              <Hand size={14} />
+              {open.length > 0 && `${open.length} ${open.length === 1 ? 'decision' : 'decisions'}`}
+              {open.length > 0 && asks.length > 0 && ' and '}
+              {asks.length > 0 && `${asks.length} ${asks.length === 1 ? 'question' : 'questions'}`} wait for a person
+            </Link>
+          )}
 
           <form
-            className="relative mt-6 max-w-xl"
+            className="relative mt-7 max-w-xl"
             onSubmit={(e) => {
               e.preventDefault()
               s.composeGoal(draft)
@@ -61,38 +70,60 @@ export function Today() {
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Give the herd a goal…"
               aria-label="Give the herd a goal"
-              className="glass h-14 w-full rounded-full border border-line-strong pr-16 pl-6 text-[16px] text-ink outline-none placeholder:text-ink-2 focus:border-agent"
+              className="h-14 w-full rounded-full bg-surface pr-16 pl-6 text-[16px] text-ink outline-none transition-shadow placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--band-deep)]"
             />
-            <button className="absolute top-2 right-2 inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-ink text-[#0b0b0d] transition-transform active:scale-90" aria-label="Plan this goal">
+            <button className="absolute top-2 right-2 inline-flex size-10 cursor-pointer items-center justify-center rounded-full bg-ink text-bg transition-transform active:scale-90" aria-label="Plan this goal">
               <ArrowUp size={19} />
             </button>
           </form>
+        </div>
 
-          <div className="no-scrollbar -mx-6 mt-6 flex gap-2.5 overflow-x-auto px-6 lg:mx-0 lg:px-0">
-            <Link to="/activity" className="glass press flex shrink-0 items-center gap-3 rounded-[20px] border border-line px-4 py-3">
-              <span className="num text-[30px]">{pct(share, 1)}</span>
-              <span className="text-[12.5px] leading-tight text-ink-2">
-                finished without
-                <br />a person, this week
-              </span>
-            </Link>
-            <Link to="/guardrails" className="glass press flex shrink-0 items-center gap-3 rounded-[20px] border border-line px-4 py-3">
-              <span className="num text-[30px]">{totals.blockedThisWeek}</span>
-              <span className="text-[12.5px] leading-tight text-ink-2">
-                attempts stopped
-                <br />
-                by a guardrail
-              </span>
-            </Link>
-            <Link to="/activity" className="glass press flex shrink-0 items-center gap-3 rounded-[20px] border border-line px-4 py-3">
-              <span className="num text-[30px]">${(totals.spendMonth / 1000).toFixed(1)}k</span>
-              <span className="text-[12.5px] leading-tight text-ink-2">
-                spent of ${(totals.budgetMonth / 1000).toFixed(1)}k
-                <br />
-                this month
-              </span>
-            </Link>
+        <Link to="/activity" className="card press lift block p-6">
+          <div className="eyebrow">Finished without a person, this week</div>
+          <div className="mt-3 flex items-end justify-between gap-3">
+            <div className="num text-[64px]">{pct(share, 1)}</div>
+            <Sparkline data={[88, 89.5, 91, 92.2, 93, 93.8, 94.6, 95.1, 95.7, 96.0, 96.4]} width={120} height={44} />
           </div>
+          <p className="mt-3 text-[14px] leading-relaxed text-ink-2">
+            {totals.withoutHuman.toLocaleString('en-US')} of {totals.finishedThisWeek.toLocaleString('en-US')} pieces of work. A person decided {totals.decisionsThisWeek} times, in a
+            median of {totals.medianDecisionTime}.
+          </p>
+        </Link>
+      </section>
+
+      {/* The one gradation on this screen: the week's finished work, a band per team. */}
+      <section className="mb-10 lg:mb-12">
+        <ShareBar
+          className="px-1"
+          title="Finished this week, by team"
+          total={teams.reduce((n, t) => n + t.value, 0).toLocaleString('en-US')}
+          parts={teams}
+        />
+        <div className="no-scrollbar -mx-4 mt-6 flex gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+          <Link to="/guardrails" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
+            <span className="num text-[34px]">{totals.blockedThisWeek}</span>
+            <span className="text-[13px] leading-tight text-ink-2">
+              attempts stopped
+              <br />
+              by a guardrail
+            </span>
+          </Link>
+          <Link to="/activity" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
+            <span className="num text-[34px]">${(totals.spendMonth / 1000).toFixed(1)}k</span>
+            <span className="text-[13px] leading-tight text-ink-2">
+              spent of ${(totals.budgetMonth / 1000).toFixed(1)}k
+              <br />
+              this month
+            </span>
+          </Link>
+          <Link to="/inbox" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
+            <span className="num text-[34px]">{totals.medianDecisionTime.replace(' min', '')}</span>
+            <span className="text-[13px] leading-tight text-ink-2">
+              minutes, the median
+              <br />
+              time to a decision
+            </span>
+          </Link>
         </div>
       </section>
 
@@ -112,27 +143,26 @@ export function Today() {
             ) : (
               <>
                 {open.length > 0 && (
-                  <div className="no-scrollbar stagger -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:-mx-2 lg:px-2">
+                  <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:-mx-2 lg:px-2">
                     {open.map((d) => (
                       <Link
                         key={d.id}
                         to={`/inbox/${d.id}`}
                         dir="forward"
-                        className="card press relative flex w-[84%] shrink-0 snap-center flex-col overflow-hidden p-5 sm:w-[340px] lg:w-[46%] lg:snap-start"
+                        className="hero-human press flex w-[84%] shrink-0 snap-center flex-col rounded-[28px] p-5 sm:w-[340px] lg:w-[46%] lg:snap-start"
                       >
-                        <span className="absolute inset-x-0 top-0 h-1 bg-human-bright" />
-                        <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-human">
+                        <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-human">
                           <Hand size={13} /> {ruleById(d.ruleId).name}
                         </div>
-                        <div className="font-display mt-3 text-[24px] leading-[1.12] tracking-[-0.01em]">{d.title}</div>
+                        <div className="mt-2.5 text-[19px] leading-[1.22] font-semibold tracking-[-0.015em]">{d.title}</div>
                         <div className="mt-3 flex items-start gap-2.5 text-[14px] leading-snug text-ink-2">
                           <Avatar who={{ kind: 'agent', id: d.agentId }} size={24} />
                           <span className="line-clamp-3">
-                            <span className="font-medium text-ink">{agentById(d.agentId).name} recommends:</span> {d.recommendation}
+                            <span className="font-semibold text-ink">{agentById(d.agentId).name} recommends:</span> {d.recommendation}
                           </span>
                         </div>
                         <div className="mt-auto flex items-center justify-between pt-5">
-                          <span className="muted text-[13px]">{dueText(d.due)}</span>
+                          <span className="text-[13px] font-medium text-human">{dueText(d.due)}</span>
                           <span className="btn btn-primary btn-sm">
                             Decide <ArrowUpRight size={14} />
                           </span>
@@ -142,7 +172,7 @@ export function Today() {
                   </div>
                 )}
                 {(asks.length > 0 || s.notices.length > 0) && (
-                  <div className="card-flat mt-3 divide-y divide-line">
+                  <div className="card-flat mt-2.5">
                     {asks.map((w) => (
                       <Link key={w.key} to={`/inbox/${w.key}`} dir="forward" className="row">
                         <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-human-soft text-human">
@@ -159,7 +189,7 @@ export function Today() {
                     ))}
                     {s.notices.map((n) => (
                       <Link key={n.id} to={`/inbox/${n.id}`} dir="forward" className="row">
-                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-3">
+                        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-tint text-ink-3">
                           <Bell size={16} />
                         </span>
                         <span className="min-w-0 flex-1">
@@ -176,24 +206,18 @@ export function Today() {
           </Section>
 
           <Section title="Goals" hint="What the company is trying to make true." right={<More to="/goals">All goals</More>}>
-            <div className="card stagger divide-y divide-line">
+            <div className="card">
               {s.goals.slice(0, 6).map((g) => (
                 <Link key={g.id} to={`/goals/${g.id}`} dir="forward" className="row gap-4">
-                  <GoalPlate
-                    seed={g.id}
-                    tone={g.zone}
-                    progress={progress(g)}
-                    className="size-14 shrink-0 rounded-2xl"
-                    style={{ viewTransitionName: `plate-${g.id}` }}
-                  />
+                  <Level value={progress(g)} color={zoneBand(g.zone)} className="size-14 shrink-0 rounded-[18px]" style={{ viewTransitionName: `plate-${g.id}` }} />
                   <div className="min-w-0 flex-1">
                     <div className="line-clamp-2 text-[15px] leading-snug font-medium">{g.title}</div>
                     <div className="mt-1.5 flex items-center gap-2.5">
                       <span className="w-20 shrink-0 sm:w-28">
-                        <Meter value={progress(g)} max={1} tone={g.health === 'on-track' ? 'ok' : 'human'} />
+                        <Meter value={progress(g)} max={1} tone={g.health === 'on-track' ? 'agent' : 'human'} />
                       </span>
                       <span className="muted truncate text-[12.5px]">
-                        <span className="font-medium text-ink">{fmt(g.metric.now, g.metric.unit)}</span> of {fmt(g.metric.target, g.metric.unit)}
+                        <span className="font-semibold text-ink">{fmt(g.metric.now, g.metric.unit)}</span> of {fmt(g.metric.target, g.metric.unit)}
                       </span>
                     </div>
                   </div>
@@ -205,22 +229,20 @@ export function Today() {
           </Section>
 
           <Section title="Done without you" hint="A sample from this morning. Reversible ones can be undone for 24 hours." right={<More to="/activity">Activity</More>}>
-            <ol className="stagger relative ml-1.5 border-l border-line pl-6">
+            <ol className="card">
               {autoActions.slice(0, 6).map((a) => {
                 const undone = s.undone.includes(a.id)
                 return (
-                  <li key={a.id} className="relative pb-5 last:pb-0">
-                    <span className="absolute top-1 -left-[37px] inline-flex">
-                      <Avatar who={{ kind: 'agent', id: a.agentId }} size={24} ring />
-                    </span>
-                    <div className="flex items-start gap-3">
+                  <li key={a.id} className="flex items-start gap-3 px-5 py-3.5">
+                    <Avatar who={{ kind: 'agent', id: a.agentId }} size={28} />
+                    <div className="flex min-w-0 flex-1 items-start gap-3 pt-0.5">
                       <button
                         className="min-w-0 flex-1 cursor-pointer text-left text-[14.5px] leading-snug"
                         onClick={() => (a.workKey ? s.openWork(a.workKey) : go('/activity'))}
                       >
                         <span className="muted mono mr-2">{a.at}</span>
                         <span className={cx(undone && 'text-ink-3 line-through')}>
-                          <span className="font-medium">{agentById(a.agentId).name}</span>{' '}
+                          <span className="font-semibold">{agentById(a.agentId).name}</span>{' '}
                           <span className={undone ? '' : 'text-ink-2'}>{a.text.charAt(0).toLowerCase() + a.text.slice(1)}</span>
                         </span>
                       </button>
@@ -247,30 +269,18 @@ export function Today() {
         </div>
 
         <aside className="min-w-0">
-          <Link to="/activity" className="card press lift mb-10 block p-6">
-            <div className="eyebrow">Finished without a person, this week</div>
-            <div className="mt-3 flex items-end justify-between gap-3">
-              <div className="num text-[64px]">{pct(share, 1)}</div>
-              <Sparkline data={[88, 89.5, 91, 92.2, 93, 93.8, 94.6, 95.1, 95.7, 96.0, 96.4]} width={120} height={44} color="var(--ok)" />
-            </div>
-            <p className="mt-3 text-[14px] leading-relaxed text-ink-2">
-              {totals.withoutHuman.toLocaleString('en-US')} of {totals.finishedThisWeek.toLocaleString('en-US')} pieces of work. A person decided {totals.decisionsThisWeek} times, in a
-              median of {totals.medianDecisionTime}.
-            </p>
-          </Link>
-
           <Section title="Ready to read" hint={unread.length > 0 ? `${unread.length} unread. Nothing waits on these.` : 'All read. Nothing waits on these.'}>
-            <div className="stagger flex flex-col gap-3">
+            <div className="flex flex-col gap-3">
               {s.outputs.map((o) => (
-                <Link key={o.id} to={`/outputs/${o.id}`} dir="forward" className="card-flat press lift block p-4">
+                <Link key={o.id} to={`/outputs/${o.id}`} dir="forward" className="card-flat press lift block p-5">
                   <div className="flex items-center gap-2">
-                    {!o.read && <span className="size-2 shrink-0 rounded-full bg-agent" />}
+                    {!o.read && <span className="size-2 shrink-0 rounded-full bg-human-bright" />}
                     <span className="eyebrow min-w-0 flex-1 truncate">
                       {o.kind} · {o.at}
                     </span>
                     <ArrowUpRight size={15} className="shrink-0 text-ink-3" />
                   </div>
-                  <div className="font-display mt-2 text-[21px] leading-tight">{o.title}</div>
+                  <div className="mt-1.5 text-[17px] leading-snug font-semibold tracking-[-0.012em]">{o.title}</div>
                   <p className="muted mt-1.5 line-clamp-2 text-[13.5px] leading-snug">{o.blurb}</p>
                   <div className="mt-3 flex items-center gap-2 text-[12.5px] text-ink-2">
                     <Avatar who={{ kind: 'agent', id: o.agentId }} size={20} /> {agentById(o.agentId).name}

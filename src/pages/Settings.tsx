@@ -42,7 +42,7 @@ export function Settings() {
       <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-2">
         <div className="min-w-0">
           <Section title="Workspace">
-            <div className="card divide-y divide-line">
+            <div className="card">
               {(
                 [
                   ['Company', org.name, false],
@@ -59,7 +59,7 @@ export function Settings() {
           </Section>
 
           <Section title="People" hint="Every agent answers to one of them.">
-            <div className="card stagger divide-y divide-line">
+            <div className="card">
               {humans.map((h) => {
                 const sponsored = s.agents.filter((a) => a.sponsorId === h.id)
                 return (
@@ -135,7 +135,7 @@ export function Settings() {
           </Section>
 
           <Section title="What reaches you" hint="Only the six rules can interrupt a person. These choose how.">
-            <div className="card divide-y divide-line">
+            <div className="card">
               {notifications.map((n) => (
                 <div key={n.key} className="flex items-center gap-4 px-5 py-4">
                   <div className="min-w-0 flex-1">
@@ -156,7 +156,7 @@ export function Settings() {
           </Section>
 
           <Section title="Elsewhere">
-            <div className="card divide-y divide-line">
+            <div className="card">
               <Link to="/connections" className="row">
                 <Plug size={19} strokeWidth={1.7} className="shrink-0 text-ink-2" />
                 <span className="min-w-0 flex-1">

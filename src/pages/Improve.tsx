@@ -5,7 +5,6 @@ import { guardrailReviewer, improveKey, stageOf, stages } from '../data/improve'
 import type { Improvement } from '../data/types'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/nav'
-import { Aurora } from '../components/art'
 import { Avatar, PageHeader, Section, Seg, Sparkline, cx } from '../components/ui'
 
 const reviewer = humanById(guardrailReviewer).name.split(' ')[0]
@@ -21,7 +20,7 @@ function stageChip(stage: Improvement['stage'], flag: unknown) {
 
 function Card({ i, stage }: { i: Improvement; stage: Improvement['stage'] }) {
   return (
-    <Link to={`/improve/${improveKey(i)}`} dir="forward" className="press lift block rounded-[18px] border border-line bg-surface p-4 text-left shadow-card">
+    <Link to={`/improve/${improveKey(i)}`} dir="forward" className="press lift block rounded-[18px] bg-surface p-4 text-left">
       <div className="muted flex items-center gap-1.5 text-[12.5px]">
         {stage === 'merged' ? <GitMerge size={13} /> : i.pr ? <GitPullRequest size={13} /> : <Lightbulb size={13} />}
         <span className="mono">{i.pr ? `#${i.pr}` : 'Idea'}</span>
@@ -57,13 +56,12 @@ export function Improve() {
         lead="Forge, the software engineer agent, reads where other agents got stuck and fixes the platform through pull requests on GitHub."
       />
 
-      <Link to="/agents/forge" dir="forward" className="stage grain press relative mb-10 block overflow-hidden rounded-[32px] p-6 lg:p-9">
-        <Aurora tone="platform" className="opacity-70" />
+      <Link to="/agents/forge" dir="forward" className="hero press relative mb-10 block overflow-hidden rounded-[32px] p-6 lg:p-9">
         <div className="relative">
           <div className="flex items-center gap-3.5">
             <Avatar who={{ kind: 'agent', id: 'forge' }} size={52} />
             <div className="min-w-0 flex-1">
-              <div className="font-display text-[28px] leading-none">{forge.name}</div>
+              <div className="font-display text-[23px] leading-none">{forge.name}</div>
               <div className="mt-1 text-[14px] text-ink-2">{forge.role}</div>
             </div>
             <ChevronRight size={20} className="shrink-0 text-ink-3" />
@@ -121,18 +119,18 @@ export function Improve() {
                 className={cx(
                   'min-h-[220px] flex-col rounded-[24px] border p-2.5 lg:flex lg:min-h-[340px]',
                   lane === st.id ? 'flex' : 'hidden',
-                  human ? 'border-human-bright/30 bg-human-soft/60' : 'border-line bg-surface-2/50',
+                  human ? 'border-human-bright/30 bg-human-soft/60' : 'border-line bg-tint',
                 )}
               >
                 <header className="mb-3 px-2 pt-1.5">
                   <div className="flex items-center gap-2">
                     {human && <Hand size={14} className="text-human" />}
-                    <h3 className={cx('font-display text-[21px] leading-none', human && 'text-human')}>{st.label}</h3>
+                    <h3 className={cx('font-display text-[18px] leading-none', human && 'text-human')}>{st.label}</h3>
                     <span className="muted text-[13px]">{items.length}</span>
                   </div>
                   <div className="muted mt-1 text-[12.5px]">{st.hint}</div>
                 </header>
-                <div className="stagger flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2.5">
                   {items.map((i) => (
                     <Card key={improveKey(i)} i={i} stage={st.id} />
                   ))}
@@ -145,7 +143,7 @@ export function Improve() {
       </Section>
 
       <Section title="In detail" hint="What was seen, what changes, and how it was checked.">
-        <div className="stagger flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {improvements
             .filter((i) => i.pr > 0 && i.checks.length > 0)
             .map((i) => {
@@ -158,7 +156,7 @@ export function Improve() {
                       <span className="mono muted">#{i.pr}</span>
                       {stageChip(stage, flag)}
                     </div>
-                    <h3 className="font-display mt-2 text-[23px] leading-[1.12]">{i.title}</h3>
+                    <h3 className="font-display mt-2 text-[19px] leading-[1.12]">{i.title}</h3>
                     <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-1.5 text-[14px] leading-snug sm:grid-cols-[72px_minmax(0,1fr)]">
                       <dt className="muted">Seen</dt>
                       <dd className="text-ink-2">{i.origin}</dd>

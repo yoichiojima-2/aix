@@ -16,15 +16,12 @@ export function Sheet({
   onClose,
   label,
   kind = 'drawer',
-  stage = false,
   children,
 }: {
   onClose: () => void
   label: string
   /** How it sits on a wide screen. On a phone every sheet rises from the bottom. */
   kind?: 'drawer' | 'modal'
-  /** Dark, art-forward surface whatever the theme. */
-  stage?: boolean
   children: ReactNode
 }) {
   const [closing, setClosing] = useState(false)
@@ -91,15 +88,12 @@ export function Sheet({
         data-kind={kind}
         data-closing={closing}
         className={cx(
-          'sheet-panel relative flex max-h-[93dvh] w-full flex-col overflow-hidden rounded-t-[30px] border-t border-line shadow-pop',
-          stage ? 'stage' : 'bg-surface',
-          kind === 'drawer'
-            ? 'lg:h-full lg:max-h-none lg:w-[580px] lg:rounded-none lg:rounded-l-[30px] lg:border-t-0 lg:border-l'
-            : 'lg:max-h-[88dvh] lg:w-[680px] lg:rounded-[30px] lg:border',
+          'sheet-panel relative flex max-h-[93dvh] w-full flex-col overflow-hidden rounded-t-[32px] bg-bg',
+          kind === 'drawer' ? 'lg:h-full lg:max-h-none lg:w-[580px] lg:rounded-none lg:rounded-l-[32px]' : 'lg:max-h-[88dvh] lg:w-[680px] lg:rounded-[32px]',
         )}
       >
         <div className="shrink-0 cursor-grab touch-none pt-2.5 pb-1 lg:hidden" onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} aria-hidden>
-          <div className="mx-auto h-1 w-10 rounded-full bg-line-strong" />
+          <div className="mx-auto h-1 w-9 rounded-full bg-surface-3" />
         </div>
         <CloseCtx.Provider value={close}>{children}</CloseCtx.Provider>
       </div>
@@ -116,7 +110,7 @@ export function SheetHeader({ children, eyebrow }: { children?: ReactNode; eyebr
         {eyebrow && <div className="eyebrow mb-1.5 flex flex-wrap items-center gap-1.5">{eyebrow}</div>}
         {children}
       </div>
-      <button className="icon-btn -mr-2 bg-surface-2" onClick={close} aria-label="Close">
+      <button className="icon-btn -mr-2 bg-tint" onClick={close} aria-label="Close">
         <X size={18} />
       </button>
     </div>
@@ -129,7 +123,7 @@ export function SheetBody({ children, className }: { children: ReactNode; classN
 
 export function SheetFooter({ children }: { children: ReactNode }) {
   return (
-    <div className="shrink-0 border-t border-line px-5 pt-3 lg:px-7" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+    <div className="shrink-0 bg-bg px-5 pt-3 lg:px-7" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
       {children}
     </div>
   )

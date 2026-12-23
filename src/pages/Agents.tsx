@@ -7,7 +7,6 @@ import type { Agent } from '../data/types'
 import { useStore } from '../lib/store'
 import { statusMeta, agentState } from '../lib/status'
 import { Link, useGo } from '../lib/nav'
-import { Aurora } from '../components/art'
 import { Sheet, SheetBody, SheetHeader, useSheetClose } from '../components/Sheet'
 import {
   AutonomyDial,
@@ -28,7 +27,9 @@ import {
   firstName,
   pct,
   usd,
+  bandTint,
 } from '../components/ui'
+import { agentBand } from '../lib/dusk'
 
 /** One line that says what an agent is doing this minute. */
 function StateLine({ a }: { a: Agent }) {
@@ -86,7 +87,7 @@ export function Agents() {
         <Stat label="Cost this month" value={usd(totalCost)} sub="about 3% of the same work by hand" />
       </StatBand>
 
-      <div className="stagger mb-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {s.agents.map((a) => {
           const paused = s.herdPaused || a.state === 'paused'
           return (
@@ -94,7 +95,7 @@ export function Agents() {
               <div className="flex items-start gap-4">
                 <Avatar who={{ kind: 'agent', id: a.id }} size={56} style={{ viewTransitionName: `agent-${a.id}` }} />
                 <div className="min-w-0 flex-1">
-                  <div className="font-display text-[28px] leading-none tracking-[-0.01em]">{a.name}</div>
+                  <div className="text-[20px] leading-none font-semibold tracking-[-0.02em]">{a.name}</div>
                   <div className="muted mt-1.5 truncate text-[14px]">{a.role}</div>
                 </div>
                 <ChevronRight size={18} className="mt-1 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />
@@ -105,7 +106,7 @@ export function Agents() {
                 </div>
                 <ZoneChip zone={a.zone} />
               </div>
-              <div className="mt-4 grid grid-cols-3 gap-3 border-t border-line pt-4">
+              <div className="mt-5 grid grid-cols-3 gap-3">
                 <div>
                   <div className="num text-[26px]">{a.done7d}</div>
                   <div className="muted mt-1 text-[12px] leading-tight">done in 7 days</div>
@@ -131,7 +132,7 @@ export function Agents() {
       </div>
 
       <Section title="People" hint="Every agent answers to one of them. Open a person to see what they own and what waits on them.">
-        <div className="card stagger divide-y divide-line">
+        <div className="card">
           {humans.map((h) => {
             const sponsored = s.agents.filter((a) => a.sponsorId === h.id)
             const waiting =
@@ -181,7 +182,7 @@ function ToolInside({ agent, name }: { agent: Agent; name: string }) {
   return (
     <>
       <SheetHeader eyebrow={`${t.kind} · tool for ${agent.name}`}>
-        <h2 className="font-display text-[30px] leading-[1.06] tracking-[-0.012em]">{name}</h2>
+        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">{name}</h2>
       </SheetHeader>
       <SheetBody>
         <div className="card-flat flex items-center gap-4 p-4">
@@ -201,7 +202,7 @@ function ToolInside({ agent, name }: { agent: Agent; name: string }) {
           />
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
+        <div className="mt-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
           <div className="bg-surface px-4 py-3.5">
             <div className="eyebrow mb-1.5">Last used</div>
             <div className="text-[15px] font-medium">{t.lastUsed}</div>
@@ -275,7 +276,7 @@ export function AgentDetail() {
   if (!a) {
     return (
       <div className="py-24 text-center">
-        <div className="font-display text-[32px]">This agent does not exist.</div>
+        <div className="h-section">This agent does not exist.</div>
         <Link to="/agents" className="btn mt-5">
           Back to agents
         </Link>
@@ -295,10 +296,9 @@ export function AgentDetail() {
     <>
       <BackLink to="/agents">Agents</BackLink>
 
-      <section className="stage grain relative mb-8 overflow-hidden rounded-[32px]">
-        <Aurora tone={a.zone} className="opacity-70" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/60 to-transparent" />
-        <div className="relative flex min-h-[420px] flex-col justify-between gap-8 p-6 lg:min-h-[380px] lg:p-10">
+      {/* The agent's own space takes its band colour, thinned into the ground. */}
+      <section className="hero mb-9" style={{ background: bandTint(agentBand(a.id)) }}>
+        <div className="flex flex-col gap-7 p-6 lg:p-9">
           <div className="flex items-start justify-between gap-3">
             <Avatar who={{ kind: 'agent', id: a.id }} size={84} style={{ viewTransitionName: `agent-${a.id}` }} />
             <button
@@ -311,19 +311,19 @@ export function AgentDetail() {
               {paused ? <Play size={15} /> : <Pause size={15} />} {paused ? 'Resume' : 'Pause'}
             </button>
           </div>
-          <div className="stagger min-w-0">
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
               <ZoneChip zone={a.zone} />
               <span className="chip">{autonomyLevels[a.autonomy - 1].name}</span>
             </div>
-            <h1 className="h-hero mt-3">{a.name}</h1>
+            <h1 className="h-hero mt-3.5">{a.name}</h1>
             <div className="mt-2 text-[16px] text-ink-2">
               {a.role} · sponsored by {sponsor.name}
             </div>
             <div className="mt-3 flex min-w-0 text-[14.5px]">
               <StateLine a={a} />
             </div>
-            <p className="font-display mt-6 max-w-2xl text-[23px] leading-[1.22] text-ink lg:text-[27px]">“{a.charter}”</p>
+            <p className="mt-5 max-w-2xl text-[17px] leading-[1.4] font-medium text-ink lg:text-[19px]">“{a.charter}”</p>
           </div>
         </div>
       </section>
@@ -346,7 +346,7 @@ export function AgentDetail() {
             {reads.length === 0 ? (
               <div className="card-flat muted p-5 text-[14.5px]">No data access. {a.name} works only with what people hand it.</div>
             ) : (
-              <div className="card stagger divide-y divide-line">
+              <div className="card">
                 {reads.map((d) => (
                   <Link key={d.id} to={`/data/${d.id}`} dir="forward" className="row items-start">
                     <span className="min-w-0 flex-1">
@@ -381,7 +381,7 @@ export function AgentDetail() {
             {myWork.length === 0 ? (
               <div className="card-flat muted p-5 text-[14.5px]">Nothing on the board right now. {a.name} is watching for new work.</div>
             ) : (
-              <div className="card stagger divide-y divide-line">
+              <div className="card">
                 {myWork.map((w) => (
                   <button key={w.key} onClick={() => s.openWork(w.key)} className="row">
                     <span className="min-w-0 flex-1">
@@ -401,7 +401,7 @@ export function AgentDetail() {
           </Section>
         </div>
 
-        <aside className="stagger flex min-w-0 flex-col gap-4 pb-4">
+        <aside className="flex min-w-0 flex-col gap-4 pb-4">
           <div className="card p-5">
             <div className="eyebrow mb-1">Freedom</div>
             <AutonomyDial
@@ -412,7 +412,7 @@ export function AgentDetail() {
               }}
             />
             <p className="muted text-[13px] leading-snug">{autonomyLevels[a.autonomy - 1].detail}</p>
-            <div className="-mx-2 mt-3 flex flex-col border-t border-line pt-2">
+            <div className="-mx-2 mt-3 flex flex-col">
               {autonomyLevels.map((l) => (
                 <button
                   key={l.level}
@@ -423,7 +423,7 @@ export function AgentDetail() {
                     s.toast(`${a.name} is now on “${l.name}”`)
                   }}
                   className={cx(
-                    'flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl px-2 text-left text-[13.5px] transition-colors hover:bg-surface-2',
+                    'flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl px-2 text-left text-[13.5px] transition-colors hover:bg-tint',
                     l.level === a.autonomy ? 'text-ink' : 'text-ink-3',
                   )}
                 >
@@ -439,7 +439,7 @@ export function AgentDetail() {
 
           <div className="card p-5">
             <div className="eyebrow mb-3">Sponsor</div>
-            <Link to={`/people/${sponsor.id}`} dir="forward" className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-2">
+            <Link to={`/people/${sponsor.id}`} dir="forward" className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-tint">
               <Avatar who={{ kind: 'human', id: sponsor.id }} size={40} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14.5px] font-medium">{sponsor.name}</span>
@@ -461,7 +461,7 @@ export function AgentDetail() {
                   <button
                     key={t}
                     onClick={() => setTool(t)}
-                    className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 text-left text-[14.5px] transition-colors hover:bg-surface-2"
+                    className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 text-left text-[14.5px] transition-colors hover:bg-tint"
                   >
                     <Wrench size={15} className={cx('shrink-0', allowed ? 'text-ink-3' : 'text-bad')} />
                     <span className={cx('min-w-0 flex-1 truncate', !allowed && 'text-ink-3 line-through')}>{t}</span>
@@ -503,7 +503,7 @@ export function AgentDetail() {
               <Fingerprint size={17} className="mt-0.5 shrink-0 text-ink-3" />
               <span>Its own service account, with no shared keys. It can only be granted what {zoneName(a.zone)} holds.</span>
             </div>
-            <div className="muted mt-3 border-t border-line pt-3 text-[13px]">Model: {a.model}</div>
+            <div className="muted mt-3 text-[13px]">Model: {a.model}</div>
           </div>
         </aside>
       </div>

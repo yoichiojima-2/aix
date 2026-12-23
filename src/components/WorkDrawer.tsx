@@ -49,7 +49,7 @@ function Inside({ item }: { item: WorkItem }) {
           </>
         }
       >
-        <h2 className="font-display text-[28px] leading-[1.08] tracking-[-0.012em]">{item.title}</h2>
+        <h2 className="font-display text-[23px] leading-[1.12]">{item.title}</h2>
         {goal && (
           <button onClick={() => leave(`/goals/${goal.id}`)} className="muted mt-2 inline-flex cursor-pointer items-center gap-1 text-left text-[13.5px] hover:text-ink">
             <span className="line-clamp-1">For the goal: {goal.title}</span> <ChevronRight size={14} className="shrink-0" />
@@ -89,7 +89,7 @@ function Inside({ item }: { item: WorkItem }) {
           </div>
         )}
 
-        <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
+        <div className="mt-6 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
           <button className="row-hover cursor-pointer bg-surface px-4 py-3 text-left" onClick={() => leave(whoPath(item.assignee))}>
             <div className="eyebrow mb-1.5">Owner</div>
             <span className="inline-flex items-center gap-2 text-[14.5px] font-medium">
@@ -164,7 +164,7 @@ function Inside({ item }: { item: WorkItem }) {
             const d = datasetById(id)
             const crosses = d.zone !== item.zone
             return (
-              <button key={id} onClick={() => leave(`/data/${d.id}`)} className="press flex items-center gap-2 rounded-[18px] border border-line px-4 py-3 text-left hover:bg-surface-2/60">
+              <button key={id} onClick={() => leave(`/data/${d.id}`)} className="press flex items-center gap-2 rounded-[18px] bg-surface px-4 py-3 text-left hover:bg-tint">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14.5px] font-medium">{d.name}</span>
                   <span className="mono muted block truncate">{d.path}</span>
@@ -183,9 +183,9 @@ function Inside({ item }: { item: WorkItem }) {
         {item.output && (
           <>
             <h3 className="eyebrow mt-7 mb-3">Output</h3>
-            <button className="press flex w-full items-center gap-3 rounded-[18px] border border-line px-4 py-3.5 text-left hover:bg-surface-2/60" onClick={() => leave(`/outputs/w-${item.key}`)}>
+            <button className="press flex w-full items-center gap-3 rounded-[18px] bg-surface px-4 py-3.5 text-left hover:bg-tint" onClick={() => leave(`/outputs/w-${item.key}`)}>
               <span className="min-w-0 flex-1">
-                <span className="font-display block text-[20px] leading-tight">{item.output.title}</span>
+                <span className="font-display block text-[17px] leading-tight">{item.output.title}</span>
                 <span className="muted text-[13px]">Kept in {item.output.where}</span>
               </span>
               <ArrowUpRight size={17} className="shrink-0 text-ink-3" />

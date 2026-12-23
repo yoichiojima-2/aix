@@ -96,7 +96,7 @@ function RuleSheetBody({ r, n }: { r: Rule; n: number }) {
           </>
         }
       >
-        <h2 className="font-display text-[31px] leading-[1.06] tracking-[-0.015em]">{r.name}</h2>
+        <h2 className="font-display text-[25px] leading-[1.12]">{r.name}</h2>
       </SheetHeader>
       <SheetBody>
         <p className="text-[16px] leading-relaxed text-ink-2">{r.detail}</p>
@@ -105,10 +105,10 @@ function RuleSheetBody({ r, n }: { r: Rule; n: number }) {
           <div className="flex items-center gap-2 text-[13px] font-semibold text-human">
             <Hand size={15} /> For example
           </div>
-          <p className="font-display mt-1.5 text-[22px] leading-[1.18]">{r.example}</p>
+          <p className="font-display mt-1.5 text-[19px] leading-[1.18]">{r.example}</p>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
+        <div className="mt-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
           <div className="bg-surface px-4 py-3.5">
             <div className="eyebrow">Sent to a person</div>
             <div className="num mt-2 text-[34px]">{r.hits30d}</div>
@@ -121,7 +121,7 @@ function RuleSheetBody({ r, n }: { r: Rule; n: number }) {
           </div>
         </div>
 
-        <div className="mt-5 flex items-center gap-4 rounded-[20px] border border-line p-4">
+        <div className="mt-5 flex items-center gap-4 rounded-[20px] bg-surface p-4">
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-medium">{r.locked ? 'Always on' : r.enabled ? 'This rule is on' : 'This rule is off'}</span>
             <span className="muted block text-[13px] leading-snug">
@@ -170,7 +170,7 @@ function RuleSheetBody({ r, n }: { r: Rule; n: number }) {
         {sent.length === 0 ? (
           <p className="muted text-[14px] leading-snug">Nothing is waiting under this rule right now. The last things it sent were settled and have left the inbox.</p>
         ) : (
-          <div className="card-flat divide-y divide-line">
+          <div className="card-flat">
             {sent.map((d) => (
               <button key={d.id} className="row" onClick={() => leave(`/inbox/${d.id}`)}>
                 <Avatar who={{ kind: 'agent', id: d.agentId }} size={34} />
@@ -257,7 +257,7 @@ export function Guardrails() {
       </StatBand>
 
       <Section title="The six rules" hint="A person is asked only when one of these is true. Open a rule to change it or see what it sent.">
-        <div className="stagger grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {s.rules.map((r, i) => (
             <button key={r.id} className={cx('card press lift flex flex-col p-5 text-left', !r.enabled && 'opacity-60')} onClick={() => setOpenRule(r.id)}>
               <span className="flex items-center gap-2">
@@ -267,7 +267,7 @@ export function Guardrails() {
                   <RuleState r={r} />
                 </span>
               </span>
-              <span className="font-display mt-3 block text-[25px] leading-[1.1] tracking-[-0.01em]">{r.name}</span>
+              <span className="font-display mt-3 block text-[20px] leading-[1.1]">{r.name}</span>
               <span className="mt-2 block text-[14.5px] leading-snug text-ink-2">{r.detail}</span>
               <span className="muted mt-auto flex items-center gap-2 pt-4 text-[13px]">
                 <Hand size={13} className="shrink-0 text-human" />
@@ -281,7 +281,7 @@ export function Guardrails() {
 
       <Section title="Who can see what" hint="Home is the zone an agent lives in. A bridge is a narrow, read-only view. Everything else is invisible to it.">
         {/* Phone: one card per agent, with the six zones as a strip. */}
-        <div className="stagger flex flex-col gap-3 lg:hidden">
+        <div className="flex flex-col gap-3 lg:hidden">
           {s.agents.map((a) => (
             <div key={a.id} className="card-flat p-4">
               <Link to={`/agents/${a.id}`} dir="forward" className="flex min-h-[44px] items-center gap-3">
@@ -324,7 +324,7 @@ export function Guardrails() {
               <span className="size-3 rounded-[5px] border border-dashed border-agent/60" /> Through a bridge
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-3 rounded-[5px] border border-line" /> Invisible
+              <span className="size-3 rounded-[5px] bg-surface " /> Invisible
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Lock size={11} /> Sealed
@@ -348,7 +348,7 @@ export function Guardrails() {
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="">
               {s.agents.map((a) => (
                 <tr key={a.id} className="row-hover">
                   <td className="px-5 py-2.5">
@@ -371,7 +371,7 @@ export function Guardrails() {
       </Section>
 
       <Section title="Why this is safe without asking you" hint="Four layers, each enforced by the cloud and not by an agent’s good behaviour.">
-        <div className="stagger flex flex-col gap-3">
+        <div className="flex flex-col gap-3">
           {layers.map((l, i) => {
             const open = openLayer === i
             return (
@@ -383,7 +383,7 @@ export function Guardrails() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2.5">
                       <span className="num text-[20px] text-ink-3">0{i + 1}</span>
-                      <span className="font-display text-[23px] leading-tight">{l.name}</span>
+                      <span className="font-display text-[19px] leading-tight">{l.name}</span>
                     </span>
                     <span className="mt-1 block text-[14.5px] leading-snug text-ink-2">{l.text}</span>
                   </span>

@@ -4,7 +4,6 @@ import { agents, bridges, datasets, humanById, zoneName, zones } from '../data/m
 import type { Bridge, Zone, ZoneId } from '../data/types'
 import { useStore } from '../lib/store'
 import { Link, useGo } from '../lib/nav'
-import { Aurora } from '../components/art'
 import { Sheet, SheetBody, SheetFooter, SheetHeader, useSheetClose } from '../components/Sheet'
 import { Avatar, AvatarStack, PageHeader, Section, Seg, SensitivityChip, Stat, StatBand, Switch, ZoneChip, cx, firstName, zoneColor } from '../components/ui'
 
@@ -277,12 +276,12 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
           </>
         }
       >
-        <h2 className="font-display text-[32px] leading-[1.05] tracking-[-0.015em]">{z.name}</h2>
+        <h2 className="font-display text-[26px] leading-[1.12]">{z.name}</h2>
       </SheetHeader>
       <SheetBody>
         <p className="text-[16px] leading-relaxed text-ink-2">{z.summary}</p>
 
-        <div className="mt-5 grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-line bg-line sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-0.5 overflow-hidden rounded-[20px] sm:grid-cols-2">
           <Fact label="Cloud project">
             <span className="mono">{z.project}</span>
           </Fact>
@@ -292,14 +291,14 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
         </div>
 
         {z.sealed && (
-          <div className="mt-4 flex items-start gap-3 rounded-[20px] bg-surface-2/80 p-4 text-[14.5px] leading-snug">
+          <div className="mt-4 flex items-start gap-3 rounded-[20px] bg-tint p-4 text-[14.5px] leading-snug">
             <Lock size={17} className="mt-0.5 shrink-0 text-ink-2" />
             <span>This zone is sealed. No agent lives here and no bridge may be opened, so nothing an agent does can reach this data.</span>
           </div>
         )}
 
         <h3 className="eyebrow mt-7 mb-2.5">Data kept here</h3>
-        <div className="card-flat divide-y divide-line">
+        <div className="card-flat">
           {data.map((d) => (
             <button key={d.id} className="row" onClick={() => leave(`/data/${d.id}`)}>
               <span className="min-w-0 flex-1">
@@ -319,7 +318,7 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
         {live.length === 0 ? (
           <p className="muted text-[14px]">No agent lives in this zone.</p>
         ) : (
-          <div className="card-flat divide-y divide-line">
+          <div className="card-flat">
             {live.map((a) => (
               <button key={a.id} className="row" onClick={() => leave(`/agents/${a.id}`)}>
                 <Avatar who={{ kind: 'agent', id: a.id }} size={34} />
@@ -339,7 +338,7 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
             {inn.length + out.length === 0 ? (
               <p className="muted text-[14px]">No bridge touches this zone.</p>
             ) : (
-              <div className="card-flat divide-y divide-line">
+              <div className="card-flat">
                 {[...inn, ...out].map((b) => {
                   const incoming = b.to === z.id
                   return (
@@ -394,15 +393,14 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
           </>
         }
       >
-        <h2 className="font-display text-[30px] leading-[1.08] tracking-[-0.015em]">{b.what}</h2>
+        <h2 className="font-display text-[25px] leading-[1.12]">{b.what}</h2>
       </SheetHeader>
       <SheetBody>
-        <div className="stage grain relative overflow-hidden rounded-[22px] p-5">
-          <Aurora tone={b.from} className="opacity-50" />
+        <div className="hero relative overflow-hidden rounded-[28px] p-5">
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="eyebrow">From</div>
-              <div className="font-display mt-1 truncate text-[24px] leading-tight">{shortName(b.from)}</div>
+              <div className="font-display mt-1 truncate text-[20px] leading-tight">{shortName(b.from)}</div>
             </div>
             <svg viewBox="0 0 120 20" className="h-5 min-w-[72px] flex-1" aria-hidden>
               <line x1="4" y1="10" x2="108" y2="10" stroke={closed ? 'var(--ink-3)' : '#b3a8ff'} strokeWidth="2" strokeLinecap="round" className={closed ? undefined : 'flow'} strokeDasharray={closed ? '1 7' : undefined} />
@@ -410,7 +408,7 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
             </svg>
             <div className="min-w-0 text-right">
               <div className="eyebrow">To</div>
-              <div className="font-display mt-1 truncate text-[24px] leading-tight">{shortName(b.to)}</div>
+              <div className="font-display mt-1 truncate text-[20px] leading-tight">{shortName(b.to)}</div>
             </div>
           </div>
         </div>
@@ -423,7 +421,7 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
         </div>
 
         <h3 className="eyebrow mt-7 mb-2.5">Opened by</h3>
-        <button className="row rounded-[20px]! border border-line" onClick={() => leave(`/people/${opener.id}`)}>
+        <button className="row rounded-[20px]! bg-surface " onClick={() => leave(`/people/${opener.id}`)}>
           <Avatar who={{ kind: 'human', id: opener.id }} size={36} />
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-medium">{opener.name}</span>
@@ -438,7 +436,7 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
         {readers.length === 0 ? (
           <p className="muted text-[14px]">No agent has read through this bridge this week.</p>
         ) : (
-          <div className="card-flat divide-y divide-line">
+          <div className="card-flat">
             {readers.map((a) => (
               <button key={a.id} className="row" onClick={() => leave(`/agents/${a.id}`)}>
                 <Avatar who={{ kind: 'agent', id: a.id }} size={34} />
@@ -452,7 +450,7 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
           </div>
         )}
 
-        <div className="mt-7 flex items-center gap-4 rounded-[20px] border border-line p-4">
+        <div className="mt-7 flex items-center gap-4 rounded-[20px] bg-surface p-4">
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-medium">{closed ? 'This bridge is closed' : 'This bridge is open'}</span>
             <span className="muted block text-[13px] leading-snug">
@@ -513,12 +511,12 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
     return (
       <>
         <SheetHeader eyebrow="Bridge request">
-          <h2 className="font-display text-[30px] leading-[1.08] tracking-[-0.015em]">
+          <h2 className="font-display text-[25px] leading-[1.12]">
             Sent to <em>{owner.name.split(' ')[0]}</em>
           </h2>
         </SheetHeader>
         <SheetBody>
-          <div className="pop-in flex items-start gap-4 rounded-[22px] bg-ok-soft p-5">
+          <div className="pop-in flex items-start gap-4 rounded-[28px] bg-ok-soft p-5">
             <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-ok text-on-accent">
               <Check size={19} />
             </span>
@@ -526,7 +524,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
               Opening a bridge changes what agents can see, so it is always a decision for the owner of the data. It now waits for {owner.name}, who also sees it in Slack.
             </span>
           </div>
-          <div className="mt-4 grid gap-px overflow-hidden rounded-[20px] border border-line bg-line">
+          <div className="mt-4 grid gap-0.5 overflow-hidden rounded-[20px]">
             <Fact label="From and to">
               {zoneName(sent.from)} to {zoneName(sent.to)}
             </Fact>
@@ -570,7 +568,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
   return (
     <>
       <SheetHeader eyebrow="New bridge">
-        <h2 className="font-display text-[30px] leading-[1.08] tracking-[-0.015em]">
+        <h2 className="font-display text-[25px] leading-[1.12]">
           Ask for the <em>smallest view</em> that would do
         </h2>
       </SheetHeader>
@@ -611,7 +609,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
           </label>
           <textarea id="bridge-why" className="field h-28 resize-none py-3" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="Which work stops today because this is missing?" />
 
-          <div className="mt-5 flex items-start gap-3 rounded-[20px] bg-surface-2/80 p-4 text-[14px] leading-snug">
+          <div className="mt-5 flex items-start gap-3 rounded-[20px] bg-tint p-4 text-[14px] leading-snug">
             <Avatar who={{ kind: 'human', id: zoneOwner(from) }} size={30} />
             <span>
               <span className="font-medium">{humanById(zoneOwner(from)).name} decides.</span> <span className="text-ink-2">Every bridge is read-only, narrowed to the columns asked for, and can be closed again with one switch.</span>
@@ -683,13 +681,12 @@ export function Data() {
         <Stat label="Crossings stopped, 7 days" value="3" sub="none reached the data" tone="ok" />
       </StatBand>
 
-      <section className="stage grain relative mb-4 overflow-hidden rounded-[32px]">
-        <Aurora tone="herd" className="opacity-30" />
+      <section className="hero relative mb-4 overflow-hidden rounded-[32px]">
         <div className="relative p-4 lg:p-8">
           <div className="mb-4 flex items-end justify-between gap-4 px-1 lg:mb-6">
             <div>
               <div className="eyebrow">The map</div>
-              <h2 className="font-display mt-1.5 text-[28px] leading-[1.05] tracking-[-0.012em] lg:text-[36px]">
+              <h2 className="font-display mt-1.5 text-[23px] leading-[1.12] lg:text-[30px]">
                 Six rooms, <em>{openBridges === 1 ? 'one door' : `${openBridges} doors`}</em>
               </h2>
             </div>
@@ -709,7 +706,7 @@ export function Data() {
         </div>
       </section>
       {request && (
-        <button className="press mb-4 flex w-full items-center gap-3 rounded-[22px] bg-human-soft p-4 text-left" onClick={() => setOpen({ kind: 'request' })}>
+        <button className="press mb-4 flex w-full items-center gap-3 rounded-[28px] bg-human-soft p-4 text-left" onClick={() => setOpen({ kind: 'request' })}>
           <Hourglass size={18} className="shrink-0 text-human" />
           <span className="min-w-0 flex-1 text-[14.5px] leading-snug">
             <span className="font-medium text-human">A new bridge is waiting for {firstName(zoneOwner(request.from))}:</span> {request.what}
@@ -742,7 +739,7 @@ export function Data() {
               ]}
             />
           </div>
-          <div className="card divide-y divide-line">
+          <div className="card">
             <div className="eyebrow hidden grid-cols-[minmax(0,1fr)_150px_120px_80px_110px_96px_20px] items-center gap-4 px-5 py-3 lg:grid">
               <span>Data set</span>
               <span>Zone</span>
@@ -752,7 +749,7 @@ export function Data() {
               <span>Agents</span>
               <span />
             </div>
-            <div key={zone} className="stagger divide-y divide-line">
+            <div key={zone} className="stagger">
               {rows.map((d) => (
                 <Link
                   key={d.id}
@@ -799,7 +796,7 @@ export function Data() {
       </div>
 
       <Section title="Bridges" hint="Declared once by the owner of the data, then used without asking.">
-        <div className="stagger grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {bridges.map((b) => {
             const off = closed(b.id)
             return (
@@ -808,7 +805,7 @@ export function Data() {
                   <ZoneChip zone={b.from} /> <ArrowRight size={14} className="text-ink-3" /> <ZoneChip zone={b.to} />
                   {off && <span className="chip ml-auto">Closed</span>}
                 </span>
-                <span className="font-display mt-3.5 block text-[23px] leading-[1.12] tracking-[-0.01em]">{b.what}</span>
+                <span className="font-display mt-3.5 block text-[19px] leading-[1.12]">{b.what}</span>
                 <span className="muted mt-1.5 block text-[14px] leading-snug">{b.shape}</span>
                 <span className="mt-auto flex items-center gap-2.5 pt-4 text-[13px] text-ink-2">
                   <Avatar who={{ kind: 'human', id: b.approvedBy }} size={24} />
@@ -821,14 +818,14 @@ export function Data() {
             )
           })}
           {request && (
-            <button className="press flex flex-col rounded-[22px] border border-dashed border-human-bright/60 bg-human-soft/60 p-5 text-left" onClick={() => setOpen({ kind: 'request' })}>
+            <button className="press flex flex-col rounded-[28px] border border-dashed border-human-bright/60 bg-human-soft/60 p-5 text-left" onClick={() => setOpen({ kind: 'request' })}>
               <span className="flex flex-wrap items-center gap-1.5">
                 <ZoneChip zone={request.from} /> <ArrowRight size={14} className="text-ink-3" /> <ZoneChip zone={request.to} />
                 <span className="chip chip-human ml-auto">
                   <Hourglass size={11} /> Waiting for the owner
                 </span>
               </span>
-              <span className="font-display mt-3.5 block text-[23px] leading-[1.12] tracking-[-0.01em]">{request.what}</span>
+              <span className="font-display mt-3.5 block text-[19px] leading-[1.12]">{request.what}</span>
               <span className="mt-auto flex items-center gap-2.5 pt-4 text-[13px] text-ink-2">
                 <Avatar who={{ kind: 'human', id: zoneOwner(request.from) }} size={24} />
                 <span className="min-w-0 flex-1 truncate">{humanById(zoneOwner(request.from)).name} decides</span>
@@ -838,14 +835,14 @@ export function Data() {
           )}
           {!request && (
             <button
-              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[22px] border border-dashed border-line-strong p-6 text-center hover:bg-surface-2/50"
+              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[28px] border border-dashed border-line-strong p-6 text-center hover:bg-tint"
               onClick={() => setOpen({ kind: 'request' })}
             >
               <span className="inline-flex size-12 items-center justify-center rounded-full bg-ink text-bg">
                 <Plus size={22} />
               </span>
               <span>
-                <span className="font-display block text-[22px]">Request a new bridge</span>
+                <span className="font-display block text-[19px]">Request a new bridge</span>
                 <span className="muted block text-[14px] leading-snug">Describe the smallest view that would do. The owner of the data decides.</span>
               </span>
             </button>

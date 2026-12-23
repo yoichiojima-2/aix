@@ -5,7 +5,8 @@ import { agentById, bridges, datasets, humans, me, org, zoneName } from '../data
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Link } from '../lib/nav'
-import { Aurora, GoalPlate } from '../components/art'
+import { Level } from '../components/art'
+import { zoneBand } from '../lib/dusk'
 import { Avatar, BackLink, Dot, Meter, Section, SensitivityChip, ZoneChip, dueText, healthChip } from '../components/ui'
 
 // A person, seen through what they answer for: the goals they own, the agents
@@ -22,7 +23,7 @@ export function Person() {
   if (!h) {
     return (
       <div className="py-24 text-center">
-        <div className="font-display text-[32px]">This person does not exist.</div>
+        <div className="h-section">This person does not exist.</div>
         <Link to="/agents" className="btn mt-5">
           Back to agents and people
         </Link>
@@ -44,9 +45,8 @@ export function Person() {
     <>
       <BackLink to="/agents">Agents and people</BackLink>
 
-      <header className="stage grain relative mb-8 overflow-hidden rounded-[32px] p-6 lg:mb-10 lg:p-10">
-        <Aurora tone="human" className="opacity-55" />
-        <div className="stagger relative">
+      <header className="hero-human mb-9 p-6 lg:p-9">
+        <div className="relative">
         <Avatar who={{ kind: 'human', id: h.id }} size={84} />
         <div className="eyebrow mt-5">
           {org.name}
@@ -86,7 +86,7 @@ export function Person() {
                 </div>
               </div>
             ) : (
-              <div className="card stagger divide-y divide-line">
+              <div className="card">
                 {decisions.map((d) => (
                   <Link key={d.id} to={`/inbox/${d.id}`} dir="forward" className="row">
                     <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-human-soft text-human">
@@ -138,15 +138,15 @@ export function Person() {
                 </button>
               </Empty>
             ) : (
-              <div className="card stagger divide-y divide-line">
+              <div className="card">
                 {goals.map((g) => (
                   <Link key={g.id} to={`/goals/${g.id}`} dir="forward" className="row gap-4">
-                    <GoalPlate seed={g.id} tone={g.zone} progress={progress(g)} className="size-14 shrink-0 rounded-2xl" style={{ viewTransitionName: `plate-${g.id}` }} />
+                    <Level value={progress(g)} color={zoneBand(g.zone)} className="size-14 shrink-0 rounded-[18px]" style={{ viewTransitionName: `plate-${g.id}` }} />
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 text-[15px] leading-snug font-medium">{g.title}</span>
                       <span className="mt-1.5 flex items-center gap-2.5">
                         <span className="w-20 shrink-0 sm:w-28">
-                          <Meter value={progress(g)} max={1} tone={g.health === 'on-track' ? 'ok' : 'human'} />
+                          <Meter value={progress(g)} max={1} tone={g.health === 'on-track' ? 'agent' : 'human'} />
                         </span>
                         <span className="muted truncate text-[12.5px]">
                           <span className="font-medium text-ink">{fmt(g.metric.now, g.metric.unit)}</span> of {fmt(g.metric.target, g.metric.unit)}
@@ -165,7 +165,7 @@ export function Person() {
             {owned.length === 0 ? (
               <Empty>{first} owns no data set. Nothing here can be bridged on their word.</Empty>
             ) : (
-              <div className="card stagger divide-y divide-line">
+              <div className="card">
                 {owned.map((d) => (
                   <Link key={d.id} to={`/data/${d.id}`} dir="forward" className="row items-start">
                     <span className="min-w-0 flex-1">
@@ -190,14 +190,14 @@ export function Person() {
             {sponsored.length === 0 ? (
               <Empty>{first} sponsors no agent.</Empty>
             ) : (
-              <div className="stagger flex flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 {sponsored.map((a) => {
                   const paused = s.herdPaused || a.state === 'paused'
                   return (
                     <Link key={a.id} to={`/agents/${a.id}`} dir="forward" className="card-flat press lift flex items-center gap-3.5 p-4">
                       <Avatar who={{ kind: 'agent', id: a.id }} size={48} style={{ viewTransitionName: `agent-${a.id}` }} />
                       <span className="min-w-0 flex-1">
-                        <span className="font-display block text-[23px] leading-none">{a.name}</span>
+                        <span className="block text-[17px] leading-none font-semibold tracking-[-0.015em]">{a.name}</span>
                         <span className="muted mt-1 block truncate text-[13px]">{a.role}</span>
                       </span>
                       <Dot tone={paused ? 'bad' : a.state === 'working' ? 'ok' : a.state === 'waiting' ? 'human' : 'idle'} live={!paused && a.state === 'working'} />
@@ -213,7 +213,7 @@ export function Person() {
             {opened.length === 0 ? (
               <Empty>{first} has opened no bridge.</Empty>
             ) : (
-              <div className="stagger flex flex-col gap-3">
+              <div className="flex flex-col gap-3">
                 {opened.map((b) => (
                   <Link key={b.id} to="/data" dir="forward" className="card-flat press lift block p-4">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -234,7 +234,7 @@ export function Person() {
 
           {isMe && (
             <Section title="Your settings">
-              <div className="card divide-y divide-line">
+              <div className="card">
                 <button className="row" onClick={s.toggleTheme}>
                   {s.theme === 'light' ? <Moon size={19} className="shrink-0 text-ink-2" /> : <Sun size={19} className="shrink-0 text-ink-2" />}
                   <span className="flex-1 text-[15px] font-medium">{s.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}</span>

@@ -28,7 +28,7 @@ function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => v
       }}
       onDragEnd={onDragEnd}
       onClick={() => s.openWork(w.key)}
-      className={cx('press lift block w-full rounded-[18px] border bg-surface p-4 text-left shadow-card', needs ? 'border-human-bright/50' : 'border-line')}
+      className={cx('press lift block w-full rounded-[18px] border bg-surface p-4 text-left', needs ? 'border-human-bright/50' : 'border-line')}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="size-2 shrink-0 rounded-full" style={{ background: zoneColor(w.zone) }} />
@@ -171,19 +171,19 @@ export function Board() {
               className={cx(
                 'min-h-[300px] flex-col rounded-[24px] border p-2.5 transition-colors lg:flex lg:min-h-[460px]',
                 lane === st ? 'flex' : 'hidden',
-                human ? 'border-human-bright/30 bg-human-soft/60' : 'border-line bg-surface-2/50',
+                human ? 'border-human-bright/30 bg-human-soft/60' : 'border-line bg-tint',
                 over === st && 'border-agent bg-agent-soft',
               )}
             >
               <header className="mb-3 px-2 pt-1.5">
                 <div className="flex items-center gap-2">
                   {human && <Hand size={14} className="text-human" />}
-                  <h2 className={cx('font-display text-[21px] leading-none', human && 'text-human')}>{statusMeta[st].label}</h2>
+                  <h2 className={cx('font-display text-[18px] leading-none', human && 'text-human')}>{statusMeta[st].label}</h2>
                   <span className="muted text-[13px]">{items.length}</span>
                 </div>
                 <div className="muted mt-1 text-[12.5px]">{statusMeta[st].hint}</div>
               </header>
-              <div key={`${zone}-${who}`} className="stagger flex flex-col gap-2.5">
+              <div key={`${zone}-${who}`} className="flex flex-col gap-2.5">
                 {items.map((w) => (
                   <Card
                     key={w.key}

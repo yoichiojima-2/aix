@@ -6,8 +6,7 @@ import { columnsFor } from '../data/columns'
 import { useStore } from '../lib/store'
 import { statusMeta } from '../lib/status'
 import { Link } from '../lib/nav'
-import { Aurora } from '../components/art'
-import { Avatar, BackLink, Section, Seg, SensitivityChip, ZoneChip, cx, firstName, zoneColor } from '../components/ui'
+import { Avatar, BackLink, Section, Seg, SensitivityChip, ZoneChip, cx, firstName, zoneColor, bandTint } from '../components/ui'
 import { BridgeSheet, bridgeClosedKey } from './Data'
 
 // One governed data set: what it holds, who answers for it, exactly which
@@ -25,7 +24,7 @@ export function DatasetDetail() {
   if (!d) {
     return (
       <div className="py-24 text-center">
-        <div className="font-display text-[32px]">This data set does not exist.</div>
+        <div className="h-section">This data set does not exist.</div>
         <Link to="/data" dir="back" className="btn mt-5">
           Back to data
         </Link>
@@ -47,34 +46,27 @@ export function DatasetDetail() {
     <>
       <BackLink to="/data">Data</BackLink>
 
-      <section className="stage grain relative mb-8 overflow-hidden rounded-[32px]">
-        <Aurora tone={d.zone} className="opacity-60" />
-        <svg viewBox="0 0 320 200" preserveAspectRatio="xMaxYMax slice" className="absolute inset-0 size-full" aria-hidden>
-          {[30, 60, 90, 120, 150, 180, 210, 240].map((r, i) => (
-            <circle key={r} cx={300} cy={196} r={r} fill="none" stroke={zoneColor(d.zone)} strokeWidth={0.9} opacity={0.5 - i * 0.055} strokeDasharray={sealed ? '3 5' : undefined} />
-          ))}
-        </svg>
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0d] via-[#0b0b0d]/50 to-transparent" />
-        <div className="stagger relative flex min-h-[380px] flex-col justify-end p-6 lg:min-h-[360px] lg:p-10">
+      <section className="hero mb-9" style={{ background: bandTint(zoneColor(d.zone)) }}>
+        <div className="p-6 lg:p-9">
           <div className="flex flex-wrap items-center gap-1.5">
             <ZoneChip zone={d.zone} />
             <SensitivityChip level={d.sensitivity} />
             <span className="chip">{d.store}</span>
             {d.pii && <span className="chip">Holds personal data</span>}
           </div>
-          <h1 className="font-display mt-4 max-w-3xl text-[42px] leading-[1.02] tracking-[-0.02em] lg:text-[60px]">{d.name}</h1>
+          <h1 className="mt-4 max-w-3xl text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{d.name}</h1>
           <div className="mono mt-2.5 break-all text-ink-2">{d.path}</div>
           <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-2">{d.about}</p>
-          <div className="mt-6 grid grid-cols-3 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
-            <div className="glass px-4 py-3.5">
+          <div className="mt-6 grid grid-cols-3 gap-0.5 overflow-hidden rounded-[22px]">
+            <div className="bg-bg px-4 py-3.5">
               <div className="eyebrow">Rows</div>
               <div className="num mt-2 text-[30px] lg:text-[40px]">{d.rows}</div>
             </div>
-            <div className="glass px-4 py-3.5">
+            <div className="bg-bg px-4 py-3.5">
               <div className="eyebrow">Size</div>
               <div className="num mt-2 text-[30px] lg:text-[40px]">{d.size}</div>
             </div>
-            <div className="glass px-4 py-3.5">
+            <div className="bg-bg px-4 py-3.5">
               <div className="eyebrow">Fresh</div>
               <div className="num mt-2 text-[22px] leading-[1.15] lg:text-[30px]">{d.freshness}</div>
             </div>
@@ -104,7 +96,7 @@ export function DatasetDetail() {
                 ]}
               />
             </div>
-            <div key={filter} className="card stagger divide-y divide-line">
+            <div key={filter} className="card">
               {shown.map((c) => (
                 <div key={c.name} className="flex items-start gap-3 px-4 py-3.5 lg:px-5">
                   <span className={cx('mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full', c.masked ? 'bg-surface-2 text-ink-3' : 'bg-agent-soft text-agent')}>
@@ -134,7 +126,7 @@ export function DatasetDetail() {
                 <span className="text-ink-2">{sealed ? 'No agent can reach this zone, so no work has ever touched this data.' : 'No work has read this data in the last week.'}</span>
               </div>
             ) : (
-              <div className="card stagger divide-y divide-line">
+              <div className="card">
                 {used.map((w) => (
                   <button key={w.key} className="row" onClick={() => s.openWork(w.key)}>
                     <Avatar who={w.assignee} size={30} />
@@ -156,7 +148,7 @@ export function DatasetDetail() {
           </Section>
         </div>
 
-        <aside className="stagger flex min-w-0 flex-col gap-4 pb-4">
+        <aside className="flex min-w-0 flex-col gap-4 pb-4">
           <Link to={`/people/${owner.id}`} dir="forward" className="card press lift block p-5">
             <div className="eyebrow mb-3">Owner</div>
             <div className="flex items-center gap-3">
@@ -180,7 +172,7 @@ export function DatasetDetail() {
             ) : (
               <div className="-mx-2 flex flex-col">
                 {readers.map((a) => (
-                  <Link key={a.id} to={`/agents/${a.id}`} dir="forward" className="flex min-h-[52px] items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-surface-2">
+                  <Link key={a.id} to={`/agents/${a.id}`} dir="forward" className="flex min-h-[52px] items-center gap-3 rounded-2xl px-2 py-2 transition-colors hover:bg-tint">
                     <Avatar who={{ kind: 'agent', id: a.id }} size={36} />
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-[14.5px] font-medium">{a.name}</div>
@@ -229,7 +221,7 @@ export function DatasetDetail() {
                 {exposing.map((b) => {
                   const off = s.flags[bridgeClosedKey(b.id)] === true
                   return (
-                    <button key={b.id} onClick={() => setBridge(b.id)} className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-surface-2">
+                    <button key={b.id} onClick={() => setBridge(b.id)} className="flex min-h-[52px] cursor-pointer items-center gap-3 rounded-2xl px-2 py-2 text-left transition-colors hover:bg-tint">
                       <span className={cx('inline-flex size-9 shrink-0 items-center justify-center rounded-full', off ? 'bg-surface-2 text-ink-3' : 'bg-agent-soft text-agent')}>
                         {off ? <Lock size={15} /> : <ArrowRight size={16} />}
                       </span>

@@ -1,6 +1,5 @@
 import { Link } from '../lib/nav'
 import { ArrowRight } from 'lucide-react'
-import { Aurora, HerdField } from '../components/art'
 import { PageHeader, cx } from '../components/ui'
 
 // Three ways the same product could feel. Direction A is the app around this
@@ -11,9 +10,9 @@ function ThumbBoard() {
   return (
     <div className="grid h-full grid-cols-5 gap-2 bg-bg p-4">
       {[3, 4, 2, 2, 4].map((n, i) => (
-        <div key={i} className={cx('flex flex-col gap-1.5 rounded-xl p-1.5', i === 3 ? 'bg-human-soft' : 'bg-surface-2')}>
+        <div key={i} className={cx('flex flex-col gap-1.5 rounded-xl p-1.5', i === 3 ? 'bg-human-soft' : 'bg-surface')}>
           {Array.from({ length: n }).map((_, j) => (
-            <div key={j} className="h-6 rounded-lg bg-surface shadow-card" />
+            <div key={j} className="h-6 rounded-lg bg-bg" />
           ))}
         </div>
       ))}
@@ -23,14 +22,12 @@ function ThumbBoard() {
 
 function ThumbBriefing() {
   return (
-    <div className="stage relative h-full overflow-hidden">
-      <Aurora className="opacity-70" />
-      <HerdField className="absolute inset-0 size-full opacity-40" />
+    <div className="relative h-full overflow-hidden bg-agent-soft">
       <div className="relative mx-auto flex h-full max-w-[230px] flex-col justify-end gap-2 p-4">
-        <div className="glass h-10 w-[85%] rounded-2xl rounded-bl-md" />
-        <div className="h-14 w-[85%] rounded-2xl border border-human/50 bg-human-soft" />
+        <div className="h-10 w-[85%] rounded-2xl rounded-bl-md bg-bg" />
+        <div className="h-14 w-[85%] rounded-2xl bg-human-soft" />
         <div className="ml-auto h-7 w-[55%] rounded-2xl rounded-br-md bg-ink" />
-        <div className="glass mt-1 h-8 rounded-full border border-line-strong" />
+        <div className="mt-1 h-8 rounded-full bg-bg" />
       </div>
     </div>
   )
@@ -38,17 +35,17 @@ function ThumbBriefing() {
 
 function ThumbFloor() {
   return (
-    <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice" className="h-full w-full bg-[#0b0b0d]">
+    <svg viewBox="0 0 240 130" preserveAspectRatio="xMidYMid slice" className="h-full w-full bg-bg">
       {[40, 100, 160, 210].map((x, i) => (
         <g key={x}>
-          <line x1={x} y1={34} x2={x - 14} y2={86} stroke="#a99dff" strokeWidth={1} className="flow" />
-          <line x1={x} y1={34} x2={x + 14} y2={86} stroke={i === 2 ? '#ffab36' : '#a99dff'} strokeWidth={1} className="flow" />
-          <rect x={x - 22} y={22} width={44} height={22} rx={8} fill="#1c1c20" stroke="#3a3a42" />
-          <rect x={x - 22} y={80} width={14} height={14} rx={5} fill="#8a7bff" />
-          <rect x={x + 8} y={80} width={14} height={14} rx={5} fill={i === 2 ? '#ffab36' : '#8a7bff'} />
+          <line x1={x} y1={34} x2={x - 14} y2={86} stroke="var(--surface-3)" strokeWidth={1.4} />
+          <line x1={x} y1={34} x2={x + 14} y2={86} stroke={i === 2 ? 'var(--human-bright)' : 'var(--surface-3)'} strokeWidth={1.4} />
+          <rect x={x - 22} y={22} width={44} height={22} rx={9} fill="var(--surface)" />
+          <rect x={x - 22} y={80} width={14} height={14} rx={5} fill={`var(--band-${i + 1})`} />
+          <rect x={x + 8} y={80} width={14} height={14} rx={5} fill={i === 2 ? 'var(--human-bright)' : `var(--band-${i + 2})`} />
         </g>
       ))}
-      <rect x={14} y={108} width={212} height={10} rx={5} fill="#1c1c20" />
+      <rect x={14} y={108} width={212} height={10} rx={5} fill="var(--surface)" />
     </svg>
   )
 }
@@ -98,13 +95,13 @@ export function Directions() {
         }
         lead="The same company and the same data, seen three ways. The app you are in is direction A."
       />
-      <div className="stagger grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {directions.map((d) => (
           <Link key={d.id} to={d.to} dir="forward" className="card press lift group flex flex-col overflow-hidden">
-            <div className="h-[190px] overflow-hidden border-b border-line">{d.thumb}</div>
+            <div className="m-2 mb-0 h-[190px] overflow-hidden rounded-[22px]">{d.thumb}</div>
             <div className="flex flex-1 flex-col p-6">
               <div className="eyebrow">Direction {d.id}</div>
-              <h2 className="font-display mt-1.5 text-[34px] leading-none tracking-[-0.015em]">{d.name}</h2>
+              <h2 className="mt-1 text-[24px] leading-none font-semibold tracking-[-0.02em]">{d.name}</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{d.idea}</p>
               <dl className="mt-5 flex flex-col gap-3 text-[14px] leading-snug">
                 <div>

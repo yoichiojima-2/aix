@@ -38,8 +38,8 @@ function Row({ item, selected }: { item: Item; selected: boolean }) {
       to={`/inbox/${item.id}`}
       dir={isDesk() ? 'none' : 'forward'}
       className={cx(
-        'press flex items-start gap-3 rounded-[22px] border p-4 text-left',
-        selected ? 'border-line bg-surface shadow-card lg:border-ink' : 'border-line bg-surface hover:bg-surface-2/60',
+        'press flex items-start gap-3 rounded-[28px] border p-4 text-left',
+        selected ? 'border-line bg-surface lg:border-ink' : 'border-line bg-surface hover:bg-tint',
       )}
     >
       {agentId ? (
@@ -66,7 +66,7 @@ function Panel({ chips, title, children }: { chips: ReactNode; title: string; ch
   return (
     <article className="card min-w-0 p-5 lg:p-8">
       <div className="flex flex-wrap items-center gap-1.5">{chips}</div>
-      <h2 className="font-display mt-4 text-[31px] leading-[1.06] tracking-[-0.015em] lg:text-[38px]">{title}</h2>
+      <h2 className="font-display mt-4 text-[25px] leading-[1.12] lg:text-[30px]">{title}</h2>
       {children}
     </article>
   )
@@ -139,7 +139,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
           <div className="text-[13.5px]">
             <span className="font-semibold">{agent.name}</span> <span className="muted">· {agent.role} · recommends</span>
           </div>
-          <p className="font-display mt-1.5 text-[23px] leading-[1.18]">{d.recommendation}</p>
+          <p className="font-display mt-1.5 text-[19px] leading-[1.18]">{d.recommendation}</p>
           <ul className="mt-3 flex flex-col gap-2">
             {d.why.map((w) => (
               <li key={w} className="flex gap-2.5 text-[14.5px] leading-snug text-ink-2">
@@ -150,7 +150,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-[20px] border border-line bg-line">
+      <div className="mt-6 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
         {d.evidence.map((e) => (
           <div key={e.label} className="bg-surface px-4 py-3.5">
             <div className="muted text-[12px] leading-tight">{e.label}</div>
@@ -171,7 +171,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
                 onClick={() => setChoice(i)}
                 className={cx(
                   'press flex items-start gap-3.5 rounded-[20px] border p-4 text-left',
-                  choice === i ? 'border-ink bg-surface-2/70' : 'border-line hover:bg-surface-2/50',
+                  choice === i ? 'border-ink bg-tint' : 'border-line hover:bg-tint',
                 )}
               >
                 <span className={cx('mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors', choice === i ? 'border-ink bg-ink' : 'border-line-strong')}>
@@ -250,7 +250,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
           <p className="muted mt-4 text-[12.5px]">The same decision can be made from its Slack thread.</p>
         </>
       ) : (
-        <div className="pop-in mt-8 rounded-[20px] bg-surface-2/80 p-5">
+        <div className="pop-in mt-8 rounded-[20px] bg-tint p-5">
           <div className="flex items-center gap-3">
             <span className={cx('inline-flex size-10 shrink-0 items-center justify-center rounded-full', d.status === 'approved' ? 'bg-ok-soft text-ok' : 'bg-surface-3 text-ink-2')}>
               {d.status === 'approved' ? <Check size={19} /> : <X size={19} />}
@@ -359,7 +359,7 @@ function KnowDetail({ n, next }: { n: Notice; next?: Item }) {
       <p className="muted mt-2 text-[13.5px]">For {humanById(n.forId).name}</p>
       <p className="mt-5 text-[16px] leading-relaxed text-ink-2">{n.detail}</p>
       {n.agentId && (
-        <Link to={`/agents/${n.agentId}`} dir="forward" className="press mt-5 flex items-center gap-3 rounded-[20px] border border-line p-3.5 hover:bg-surface-2/60">
+        <Link to={`/agents/${n.agentId}`} dir="forward" className="press mt-5 flex items-center gap-3 rounded-[20px] bg-surface p-3.5 hover:bg-tint">
           <Avatar who={{ kind: 'agent', id: n.agentId }} size={36} />
           <span className="min-w-0 flex-1">
             <span className="block text-[14.5px] font-medium">{agentById(n.agentId).name}</span>
@@ -466,7 +466,7 @@ export function Inbox() {
                   </div>
                   <div className="muted mt-0.5 text-[12.5px] leading-snug">{kinds[k].hint}</div>
                 </div>
-                <div className="stagger flex flex-col gap-2.5">
+                <div className="flex flex-col gap-2.5">
                   {items.map((i) => (
                     <Row key={i.id} item={i} selected={selected?.id === i.id} />
                   ))}
@@ -496,7 +496,7 @@ export function Inbox() {
             {selected?.kind === 'know' && <KnowDetail n={selected.n} next={next} />}
             {!selected && (
               <div className="card p-8 text-center">
-                <div className="font-display text-[28px]">All settled.</div>
+                <div className="font-display text-[23px]">All settled.</div>
                 <p className="muted mt-1">The herd is working inside its guardrails.</p>
               </div>
             )}

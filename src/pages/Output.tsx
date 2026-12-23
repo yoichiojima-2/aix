@@ -5,7 +5,6 @@ import { agentById, datasetById, datasets } from '../data/mock'
 import { outputPages } from '../data/outputs'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/nav'
-import { Aurora } from '../components/art'
 import { Avatar, BackLink, cx, whoName } from '../components/ui'
 
 // A finished page, written by an agent for a person. The same page lives in
@@ -27,7 +26,7 @@ export function OutputPage() {
   if (!out && !fromWork?.output) {
     return (
       <div className="py-24 text-center">
-        <div className="font-display text-[32px]">This page does not exist.</div>
+        <div className="h-section">This page does not exist.</div>
         <Link to="/" className="btn mt-5">
           Back to today
         </Link>
@@ -47,9 +46,8 @@ export function OutputPage() {
     <article className="mx-auto max-w-[760px]">
       <BackLink to="/">Today</BackLink>
 
-      <header className="stage grain relative mb-8 overflow-hidden rounded-[32px] p-6 lg:p-10">
-        <Aurora tone={work?.zone ?? 'herd'} className="opacity-60" />
-        <div className="stagger relative">
+      <header className="hero mb-9 p-6 lg:p-9">
+        <div className="relative">
           <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-2">
             {place.map((p, i) => (
               <span key={p} className="inline-flex items-center gap-1.5">
@@ -61,7 +59,7 @@ export function OutputPage() {
           <div className="eyebrow mt-8 text-ink-2">
             {out ? `${out.kind} · ${out.at}` : `Kept in ${where}`}
           </div>
-          <h1 className="font-display mt-2 text-[42px] leading-[1.02] tracking-[-0.02em] lg:text-[60px]">{title}</h1>
+          <h1 className="mt-2 text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{title}</h1>
           <Link to={`/agents/${agent.id}`} dir="forward" className="press mt-6 inline-flex items-center gap-3">
             <Avatar who={{ kind: 'agent', id: agent.id }} size={40} />
             <span>
@@ -74,7 +72,7 @@ export function OutputPage() {
 
       {page ? (
         <>
-          <div className="stagger mb-10 grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-4">
+          <div className="mb-10 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[28px] sm:grid-cols-4">
             {page.figures.map((f) => (
               <div key={f.label} className="bg-surface px-4 py-4">
                 <div className="muted text-[12.5px] leading-tight">{f.label}</div>
@@ -92,7 +90,7 @@ export function OutputPage() {
                 </p>
               ))}
               {sec.rows && (
-                <div className="card-flat mt-4 divide-y divide-line">
+                <div className="card-flat mt-4">
                   {sec.rows.map(([a, b, c]) => (
                     <div key={a} className="px-4 py-3.5">
                       <div className="flex flex-wrap items-baseline justify-between gap-x-3">

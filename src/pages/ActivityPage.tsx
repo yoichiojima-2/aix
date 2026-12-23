@@ -75,13 +75,13 @@ function EventInside({ e }: { e: AuditEvent }) {
           </>
         }
       >
-        <h2 className="font-display text-[28px] leading-[1.08] tracking-[-0.012em]">
+        <h2 className="font-display text-[23px] leading-[1.12]">
           {whoName(e.actor)}: {e.action.charAt(0).toLowerCase() + e.action.slice(1)}
         </h2>
         <p className="muted mt-1.5 text-[14.5px] leading-snug">On {e.target}</p>
       </SheetHeader>
       <SheetBody>
-        <div className="card-flat divide-y divide-line">
+        <div className="card-flat">
           <button className="row" onClick={() => leave(whoPath(e.actor))}>
             <Avatar who={e.actor} size={36} />
             <span className="min-w-0 flex-1">
@@ -113,7 +113,7 @@ function EventInside({ e }: { e: AuditEvent }) {
         </div>
 
         <h3 className="eyebrow mt-7 mb-3">What happened, step by step</h3>
-        <ol className="stagger relative ml-2.5 border-l border-line pl-6">
+        <ol className="relative ml-2.5 border-l border-line pl-6">
           {trace(e).map((t, i) => (
             <li key={i} className="relative pb-4 text-[14.5px] leading-snug text-ink-2 last:pb-0">
               <span className="num absolute top-0 -left-[35px] inline-flex size-5 items-center justify-center rounded-full bg-surface-2 text-[13px] text-ink-2">{i + 1}</span>
@@ -168,7 +168,7 @@ export function ActivityPage() {
           </div>
         </Section>
         <Section title="Spend by agent" hint="This month, against each cap.">
-          <div className="card stagger divide-y divide-line">
+          <div className="card">
             {[...s.agents]
               .sort((a, b) => b.costMonth - a.costMonth)
               .map((a) => (
@@ -205,7 +205,7 @@ export function ActivityPage() {
             ]}
           />
         </div>
-        <div key={filter} className="card stagger divide-y divide-line">
+        <div key={filter} className="card">
           {rows.map((e) => {
             const o = outcome[e.result]
             return (

@@ -4,7 +4,8 @@ import { agentById, autonomyLevels, me, zoneName } from '../data/mock'
 import type { Autonomy, Goal, ZoneId } from '../data/types'
 import { useStore } from '../lib/store'
 import { useGo } from '../lib/nav'
-import { Aurora, GoalPlate } from './art'
+import { Level } from './art'
+import { zoneBand } from '../lib/dusk'
 import { AutonomyDial, Avatar, Seg, ZoneChip } from './ui'
 import { Sheet, SheetBody, SheetFooter, SheetHeader, useSheetClose } from './Sheet'
 
@@ -65,7 +66,7 @@ export function NewGoal() {
   const s = useStore()
   if (!s.composer.open) return null
   return (
-    <Sheet onClose={s.closeComposer} label="New goal" kind="modal" stage>
+    <Sheet onClose={s.closeComposer} label="New goal" kind="modal">
       <Composer initial={s.composer.text} />
     </Sheet>
   )
@@ -122,13 +123,12 @@ function Composer({ initial }: { initial: string }) {
 
   return (
     <>
-      <Aurora tone={step === 'write' ? 'herd' : plan.zone} className="opacity-50" />
       <div className="relative flex min-h-0 flex-1 flex-col">
         <SheetHeader eyebrow="New goal">
           {step === 'plan' ? (
-            <h2 className="font-display text-[30px] leading-[1.06] tracking-[-0.015em]">{text.trim()}</h2>
+            <h2 className="text-[24px] leading-[1.15] font-semibold tracking-[-0.02em]">{text.trim()}</h2>
           ) : (
-            <h2 className="font-display text-[30px] leading-[1.06] tracking-[-0.015em]">
+            <h2 className="text-[24px] leading-[1.15] font-semibold tracking-[-0.02em]">
               What should be true that <em>is not true today?</em>
             </h2>
           )}
@@ -147,12 +147,12 @@ function Composer({ initial }: { initial: string }) {
                 onChange={(e) => setText(e.target.value)}
                 rows={4}
                 placeholder="Describe the outcome. The agents work out the how."
-                className="glass font-display w-full resize-none rounded-[22px] border border-line-strong p-5 text-[24px] leading-snug outline-none placeholder:text-ink-3 focus:border-agent"
+                className="w-full resize-none rounded-[28px] bg-surface p-5 text-[19px] leading-snug font-medium outline-none transition-shadow placeholder:font-normal placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--band-deep)]"
               />
-              <div className="eyebrow mt-6 mb-2.5">Or start from one of these</div>
-              <div className="stagger flex flex-col gap-2">
+              <div className="eyebrow mt-6 mb-2.5 px-1">Or start from one of these</div>
+              <div className="flex flex-col gap-2">
                 {examples.map((e) => (
-                  <button key={e} className="glass press flex items-center gap-3 rounded-[18px] border border-line px-4 py-3 text-left text-[15px]" onClick={() => setText(e)}>
+                  <button key={e} className="press lift flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3.5 text-left text-[15px]" onClick={() => setText(e)}>
                     <span className="flex-1">{e}</span>
                     <ArrowRight size={15} className="shrink-0 text-ink-3" />
                   </button>
@@ -175,13 +175,8 @@ function Composer({ initial }: { initial: string }) {
         {step === 'thinking' && (
           <SheetBody>
             <div className="flex flex-col items-center px-2 py-10 text-center">
-              <div className="relative size-40">
-                <GoalPlate seed={text} tone={plan.zone} progress={0.2 + line * 0.3} className="size-full rounded-full" />
-                <svg viewBox="0 0 100 100" className="orbit absolute -inset-2" aria-hidden>
-                  <circle cx="50" cy="50" r="48" fill="none" stroke="var(--agent)" strokeWidth="1" strokeDasharray="40 262" strokeLinecap="round" />
-                </svg>
-              </div>
-              <div className="font-display mt-7 text-[24px] leading-tight">“{text.trim()}”</div>
+              <Level value={(line + 1) / thinkingLines.length} color={zoneBand(plan.zone)} on="ground" className="size-32 rounded-[40px]" />
+              <div className="mt-7 text-[20px] leading-tight font-semibold tracking-[-0.015em]">“{text.trim()}”</div>
               <ul className="mt-5 flex flex-col gap-2 text-left text-[14.5px]">
                 {thinkingLines.map((l, i) => (
                   <li key={l} className="flex items-center gap-2.5 transition-opacity duration-300" style={{ opacity: i <= line ? 1 : 0.25 }}>
@@ -201,20 +196,18 @@ function Composer({ initial }: { initial: string }) {
                 <Pencil size={13} /> Edit the wording
               </button>
 
-              <div className="stagger mt-5 flex flex-col gap-3">
-                <div className="relative overflow-hidden rounded-[22px] border border-line">
-                  <GoalPlate seed={text} tone={plan.zone} progress={0.12} className="absolute inset-0 size-full opacity-80" />
-                  <div className="absolute inset-0 bg-gradient-to-r from-[#0b0b0d] via-[#0b0b0d]/70 to-transparent" />
-                  <div className="relative p-5">
+              <div className="mt-5 flex flex-col gap-2.5">
+                <div className="hero">
+                  <div className="p-5">
                     <div className="eyebrow">How we will know</div>
-                    <div className="mt-2 text-[14.5px] font-medium">{plan.metric.label}</div>
+                    <div className="mt-1.5 text-[15px] font-semibold">{plan.metric.label}</div>
                     <div className="mt-2 flex items-baseline gap-3">
                       <span className="num text-[44px]">
                         {plan.metric.start}
                         {plan.metric.unit}
                       </span>
                       <ArrowRight size={18} className="text-ink-3" />
-                      <span className="num text-[44px] text-ok">
+                      <span className="num text-[44px]">
                         {plan.metric.target}
                         {plan.metric.unit}
                       </span>
@@ -222,14 +215,14 @@ function Composer({ initial }: { initial: string }) {
                   </div>
                 </div>
 
-                <div className="glass rounded-[22px] border border-line p-5">
+                <div className="card p-5">
                   <div className="eyebrow mb-3">Who takes it</div>
                   <div className="flex flex-col gap-3">
                     {plan.agentIds.map((id) => (
                       <div key={id} className="flex items-center gap-3">
                         <Avatar who={{ kind: 'agent', id }} size={36} />
                         <span className="min-w-0">
-                          <span className="block text-[15px] font-medium">{agentById(id).name}</span>
+                          <span className="block text-[15px] font-semibold">{agentById(id).name}</span>
                           <span className="muted block truncate text-[13px]">{agentById(id).role}</span>
                         </span>
                       </div>
@@ -237,7 +230,7 @@ function Composer({ initial }: { initial: string }) {
                   </div>
                 </div>
 
-                <div className="glass rounded-[22px] border border-line p-5">
+                <div className="card p-5">
                   <div className="mb-3 flex items-center justify-between">
                     <span className="eyebrow">Data they will use</span>
                     <ZoneChip zone={plan.zone} />
@@ -251,16 +244,16 @@ function Composer({ initial }: { initial: string }) {
                   </div>
                   <p className="muted mt-3 text-[13.5px]">Everything stays inside the {zoneName(plan.zone)} zone.</p>
                   {plan.bridge && (
-                    <div className="mt-3 flex items-start gap-2.5 rounded-2xl bg-human-soft px-3.5 py-3 text-[14px] leading-snug">
+                    <div className="mt-3 flex items-start gap-2.5 rounded-[20px] bg-human-soft px-4 py-3 text-[14px] leading-snug">
                       <Hand size={15} className="mt-0.5 shrink-0 text-human" />
                       <span>
-                        <span className="font-medium">One thing will need you:</span> a new bridge for {plan.bridge}. The owner of that data is asked once, then it stays open.
+                        <span className="font-semibold">One thing will need you:</span> a new bridge for {plan.bridge}. The owner of that data is asked once, then it stays open.
                       </span>
                     </div>
                   )}
                 </div>
 
-                <div className="glass rounded-[22px] border border-line p-5">
+                <div className="card p-5">
                   <div className="eyebrow mb-1">How much freedom</div>
                   <AutonomyDial value={autonomy} onChange={setAutonomy} />
                   <p className="muted text-[13.5px] leading-snug">{autonomyLevels[autonomy - 1].detail}</p>
@@ -269,7 +262,7 @@ function Composer({ initial }: { initial: string }) {
                   <p className="muted mt-2.5 text-[13.5px]">You hear at 80%. Work pauses at 100%.</p>
                 </div>
 
-                <div className="glass rounded-[22px] border border-line p-5">
+                <div className="card p-5">
                   <div className="eyebrow mb-3">First week</div>
                   <ul className="flex flex-col gap-2.5">
                     {plan.firstSteps.map((f, i) => (

@@ -3,7 +3,7 @@ import { ChevronLeft, Lock } from 'lucide-react'
 import { agentById, autonomyLevels, humanById, zoneName } from '../data/mock'
 import type { Autonomy, Sensitivity, Who, ZoneId } from '../data/types'
 import { Link } from '../lib/nav'
-import { sigil } from './art'
+import { BAND_INK, agentBand, zoneBand } from '../lib/dusk'
 
 export const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(' ')
 
@@ -20,31 +20,21 @@ const initials = (name: string) =>
 
 /**
  * Agents and people must never be confused at a glance.
- * An agent is a violet squircle carrying a mark cut from its name.
- * A person is a plain paper circle with initials.
+ * An agent is a soft square in its own band colour, with its initial in ink.
+ * A person is a plain circle with initials.
  */
 export function Avatar({ who, size = 24, ring = false, style }: { who: Who; size?: number; ring?: boolean; style?: CSSProperties }) {
   const isAgent = who.kind === 'agent'
   const name = whoName(who)
   if (isAgent) {
-    const g = sigil(who.id)
     return (
       <span
         title={`${name} (agent)`}
         aria-label={`${name}, agent`}
-        className={cx('relative inline-flex shrink-0 items-center justify-center overflow-hidden select-none', ring && 'ring-2 ring-surface')}
-        style={{ width: size, height: size, borderRadius: size * 0.3, background: `linear-gradient(140deg, ${g.from}, ${g.to})`, ...style }}
+        className={cx('inline-flex shrink-0 items-center justify-center font-semibold select-none', ring && 'ring-2 ring-surface')}
+        style={{ width: size, height: size, borderRadius: size * 0.32, background: agentBand(who.id), color: BAND_INK, fontSize: Math.max(10, size * 0.44), lineHeight: 1, ...style }}
       >
-        {size >= 30 && (
-          <svg viewBox="0 0 100 100" className="absolute inset-0 size-full" aria-hidden>
-            {g.arcs.map((a, i) => (
-              <circle key={i} cx={a.cx} cy={a.cy} r={a.rad} fill="none" stroke="#fff" strokeOpacity={0.28} strokeWidth={size >= 48 ? 1.6 : 2.4} />
-            ))}
-          </svg>
-        )}
-        <span className="font-display relative text-white" style={{ fontSize: Math.max(10, size * 0.58), lineHeight: 1, marginTop: -size * 0.04 }}>
-          {name[0]}
-        </span>
+        {name[0]}
       </span>
     )
   }
@@ -52,11 +42,8 @@ export function Avatar({ who, size = 24, ring = false, style }: { who: Who; size
     <span
       title={name}
       aria-label={name}
-      className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface-2 font-medium text-ink-2 select-none',
-        ring && 'ring-2 ring-surface',
-      )}
-      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.38), letterSpacing: '-0.02em', ...style }}
+      className={cx('inline-flex shrink-0 items-center justify-center rounded-full bg-surface-3 font-semibold text-ink-2 select-none', ring && 'ring-2 ring-surface')}
+      style={{ width: size, height: size, fontSize: Math.max(10, size * 0.36), letterSpacing: '-0.01em', ...style }}
     >
       {initials(name)}
     </span>
@@ -87,20 +74,15 @@ export function AvatarStack({ whos, size = 24 }: { whos: Who[]; size?: number })
   )
 }
 
-const zoneDot: Record<ZoneId, string> = {
-  finance: '#1faa84',
-  sales: '#4f7dff',
-  ops: '#e0951f',
-  support: '#e8598e',
-  people: '#9a72f5',
-  platform: '#7c8aa3',
-}
-export const zoneColor = (z: ZoneId) => zoneDot[z]
+export const zoneColor = (z: ZoneId) => zoneBand(z)
 
+/** A band colour thinned into the ground: the tint of a team's or an agent's own space. */
+export const bandTint = (color: string, share = 50) => `color-mix(in srgb, ${color} ${share}%, var(--bg))`
+
+/** A team's chip is its band colour, with the name in ink. */
 export function ZoneChip({ zone }: { zone: ZoneId }) {
   return (
-    <span className="chip">
-      <span className="size-1.5 rounded-full" style={{ background: zoneDot[zone] }} />
+    <span className="chip chip-band" style={{ background: zoneBand(zone) }}>
       {zoneName(zone)}
     </span>
   )
@@ -134,8 +116,8 @@ export function AutonomyDial({
           const on = l.level <= value
           const bar = (
             <span
-              className={cx('block rounded-full transition-all duration-300', on ? 'bg-agent' : 'bg-surface-3')}
-              style={{ width: compact ? 12 : 30, height: compact ? 5 : 8, opacity: on ? 0.45 + l.level * 0.14 : 1 }}
+              className={cx('block rounded-full transition-all duration-300', on ? 'bg-ink' : 'bg-tint')}
+              style={{ width: compact ? 12 : 30, height: compact ? 5 : 8 }}
             />
           )
           return onChange ? (
@@ -166,7 +148,7 @@ export function Sparkline({
   data,
   width = 96,
   height = 28,
-  color = 'var(--agent)',
+  color = 'var(--ink)',
   fill = true,
 }: {
   data: number[]
@@ -196,7 +178,7 @@ export function Sparkline({
         <>
           <defs>
             <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor={color} stopOpacity={0.22} />
+              <stop offset="0" stopColor={color} stopOpacity={0.12} />
               <stop offset="1" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
@@ -211,9 +193,9 @@ export function Sparkline({
 
 export function Meter({ value, max, tone = 'agent' }: { value: number; max: number; tone?: 'agent' | 'ok' | 'human' | 'bad' }) {
   const pct = Math.max(0, Math.min(100, (value / max) * 100))
-  const bg = { agent: 'bg-agent', ok: 'bg-ok', human: 'bg-human-bright', bad: 'bg-bad' }[tone]
+  const bg = { agent: 'bg-agent-bright', ok: 'bg-ok', human: 'bg-human-bright', bad: 'bg-bad' }[tone]
   return (
-    <span className="block h-1.5 w-full overflow-hidden rounded-full bg-surface-3">
+    <span className="block h-2 w-full overflow-hidden rounded-full bg-tint">
       <span className={cx('grow-x block h-full rounded-full', bg)} style={{ width: `${pct}%` }} />
     </span>
   )
@@ -223,7 +205,7 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
   return (
     <div className="min-w-0">
       <div className="eyebrow">{label}</div>
-      <div className={cx('num mt-2 text-[34px] lg:text-[44px]', tone === 'ok' && 'text-ok', tone === 'human' && 'text-human', tone === 'agent' && 'text-agent')}>
+      <div className={cx('num mt-2 text-[38px] lg:text-[48px]', tone === 'ok' && 'text-ok', tone === 'human' && 'text-human')}>
         {value}
       </div>
       {sub && <div className="muted mt-1.5 text-[13px] leading-snug">{sub}</div>}
@@ -234,13 +216,13 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
 /** A band of headline numbers: two by two on a phone, one row on a desk. */
 export function StatBand({ children }: { children: ReactNode }) {
   return (
-    <div className="card mb-8 grid grid-cols-2 gap-x-5 gap-y-6 p-5 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:gap-8 lg:px-6">{children}</div>
+    <div className="mb-9 grid grid-cols-2 gap-x-5 gap-y-7 px-1 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:gap-8">{children}</div>
   )
 }
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} dir="back" className="muted -ml-1.5 mb-4 inline-flex h-9 items-center gap-0.5 rounded-full pr-3 pl-1 text-[14px] font-medium transition-colors hover:bg-surface-2 hover:text-ink">
+    <Link to={to} dir="back" className="muted -ml-1.5 mb-4 inline-flex h-9 items-center gap-0.5 rounded-full pr-3 pl-1 text-[14px] font-semibold transition-colors hover:bg-tint hover:text-ink">
       <ChevronLeft size={18} /> {children}
     </Link>
   )
@@ -258,7 +240,7 @@ export function PageHeader({
   eyebrow?: ReactNode
 }) {
   return (
-    <header className="mb-7 lg:mb-10">
+    <header className="mb-7 lg:mb-9">
       {eyebrow && <div className="eyebrow mb-2.5">{eyebrow}</div>}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <h1 className="h-page min-w-0">{title}</h1>
@@ -272,7 +254,7 @@ export function PageHeader({
 export function Section({ title, hint, right, children, className }: { title: ReactNode; hint?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={cx('mb-10', className)}>
-      <div className="mb-4 flex items-end justify-between gap-4">
+      <div className="mb-3.5 flex items-end justify-between gap-4 px-1">
         <div className="min-w-0">
           <h2 className="h-section">{title}</h2>
           {hint && <p className="muted mt-1 text-[13.5px] leading-snug">{hint}</p>}
@@ -287,7 +269,7 @@ export function Section({ title, hint, right, children, className }: { title: Re
 /** A small text link that points onward, used at the right of a section title. */
 export function More({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="inline-flex h-8 items-center gap-0.5 rounded-full px-2 text-[13.5px] font-medium text-ink-2 transition-colors hover:bg-surface-2 hover:text-ink">
+    <Link to={to} className="inline-flex h-8 items-center gap-0.5 rounded-full px-2 text-[13.5px] font-semibold text-ink-2 transition-colors hover:bg-tint hover:text-ink">
       {children}
       <ChevronLeft size={15} className="rotate-180" />
     </Link>
@@ -342,7 +324,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       className={cx('relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition-colors duration-300', checked ? 'bg-ink' : 'bg-surface-3')}
     >
       <span
-        className={cx('absolute top-1 left-1 size-5 rounded-full bg-surface shadow-card transition-transform duration-300', checked && 'translate-x-5')}
+        className={cx('absolute top-1 left-1 size-5 rounded-full bg-bg transition-transform duration-300', checked && 'translate-x-5')}
         style={{ transitionTimingFunction: 'var(--ease-out)' }}
       />
     </button>

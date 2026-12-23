@@ -5,12 +5,12 @@ import { humans, zones } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt } from '../lib/goal'
 import { agentState } from '../lib/status'
-import { Aurora, sigil } from '../components/art'
+import { BAND_INK, agentBand } from '../lib/dusk'
 import { Avatar, Dot, cx, zoneColor } from '../components/ui'
 
 // Direction C: a live map. People on top, goals under them, agents under the
 // goals, data zones at the bottom. Lines show who is working for what, and
-// which zone each agent lives in. Always dark: this is the wall-screen view.
+// which zone each agent lives in. Each agent keeps its own band colour here too.
 
 type Sel = { kind: 'goal' | 'agent' | 'zone' | 'human'; id: string } | null
 
@@ -57,10 +57,9 @@ export function Floor() {
   const selHuman = sel?.kind === 'human' ? humans.find((h) => h.id === sel.id) : null
 
   return (
-    <div className="stage vt-page relative flex h-full flex-col">
-      <Aurora className="opacity-25" />
-      <header className="relative z-10 flex h-14 shrink-0 items-center gap-2 border-b border-line px-3 lg:px-6">
-        <Link to="/directions" dir="back" className="muted inline-flex h-9 items-center gap-0.5 rounded-full pr-3 pl-1 text-[14px] font-medium hover:bg-surface-2 hover:text-ink">
+    <div className="vt-page relative flex h-full flex-col bg-bg">
+      <header className="relative z-10 flex h-14 shrink-0 items-center gap-2 px-3 lg:px-6">
+        <Link to="/directions" dir="back" className="muted inline-flex h-9 items-center gap-0.5 rounded-full pr-3 pl-1 text-[14px] font-medium hover:bg-tint hover:text-ink">
           <ChevronLeft size={18} /> Directions
         </Link>
         <span className="ml-auto inline-flex items-center gap-2 text-[13px] text-ink-2">
@@ -72,25 +71,14 @@ export function Floor() {
       <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <div className="no-scrollbar min-w-0 shrink-0 overflow-x-auto p-3 lg:flex-1 lg:shrink lg:overflow-auto lg:p-6">
           <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-[1100px] max-w-none lg:mx-auto lg:h-full lg:max-h-[760px] lg:w-full lg:min-w-[820px]" role="img" aria-label="Live map of the company">
-            <defs>
-              {s.agents.map((a) => {
-                const g = sigil(a.id)
-                return (
-                  <linearGradient key={a.id} id={`fl-${a.id}`} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor={g.from} />
-                    <stop offset="1" stopColor={g.to} />
-                  </linearGradient>
-                )
-              })}
-            </defs>
             {[
               ['People', Y.human],
               ['Goals', Y.goal],
               ['Agents', Y.agent],
               ['Data zones', Y.zone],
             ].map(([label, y]) => (
-              <text key={label} x={8} y={(y as number) - 44} fontSize="11" fontWeight={600} letterSpacing="1" fill="var(--ink-3)">
-                {(label as string).toUpperCase()}
+              <text key={label} x={8} y={(y as number) - 44} fontSize="12.5" fontWeight={600} fill="var(--ink-3)">
+                {label}
               </text>
             ))}
 
@@ -120,7 +108,7 @@ export function Floor() {
                     y1={Y.goal + 36}
                     x2={ax(id)}
                     y2={Y.agent - 24}
-                    stroke={waiting ? 'var(--human)' : live ? 'var(--agent)' : 'var(--line-strong)'}
+                    stroke={waiting ? 'var(--human-bright)' : live ? 'var(--band-deep)' : 'var(--line-strong)'}
                     strokeWidth={waiting || live ? 1.8 : 1.2}
                     className={live ? 'flow' : undefined}
                     opacity={Math.min(dim('goal', g.id), dim('agent', id))}
@@ -137,8 +125,9 @@ export function Floor() {
                 x2={zx(a.zone)}
                 y2={Y.zone - 20}
                 stroke={zoneColor(a.zone)}
-                strokeWidth={1.4}
-                strokeDasharray="2 5"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeDasharray="1 6"
                 opacity={Math.min(dim('agent', a.id), dim('zone', a.zone)) * 0.9}
               />
             ))}
@@ -159,24 +148,24 @@ export function Floor() {
               const risk = g.health !== 'on-track'
               return (
                 <g key={g.id} transform={`translate(${gx(g.id) - 82},${Y.goal - 36})`} opacity={dim('goal', g.id)} className="cursor-pointer" onClick={() => pick('goal', g.id)}>
-                  <rect width={164} height={72} rx={16} fill="var(--surface)" stroke={sel?.id === g.id ? 'var(--ink)' : risk ? 'var(--human)' : 'var(--line-strong)'} strokeWidth={sel?.id === g.id ? 2 : 1.2} />
+                  <rect width={164} height={72} rx={20} fill={risk ? 'var(--human-soft)' : 'var(--surface)'} stroke={sel?.id === g.id ? 'var(--ink)' : 'none'} strokeWidth={2} />
                   <text x={12} y={22} fontSize="11.5" fill="var(--ink-2)">
                     {short(g.metric.label, 25)}
                   </text>
-                  <text x={12} y={50} fontSize="27" fontFamily="var(--font-display)" fill="var(--ink)">
+                  <text x={12} y={50} fontSize="27" fontFamily="var(--font-figure)" fontWeight={300} fill="var(--ink)">
                     {fmt(g.metric.now, g.metric.unit)}
                   </text>
-                  <circle cx={146} cy={41} r={4.5} fill={risk ? 'var(--human)' : 'var(--ok)'}>
+                  <circle cx={146} cy={41} r={4.5} fill={risk ? 'var(--human-bright)' : 'var(--ok)'}>
                     <title>{risk ? 'At risk' : 'On track'}</title>
                   </circle>
-                  <rect x={12} y={58} width={140} height={4} rx={2} fill="var(--surface-3)" />
+                  <rect x={12} y={58} width={140} height={4} rx={2} fill="var(--tint)" />
                   <rect
                     x={12}
                     y={58}
                     width={140 * Math.max(0.04, Math.min(1, (g.metric.now - g.metric.start) / (g.metric.target - g.metric.start || 1)))}
                     height={4}
                     rx={2}
-                    fill={risk ? 'var(--human)' : 'var(--ok)'}
+                    fill={risk ? 'var(--human-bright)' : 'var(--band-deep)'}
                   />
                 </g>
               )
@@ -187,9 +176,9 @@ export function Floor() {
               const paused = a.state === 'paused' || s.herdPaused
               return (
                 <g key={a.id} transform={`translate(${ax(a.id)},${Y.agent})`} opacity={dim('agent', a.id)} className="cursor-pointer" onClick={() => pick('agent', a.id)}>
-                  {waiting && <rect x={-29} y={-29} width={58} height={58} rx={17} fill="none" stroke="var(--human)" strokeWidth={2} className="live-dot" style={{ transformOrigin: 'center', transformBox: 'fill-box' }} />}
-                  <rect x={-22} y={-22} width={44} height={44} rx={13} fill={paused ? 'var(--surface-3)' : `url(#fl-${a.id})`} stroke={sel?.id === a.id ? 'var(--ink)' : 'none'} strokeWidth={2} />
-                  <text textAnchor="middle" y={8} fontSize="26" fontFamily="var(--font-display)" fill={paused ? 'var(--ink-3)' : '#fff'}>
+                  {waiting && <rect x={-29} y={-29} width={58} height={58} rx={17} fill="none" stroke="var(--human-bright)" strokeWidth={2} className="live-dot" style={{ transformOrigin: 'center', transformBox: 'fill-box' }} />}
+                  <rect x={-22} y={-22} width={44} height={44} rx={13} fill={paused ? 'var(--surface-3)' : agentBand(a.id)} stroke={sel?.id === a.id ? 'var(--ink)' : 'none'} strokeWidth={2} />
+                  <text textAnchor="middle" y={7} fontSize="20" fontWeight={600} fill={paused ? 'var(--ink-3)' : BAND_INK}>
                     {a.name[0]}
                   </text>
                   <text textAnchor="middle" y={40} fontSize="12" fontWeight={600} fill="var(--ink)">
@@ -201,9 +190,8 @@ export function Floor() {
 
             {zones.map((z) => (
               <g key={z.id} transform={`translate(${zx(z.id) - 78},${Y.zone - 20})`} opacity={dim('zone', z.id)} className="cursor-pointer" onClick={() => pick('zone', z.id)}>
-                <rect width={156} height={40} rx={20} fill="var(--surface)" stroke={sel?.id === z.id ? 'var(--ink)' : 'var(--line-strong)'} strokeDasharray={z.sealed ? '5 4' : undefined} strokeWidth={sel?.id === z.id ? 2 : 1.2} />
-                <circle cx={20} cy={20} r={4.5} fill={zoneColor(z.id)} />
-                <text x={32} y={24.5} fontSize="12.5" fontWeight={600} fill="var(--ink)">
+                <rect width={156} height={40} rx={20} fill={zoneColor(z.id)} stroke={sel?.id === z.id ? 'var(--ink)' : z.sealed ? 'var(--ink-3)' : 'none'} strokeDasharray={z.sealed && sel?.id !== z.id ? '5 4' : undefined} strokeWidth={sel?.id === z.id ? 2 : 1.2} />
+                <text x={78} y={24.5} textAnchor="middle" fontSize="12.5" fontWeight={600} fill={BAND_INK}>
                   {z.name.split(' ')[0]}
                 </text>
               </g>
@@ -211,17 +199,17 @@ export function Floor() {
           </svg>
         </div>
 
-        <aside key={sel ? sel.kind + sel.id : 'none'} className="rise w-full shrink-0 border-t border-line p-5 pb-10 lg:min-h-0 lg:w-[340px] lg:flex-none lg:overflow-y-auto lg:border-t-0 lg:border-l">
+        <aside key={sel ? sel.kind + sel.id : 'none'} className="rise w-full shrink-0 bg-surface p-6 pb-10 max-lg:rounded-t-[32px] lg:m-3 lg:min-h-0 lg:w-[340px] lg:flex-none lg:overflow-y-auto lg:rounded-[32px]">
           {!sel && (
             <>
               <div className="eyebrow mb-3">Needs a person</div>
-              <h2 className="font-display mb-4 text-[26px] leading-[1.1]">{waitingAgents.length === 0 ? 'Every line is flowing' : `${waitingAgents.length} ${waitingAgents.length === 1 ? 'agent is' : 'agents are'} waiting`}</h2>
+              <h2 className="mb-4 text-[19px] leading-[1.2] font-semibold tracking-[-0.015em]">{waitingAgents.length === 0 ? 'Every line is flowing' : `${waitingAgents.length} ${waitingAgents.length === 1 ? 'agent is' : 'agents are'} waiting`}</h2>
               {waitingAgents.length === 0 && <p className="muted text-[13px]">Nothing. Every line on the map is flowing.</p>}
               <div className="flex flex-col gap-2.5">
                 {waitingAgents.map((a) => {
                   const d = s.decisions.find((x) => x.agentId === a.id && x.status === 'open')
                   return (
-                    <Link key={a.id} to={d ? `/inbox/${d.id}` : '/inbox'} dir="forward" className="press block rounded-[20px] border border-human/40 bg-human-soft p-4">
+                    <Link key={a.id} to={d ? `/inbox/${d.id}` : '/inbox'} dir="forward" className="press block rounded-[20px] bg-human-soft p-4">
                       <div className="flex items-center gap-2 text-[12.5px] font-semibold text-human">
                         <Hand size={13} /> {a.name} is waiting
                       </div>
@@ -231,14 +219,14 @@ export function Floor() {
                 })}
               </div>
               <p className="muted mt-5 text-[13.5px] leading-snug">
-                Tap anything on the map to see what it is connected to. Moving lines are agents at work. A saffron ring is an agent waiting for a person. On a phone, drag the map to look around.
+                Tap anything on the map to see what it is connected to. Moving lines are agents at work. A warm ring is an agent waiting for a person. On a phone, drag the map to look around.
               </p>
             </>
           )}
           {selGoal && (
             <>
               <div className="eyebrow mb-2">Goal</div>
-              <h2 className="font-display text-[26px] leading-[1.1]">{selGoal.title}</h2>
+              <h2 className="text-[19px] leading-[1.2] font-semibold tracking-[-0.015em]">{selGoal.title}</h2>
               <p className="mt-2 text-[13.5px] text-ink-2">{selGoal.note}</p>
               <Link to={`/goals/${selGoal.id}`} dir="forward" className="btn btn-primary mt-4">
                 Open the goal
