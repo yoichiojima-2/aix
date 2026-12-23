@@ -45,7 +45,7 @@ export function ImproveDetail() {
     <>
       <BackLink to="/improve">Improve</BackLink>
 
-      <section className="hero relative mb-8 overflow-hidden rounded-[32px] p-6 lg:p-10">
+      <section className="hero mb-9 p-6 lg:p-9">
         <div className="relative">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="chip">
@@ -60,7 +60,7 @@ export function ImproveDetail() {
             )}
           </div>
           <h1 className="mt-5 max-w-3xl text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{i.title}</h1>
-          <p className="mt-3 text-[16px] leading-relaxed text-ok">{i.impact}</p>
+          <p className="mt-3 text-[16px] leading-relaxed font-medium text-ink-2">{i.impact}</p>
 
           {/* Where it stands in the loop. */}
           <ol className="mt-8 grid grid-cols-5" aria-label="Stage">
@@ -69,16 +69,16 @@ export function ImproveDetail() {
               const here = n === at
               return (
                 <li key={st.id} className="relative flex flex-col items-center text-center" aria-current={here ? 'step' : undefined}>
-                  {n > 0 && <span className={cx('absolute top-[11px] right-1/2 h-px w-full', n <= at ? 'bg-ink' : 'bg-line-strong')} />}
+                  {n > 0 && <span className={cx('absolute top-[11px] right-1/2 h-0.5 w-full', n <= at ? 'bg-ink' : 'bg-bg')} />}
                   <span
                     className={cx(
-                      'relative inline-flex size-[23px] items-center justify-center rounded-full border text-[11px]',
-                      done ? 'border-ink bg-ink text-[#0b0b0d]' : here ? (st.id === 'human-review' ? 'border-human-bright bg-human-bright text-[#2a1800]' : 'border-ink bg-ink text-[#0b0b0d]') : 'border-line-strong bg-[#0b0b0d] text-ink-3',
+                      'relative inline-flex size-6 items-center justify-center rounded-full text-[11.5px] font-semibold',
+                      done ? 'bg-ink text-bg' : here ? (st.id === 'human-review' ? 'bg-human-deep text-bg' : 'bg-ink text-bg') : 'bg-bg text-ink-3',
                     )}
                   >
                     {done ? <Check size={12} strokeWidth={3} /> : here && stage === 'merged' ? <Check size={12} strokeWidth={3} /> : n + 1}
                   </span>
-                  <span className={cx('mt-2 px-0.5 text-[12px] leading-tight sm:text-[13px]', here ? 'font-medium text-ink' : 'text-ink-2')}>{st.label}</span>
+                  <span className={cx('mt-2 px-0.5 text-[12px] leading-tight sm:text-[13px]', here ? 'font-semibold text-ink' : 'text-ink-2')}>{st.label}</span>
                 </li>
               )
             })}

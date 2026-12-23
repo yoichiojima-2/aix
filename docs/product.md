@@ -99,8 +99,8 @@ first milestone should measure it.
    step by step.
 4. **Agents check agents.** A second agent verifies work before anyone is asked
    to look. Human review is the exception, not a stage.
-5. **Never confuse an agent with a person.** Agents are violet squares, people are
-   neutral circles, everywhere.
+5. **Never confuse an agent with a person.** Agents are soft squares in their own band
+   colour, people are plain circles, everywhere.
 6. **Meet people where they work.** Questions arrive in Slack. Finished work is
    read in Notion. Nobody has to learn aix to work with an agent.
 7. **Everything can be traced, paused and, where possible, undone.**

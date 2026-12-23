@@ -37,11 +37,11 @@ export function Connections() {
           return (
             <Link key={c.id} to={`/connections/${c.id}`} dir="forward" className={cx('card press lift group flex flex-col p-5', isOff && 'opacity-70')}>
               <div className="flex items-start gap-3.5">
-                <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-surface-2 text-ink-2">
-                  <Icon size={22} strokeWidth={1.7} />
+                <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-[16px] bg-bg text-ink">
+                  <Icon size={22} strokeWidth={1.9} />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="font-display text-[21px] leading-none">{c.name}</h2>
+                  <h2 className="text-[19px] leading-none font-semibold tracking-[-0.02em]">{c.name}</h2>
                   <div className="mt-1.5 text-[14.5px] leading-snug text-ink-2">{c.role}</div>
                 </div>
                 {isOff ? (
@@ -53,7 +53,7 @@ export function Connections() {
                 )}
               </div>
               <div className="mono muted mt-3 truncate">{c.detail}</div>
-              <ul className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
+              <ul className="mt-4 flex flex-col gap-2">
                 {c.items.slice(0, 3).map((i) => (
                   <li key={i} className="flex items-start gap-2.5 text-[14px] leading-snug text-ink-2">
                     <span className="mt-[8px] size-1 shrink-0 rounded-full bg-ink-3" /> {i}
@@ -200,10 +200,10 @@ export function ConnectionDetail() {
           </Section>
 
           <Section title="Lately">
-            <ol className="relative ml-1.5 border-l border-line pl-5">
+            <ol className="card relative px-5 py-4 pl-10">
               {d.activity.map((a) => (
                 <li key={a.text} className="relative pb-4 text-[14.5px] leading-snug last:pb-0">
-                  <span className="absolute top-[7px] -left-[24px] size-2 rounded-full bg-line-strong" />
+                  <span className="absolute top-[7px] -left-[20px] size-2 rounded-full bg-surface-3" />
                   <span className="mono muted mr-2">{a.at}</span>
                   <span className="text-ink-2">{a.text}</span>
                 </li>
@@ -218,7 +218,7 @@ export function ConnectionDetail() {
             <Link to={next.to} dir="forward" className="card press lift mb-10 flex items-center gap-4 p-5">
               <span className="min-w-0 flex-1">
                 <span className="eyebrow">See it in aix</span>
-                <span className="font-display mt-1.5 block text-[19px] leading-tight">{next.label}</span>
+                <span className="mt-1 block text-[17px] leading-tight font-semibold tracking-[-0.012em]">{next.label}</span>
                 <span className="muted mt-1 block text-[13.5px] leading-snug">{next.hint}</span>
               </span>
               <ChevronRight size={18} className="shrink-0 text-ink-3" />

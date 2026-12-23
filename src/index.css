@@ -531,39 +531,7 @@ h2 em {
   animation: dash 1.2s linear infinite;
 }
 
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(6%, 8%, 0) scale(1.15);
-  }
-}
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1.1);
-  }
-  50% {
-    transform: translate3d(-8%, -6%, 0) scale(0.95);
-  }
-}
-.drift-a {
-  animation: drift-a 19s ease-in-out infinite;
-}
-.drift-b {
-  animation: drift-b 23s ease-in-out infinite;
-}
 
-@keyframes stream {
-  to {
-    stroke-dashoffset: -200;
-  }
-}
-.stream {
-  animation: stream 14s linear infinite;
-}
 
 @keyframes draw {
   from {
@@ -679,7 +647,7 @@ h2 em {
 @keyframes vt-in {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(6px);
   }
 }
 @keyframes vt-out-left {

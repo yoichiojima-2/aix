@@ -67,7 +67,7 @@ export function Goals() {
             </Link>
           )
         })}
-        <button className="press flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[28px] border border-dashed border-line-strong p-6 text-center hover:bg-tint" onClick={() => s.composeGoal()}>
+        <button className="press flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[28px] shadow-[inset_0_0_0_1.5px_var(--line-strong)] p-6 text-center hover:bg-tint" onClick={() => s.composeGoal()}>
           <span className="inline-flex size-12 items-center justify-center rounded-full bg-ink text-bg">
             <Plus size={22} />
           </span>

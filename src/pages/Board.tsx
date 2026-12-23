@@ -28,10 +28,10 @@ function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => v
       }}
       onDragEnd={onDragEnd}
       onClick={() => s.openWork(w.key)}
-      className={cx('press lift block w-full rounded-[18px] border bg-surface p-4 text-left', needs ? 'border-human-bright/50' : 'border-line')}
+      className={cx('press block w-full rounded-[20px] p-4 text-left', needs ? 'bg-bg' : 'bg-bg hover:brightness-[0.985]')}
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="size-2 shrink-0 rounded-full" style={{ background: zoneColor(w.zone) }} />
+        <span className="size-3 shrink-0 rounded-[4px]" style={{ background: zoneColor(w.zone) }} />
         <span className="mono muted whitespace-nowrap">{w.key}</span>
         {w.priority === 'high' && <span className="chip h-5 px-2 text-[11px]">High</span>}
         <span className="muted ml-auto text-[12px] whitespace-nowrap">{w.updated}</span>
@@ -169,16 +169,15 @@ export function Board() {
                 if (moved.hold) s.openWork(key)
               }}
               className={cx(
-                'min-h-[300px] flex-col rounded-[24px] border p-2.5 transition-colors lg:flex lg:min-h-[460px]',
+                'min-h-[300px] flex-col rounded-[28px] p-2.5 transition-colors lg:flex lg:min-h-[460px]',
                 lane === st ? 'flex' : 'hidden',
-                human ? 'border-human-bright/30 bg-human-soft/60' : 'border-line bg-tint',
-                over === st && 'border-agent bg-agent-soft',
+                over === st ? 'bg-agent-soft' : human ? 'bg-human-soft' : 'bg-surface',
               )}
             >
               <header className="mb-3 px-2 pt-1.5">
                 <div className="flex items-center gap-2">
                   {human && <Hand size={14} className="text-human" />}
-                  <h2 className={cx('font-display text-[18px] leading-none', human && 'text-human')}>{statusMeta[st].label}</h2>
+                  <h2 className={cx('text-[15.5px] leading-none font-semibold', human && 'text-human')}>{statusMeta[st].label}</h2>
                   <span className="muted text-[13px]">{items.length}</span>
                 </div>
                 <div className="muted mt-1 text-[12.5px]">{statusMeta[st].hint}</div>

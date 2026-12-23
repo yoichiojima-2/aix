@@ -164,7 +164,7 @@ function Inside({ item }: { item: WorkItem }) {
             const d = datasetById(id)
             const crosses = d.zone !== item.zone
             return (
-              <button key={id} onClick={() => leave(`/data/${d.id}`)} className="press flex items-center gap-2 rounded-[18px] bg-surface px-4 py-3 text-left hover:bg-tint">
+              <button key={id} onClick={() => leave(`/data/${d.id}`)} className="press flex items-center gap-2 rounded-[20px] bg-surface px-4 py-3 text-left hover:bg-surface-2">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14.5px] font-medium">{d.name}</span>
                   <span className="mono muted block truncate">{d.path}</span>
@@ -183,7 +183,7 @@ function Inside({ item }: { item: WorkItem }) {
         {item.output && (
           <>
             <h3 className="eyebrow mt-7 mb-3">Output</h3>
-            <button className="press flex w-full items-center gap-3 rounded-[18px] bg-surface px-4 py-3.5 text-left hover:bg-tint" onClick={() => leave(`/outputs/w-${item.key}`)}>
+            <button className="press flex w-full items-center gap-3 rounded-[20px] bg-surface px-4 py-3.5 text-left hover:bg-surface-2" onClick={() => leave(`/outputs/w-${item.key}`)}>
               <span className="min-w-0 flex-1">
                 <span className="font-display block text-[17px] leading-tight">{item.output.title}</span>
                 <span className="muted text-[13px]">Kept in {item.output.where}</span>

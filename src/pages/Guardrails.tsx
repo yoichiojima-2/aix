@@ -300,8 +300,8 @@ export function Guardrails() {
                       key={z.id}
                       title={`${z.name}: ${k === 'home' ? 'home zone' : k === 'bridge' ? 'read-only through a bridge' : k === 'sealed' ? 'sealed' : 'no access'}`}
                       className={cx(
-                        'flex h-10 min-w-0 items-center gap-2 rounded-[14px] border px-2.5',
-                        k === 'home' ? 'border-transparent bg-agent-soft text-agent' : k === 'bridge' ? 'border-agent/40 border-dashed text-ink-2' : 'border-line text-ink-3',
+                        'flex h-10 min-w-0 items-center gap-2 rounded-[14px] px-2.5',
+                        k === 'home' ? 'bg-agent-soft text-ink' : k === 'bridge' ? 'text-ink-2 shadow-[inset_0_0_0_1.5px_var(--band-deep)]' : 'bg-bg text-ink-3',
                       )}
                     >
                       {k === 'sealed' ? (
@@ -321,10 +321,10 @@ export function Guardrails() {
               <span className="size-3 rounded-[5px] bg-agent-soft" /> Home
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-3 rounded-[5px] border border-dashed border-agent/60" /> Through a bridge
+              <span className="size-3 rounded-[5px] shadow-[inset_0_0_0_1.5px_var(--band-deep)]" /> Through a bridge
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-3 rounded-[5px] bg-surface " /> Invisible
+              <span className="size-3 rounded-[5px] bg-surface" /> Invisible
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Lock size={11} /> Sealed
@@ -336,12 +336,12 @@ export function Guardrails() {
         <div className="card hidden overflow-hidden lg:block">
           <table className="w-full text-[14px]">
             <thead>
-              <tr className="border-b border-line">
+              <tr>
                 <th className="eyebrow px-5 py-3.5 text-left font-medium">Agent</th>
                 {zones.map((z) => (
                   <th key={z.id} className="px-2 py-3.5 text-center text-[12.5px] font-medium">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="size-1.5 rounded-full" style={{ background: zoneColor(z.id) }} />
+                      <span className="size-2.5 rounded-[4px]" style={{ background: zoneColor(z.id) }} />
                       {z.name.split(' ')[0]}
                     </span>
                   </th>
@@ -383,14 +383,14 @@ export function Guardrails() {
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2.5">
                       <span className="num text-[20px] text-ink-3">0{i + 1}</span>
-                      <span className="font-display text-[19px] leading-tight">{l.name}</span>
+                      <span className="text-[17px] leading-tight font-semibold tracking-[-0.012em]">{l.name}</span>
                     </span>
                     <span className="mt-1 block text-[14.5px] leading-snug text-ink-2">{l.text}</span>
                   </span>
                   <ChevronDown size={18} className={cx('mt-2 shrink-0 text-ink-3 transition-transform duration-300', open && 'rotate-180')} />
                 </button>
                 {open && (
-                  <div className="rise border-t border-line px-5 py-4 lg:pl-20">
+                  <div className="rise px-5 pt-0 pb-5 lg:pl-20">
                     {l.more.map((m) => (
                       <p key={m} className="mb-2.5 text-[14.5px] leading-relaxed text-ink-2 last:mb-0">
                         {m}

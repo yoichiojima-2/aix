@@ -53,18 +53,22 @@ in a sheet.
 Things to try: settle a decision, answer a question in one press, give the herd a
 goal from the home screen, open a card on the board and move it (one that waits on
 a person stays until it is answered), tap a zone on the
-data map, change an agent's freedom, press **Pause all**, switch between paper and ink.
+data map, change an agent's freedom, press **Pause all**, switch between light and dark.
 
 ## How it looks
 
-Ink on paper, lit by an aurora. A serif speaks for the company (titles, numbers,
-statements) and a sans does the work. Violet means an agent, saffron means a person
-is needed, and everything else stays quiet so those two read first.
+Soft and tonal, on a porcelain ground. Colour does the organising: a container is
+a tint with a rounded corner, with no borders and no shadows. Ink is for text and
+for the one filled button on a screen, a lilac tint marks what is chosen, and a warm
+tint means a person is needed. One typeface, Figtree, does the talking, and Outfit
+in a light weight is kept for large figures.
 
-The pictures are drawn from the things they stand for (`src/components/art.tsx`):
-a goal's plate grows rings as the goal advances, an agent's mark is cut from its
-name, and the home screen shows the herd as a field of work in motion. The same
-input always draws the same picture, and there are no image files.
+One gradation runs from lilac up to pale gold, and it only ever shows real amounts
+(`src/components/art.tsx`, `src/lib/dusk.ts`): a goal is a shape that fills toward
+its target with a band for each agent, the month's budget fills with a band for
+each team, and every team and agent keeps its own band colour on every screen. A
+band never carries text or a status by itself, so labels on it stay in ink. Squares
+are agents and circles are people, at every size.
 
 It is built for a phone first: a tab bar, sheets that rise from the bottom, and
 screens that slide in the direction you are going. On a desk the same screens sit
@@ -104,8 +108,8 @@ same data, under **UI directions** (in **More** on a phone).
 ## Stack
 
 Vite, React, TypeScript and Tailwind CSS, with react-router for navigation and
-lucide for icons. Type is Instrument Serif and Geist. Charts and art are small
-hand-written SVG components. Page transitions use the View Transitions API where
+lucide for icons (the navigation icons are drawn for aix in `src/components/icons.tsx`).
+Type is Figtree and Outfit. Charts and shapes are small hand-written components. Page transitions use the View Transitions API where
 the browser has it (`src/lib/nav.tsx`) and a plain entrance where it does not. All
 state lives in one in-memory store (`src/lib/store.tsx`) that stands in for the
 future API.

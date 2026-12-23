@@ -29,7 +29,8 @@ import {
   usd,
   bandTint,
 } from '../components/ui'
-import { agentBand } from '../lib/dusk'
+import { agentBand, zoneBand, zoneOrder } from '../lib/dusk'
+import { ShareBar } from '../components/art'
 
 /** One line that says what an agent is doing this minute. */
 function StateLine({ a }: { a: Agent }) {
@@ -87,7 +88,15 @@ export function Agents() {
         <Stat label="Cost this month" value={usd(totalCost)} sub="about 3% of the same work by hand" />
       </StatBand>
 
-      <div className="mb-10 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {/* The one gradation on this screen: the week's finished work, a band per team. */}
+      <ShareBar
+        className="mb-9 px-1"
+        title="Finished in 7 days, by team"
+        total={done.toLocaleString('en-US')}
+        parts={zoneOrder.map((z) => ({ id: z, label: zoneName(z).split(' ')[0], color: zoneBand(z), value: s.agents.filter((a) => a.zone === z).reduce((n, a) => n + a.done7d, 0) }))}
+      />
+
+      <div className="mb-10 grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
         {s.agents.map((a) => {
           const paused = s.herdPaused || a.state === 'paused'
           return (

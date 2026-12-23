@@ -4,9 +4,9 @@ import { agentById, autoActions, humanById, me, org, ruleById, totals, zoneName 
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Link, useGo } from '../lib/nav'
-import { Level, ShareBar } from '../components/art'
+import { GoalField, Level } from '../components/art'
 import { zoneBand, zoneOrder } from '../lib/dusk'
-import { Avatar, Meter, More, Section, Sparkline, cx, dueText, healthChip, pct } from '../components/ui'
+import { Avatar, Meter, More, Section, cx, dueText, healthChip, pct, usd } from '../components/ui'
 
 const greeting = () => {
   const h = new Date().getHours()
@@ -23,33 +23,36 @@ export function Today() {
   const share = totals.withoutHuman / totals.finishedThisWeek
   const first = humanById(me).name.split(' ')[0]
   const clear = open.length === 0 && asks.length === 0
-  const teams = zoneOrder
-    .map((z) => ({ id: z, label: zoneName(z), color: zoneBand(z), value: s.agents.filter((a) => a.zone === z).reduce((n, a) => n + a.done7d, 0) }))
-    .filter((t) => t.value > 0)
+  // Spend so far this month, by team, against the month's budget.
+  const spend = zoneOrder
+    .map((z) => ({ id: z, label: zoneName(z).split(' ')[0], color: zoneBand(z), amount: s.agents.filter((x) => x.zone === z).reduce((n, x) => n + x.costMonth, 0) }))
+    .filter((t) => t.amount > 0)
+    .map((t) => ({ ...t, share: t.amount / totals.budgetMonth }))
+  const spent = spend.reduce((n, t) => n + t.amount, 0)
 
   return (
     <>
-      {/* The morning: one figure, the one sentence that matters, and the week's work split by team. */}
-      <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-8 lg:mb-12 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
+      {/* The morning: one figure, the one sentence that matters, and the month's budget as a shape that fills. */}
+      <section className="mb-9 grid grid-cols-1 gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
         <div className="min-w-0 px-1">
           <div className="eyebrow">Tuesday 22 December · {org.name}</div>
           <h1 className="h-hero mt-2">
             {greeting()}, {first}.
           </h1>
-          <div className="mt-5 flex items-end gap-4">
-            <span className="num -ml-1 text-[84px] lg:text-[104px]">212</span>
-            <span className="pb-2.5 text-[15px] leading-snug text-ink-2 lg:pb-4 lg:text-[16px]">
+          <div className="mt-6 flex items-end gap-4">
+            <span className="num -ml-1 text-[88px] lg:text-[120px]">212</span>
+            <span className="pb-2.5 text-[15px] leading-snug text-ink-2 lg:pb-5 lg:text-[16px]">
               pieces of work finished
               <br />
               since yesterday evening
             </span>
           </div>
           {clear ? (
-            <p className="chip chip-ok mt-4 h-8 px-3.5 text-[13.5px]">
+            <p className="chip chip-ok mt-5 h-9 px-4 text-[13.5px]">
               <Check size={14} strokeWidth={2.5} /> Nothing needs you right now
             </p>
           ) : (
-            <Link to="/inbox" className="chip chip-human press mt-4 h-8 px-3.5 text-[13.5px]">
+            <Link to="/inbox" className="chip chip-human press mt-5 h-9 px-4 text-[13.5px]">
               <Hand size={14} />
               {open.length > 0 && `${open.length} ${open.length === 1 ? 'decision' : 'decisions'}`}
               {open.length > 0 && asks.length > 0 && ' and '}
@@ -57,8 +60,9 @@ export function Today() {
             </Link>
           )}
 
+          {/* On a desk the same line sits in the top bar. */}
           <form
-            className="relative mt-7 max-w-xl"
+            className="relative mt-7 max-w-xl lg:hidden"
             onSubmit={(e) => {
               e.preventDefault()
               s.composeGoal(draft)
@@ -76,55 +80,45 @@ export function Today() {
               <ArrowUp size={19} />
             </button>
           </form>
-        </div>
 
-        <Link to="/activity" className="card press lift block p-6">
-          <div className="eyebrow">Finished without a person, this week</div>
-          <div className="mt-3 flex items-end justify-between gap-3">
-            <div className="num text-[64px]">{pct(share, 1)}</div>
-            <Sparkline data={[88, 89.5, 91, 92.2, 93, 93.8, 94.6, 95.1, 95.7, 96.0, 96.4]} width={120} height={44} />
+          <div className="no-scrollbar -mx-5 mt-7 flex gap-2.5 overflow-x-auto px-5 lg:mx-0 lg:mt-9 lg:px-0">
+            <Link to="/activity" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
+              <span className="num text-[34px]">{pct(share, 1)}</span>
+              <span className="text-[13px] leading-tight text-ink-2">
+                finished without
+                <br />a person, this week
+              </span>
+            </Link>
+            <Link to="/guardrails" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
+              <span className="num text-[34px]">{totals.blockedThisWeek}</span>
+              <span className="text-[13px] leading-tight text-ink-2">
+                attempts stopped
+                <br />
+                by a guardrail
+              </span>
+            </Link>
+            <Link to="/inbox" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
+              <span className="num text-[34px]">{totals.medianDecisionTime.replace(' min', '')}</span>
+              <span className="text-[13px] leading-tight text-ink-2">
+                minutes, the median
+                <br />
+                time to a decision
+              </span>
+            </Link>
           </div>
-          <p className="mt-3 text-[14px] leading-relaxed text-ink-2">
-            {totals.withoutHuman.toLocaleString('en-US')} of {totals.finishedThisWeek.toLocaleString('en-US')} pieces of work. A person decided {totals.decisionsThisWeek} times, in a
-            median of {totals.medianDecisionTime}.
-          </p>
-        </Link>
-      </section>
-
-      {/* The one gradation on this screen: the week's finished work, a band per team. */}
-      <section className="mb-10 lg:mb-12">
-        <ShareBar
-          className="px-1"
-          title="Finished this week, by team"
-          total={teams.reduce((n, t) => n + t.value, 0).toLocaleString('en-US')}
-          parts={teams}
-        />
-        <div className="no-scrollbar -mx-4 mt-6 flex gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:px-0">
-          <Link to="/guardrails" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
-            <span className="num text-[34px]">{totals.blockedThisWeek}</span>
-            <span className="text-[13px] leading-tight text-ink-2">
-              attempts stopped
-              <br />
-              by a guardrail
-            </span>
-          </Link>
-          <Link to="/activity" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
-            <span className="num text-[34px]">${(totals.spendMonth / 1000).toFixed(1)}k</span>
-            <span className="text-[13px] leading-tight text-ink-2">
-              spent of ${(totals.budgetMonth / 1000).toFixed(1)}k
-              <br />
-              this month
-            </span>
-          </Link>
-          <Link to="/inbox" className="card press lift flex shrink-0 items-center gap-3 px-5 py-4">
-            <span className="num text-[34px]">{totals.medianDecisionTime.replace(' min', '')}</span>
-            <span className="text-[13px] leading-tight text-ink-2">
-              minutes, the median
-              <br />
-              time to a decision
-            </span>
-          </Link>
         </div>
+
+        {/* The one gradation on this screen: this month's budget, a band per team, and the pale space still unspent. */}
+        <Link to="/activity" className="press block" aria-label="Spend this month, by team. Open activity.">
+          <GoalField
+            bands={spend}
+            unit={(v) => usd(Math.round(v))}
+            caption={`left of ${usd(totals.budgetMonth)} this month`}
+            figure={usd(totals.budgetMonth - spent)}
+            label={`Budget this month: ${usd(spent)} of ${usd(totals.budgetMonth)} spent, in ${spend.length} bands, one per team`}
+            className="h-[320px] lg:h-[370px]"
+          />
+        </Link>
       </section>
 
       <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">

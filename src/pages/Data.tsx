@@ -115,13 +115,6 @@ function ZoneMap({
   const pending = request ? route(l, request.from, request.to, false) : null
   return (
     <svg viewBox={`0 0 ${l.W} ${l.H}`} className={className} role="group" aria-label="Map of data zones and the bridges between them">
-      <defs>
-        {zones.map((z) => (
-          <clipPath key={z.id} id={`${l.id}-clip-${z.id}`}>
-            <rect width={l.tw} height={l.th} rx={20} />
-          </clipPath>
-        ))}
-      </defs>
 
       {pending && (
         <line
@@ -129,8 +122,8 @@ function ZoneMap({
           y1={pending.line[1]}
           x2={pending.line[2]}
           y2={pending.line[3]}
-          stroke="#ffb347"
-          strokeWidth={1.6}
+          stroke="var(--human-bright)"
+          strokeWidth={2}
           strokeDasharray="2 6"
           strokeLinecap="round"
           opacity={0.9}
@@ -156,9 +149,8 @@ function ZoneMap({
               <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ink-3)" strokeWidth={1.4} strokeDasharray="1 7" strokeLinecap="round" />
             ) : (
               <>
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#8a7bff" strokeWidth={5} strokeLinecap="round" opacity={0.16} />
-                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="#b3a8ff" strokeWidth={1.8} strokeLinecap="round" className="flow" />
-                <polygon points={arrowHead(x1, y1, x2, y2)} fill="#b3a8ff" />
+                <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ink)" strokeWidth={1.8} strokeLinecap="round" className="flow" />
+                <polygon points={arrowHead(x1, y1, x2, y2)} fill="var(--ink)" />
               </>
             )}
           </g>
@@ -170,6 +162,7 @@ function ZoneMap({
         const nData = datasets.filter((d) => d.zone === z.id).length
         const nAgents = agents.filter((a) => a.zone === z.id).length
         const c = zoneColor(z.id)
+        const ink = (zone: { sealed?: boolean }) => (zone.sealed ? 'var(--ink)' : 'var(--band-ink)')
         return (
           <g
             key={z.id}
@@ -181,47 +174,37 @@ function ZoneMap({
             onClick={() => onZone(z.id)}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onZone(z.id)}
           >
-            <rect width={l.tw} height={l.th} rx={20} fill="#151518" />
-            {/* Each zone carries the same rings as a goal plate, in its own colour. */}
-            <g clipPath={`url(#${l.id}-clip-${z.id})`}>
-              {[26, 48, 70, 92, 114, 136, 158].map((r, i) => (
-                <circle key={r} cx={l.tw - 14} cy={l.th + 4} r={r} fill="none" stroke={c} strokeWidth={1.1} opacity={z.sealed ? 0.12 : 0.42 - i * 0.05} />
-              ))}
-              <circle cx={l.tw - 14} cy={l.th + 4} r={60} fill={c} opacity={z.sealed ? 0.04 : 0.1} />
-            </g>
+            {/* Each room is its team's band colour. A sealed room is left empty, behind a dashed edge. */}
             <rect
-              x={0.6}
-              y={0.6}
-              width={l.tw - 1.2}
-              height={l.th - 1.2}
-              rx={19.4}
-              fill="none"
-              stroke={z.sealed ? 'var(--line-strong)' : c}
-              strokeOpacity={z.sealed ? 1 : 0.6}
-              strokeWidth={1.2}
+              x={0.8}
+              y={0.8}
+              width={l.tw - 1.6}
+              height={l.th - 1.6}
+              rx={22}
+              fill={z.sealed ? 'var(--bg)' : c}
+              stroke={z.sealed ? 'var(--ink-3)' : 'none'}
+              strokeWidth={1.4}
               strokeDasharray={z.sealed ? '5 5' : undefined}
             />
-            <circle cx={19} cy={25} r={9} fill={c} opacity={0.22} />
-            <circle cx={19} cy={25} r={4.5} fill={c} />
-            <text x={35} y={l.short ? 31.5 : 32.5} fontSize={l.short ? 20 : 23} fill="var(--ink)" style={{ fontFamily: 'var(--font-display)' }}>
+            <text x={14} y={l.short ? 30 : 32} fontSize={l.short ? 17 : 19} fontWeight={600} letterSpacing="-0.3" fill={ink(z)}>
               {l.short ? shortName(z.id) : z.name}
             </text>
-            <text x={14} y={l.short ? 54 : 57} fontSize={l.short ? 9.5 : 11.5} fill="var(--ink-3)" style={{ fontFamily: 'var(--font-mono)' }}>
+            <text x={14} y={l.short ? 54 : 57} fontSize={l.short ? 9.5 : 11.5} fill={ink(z)} opacity={0.72}>
               {z.project}
             </text>
             {z.sealed ? (
               <>
                 <Lock x={14} y={l.th - 30} size={l.short ? 13 : 14} color="var(--ink-2)" />
-                <text x={33} y={l.th - 18.5} fontSize={l.short ? 11.5 : 13} fill="var(--ink-2)">
+                <text x={33} y={l.th - 18.5} fontSize={l.short ? 11.5 : 13} fontWeight={500} fill="var(--ink-2)">
                   Sealed. No bridges.
                 </text>
               </>
             ) : (
               <>
-                <text x={14} y={l.th - 36} fontSize={l.short ? 11.5 : 13} fill="var(--ink-2)">
+                <text x={14} y={l.th - 36} fontSize={l.short ? 11.5 : 13} fontWeight={500} fill="var(--band-ink)">
                   {nData} data {nData === 1 ? 'set' : 'sets'}
                 </text>
-                <text x={14} y={l.th - 18.5} fontSize={l.short ? 11.5 : 13} fill="var(--ink-2)">
+                <text x={14} y={l.th - 18.5} fontSize={l.short ? 11.5 : 13} fontWeight={500} fill="var(--band-ink)">
                   {nAgents} {nAgents === 1 ? 'agent lives' : 'agents live'} here
                 </text>
               </>
@@ -276,7 +259,7 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
           </>
         }
       >
-        <h2 className="font-display text-[26px] leading-[1.12]">{z.name}</h2>
+        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">{z.name}</h2>
       </SheetHeader>
       <SheetBody>
         <p className="text-[16px] leading-relaxed text-ink-2">{z.summary}</p>
@@ -393,22 +376,22 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
           </>
         }
       >
-        <h2 className="font-display text-[25px] leading-[1.12]">{b.what}</h2>
+        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">{b.what}</h2>
       </SheetHeader>
       <SheetBody>
-        <div className="hero relative overflow-hidden rounded-[28px] p-5">
+        <div className="hero rounded-[28px] p-5">
           <div className="relative flex items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="eyebrow">From</div>
-              <div className="font-display mt-1 truncate text-[20px] leading-tight">{shortName(b.from)}</div>
+              <div className="mt-1 truncate text-[18px] leading-tight font-semibold tracking-[-0.015em]">{shortName(b.from)}</div>
             </div>
             <svg viewBox="0 0 120 20" className="h-5 min-w-[72px] flex-1" aria-hidden>
-              <line x1="4" y1="10" x2="108" y2="10" stroke={closed ? 'var(--ink-3)' : '#b3a8ff'} strokeWidth="2" strokeLinecap="round" className={closed ? undefined : 'flow'} strokeDasharray={closed ? '1 7' : undefined} />
-              {!closed && <path d="M106,4 L116,10 L106,16 z" fill="#b3a8ff" />}
+              <line x1="4" y1="10" x2="108" y2="10" stroke={closed ? 'var(--ink-3)' : 'var(--ink)'} strokeWidth="2" strokeLinecap="round" className={closed ? undefined : 'flow'} strokeDasharray={closed ? '1 7' : undefined} />
+              {!closed && <path d="M106,4 L116,10 L106,16 z" fill="var(--ink)" />}
             </svg>
             <div className="min-w-0 text-right">
               <div className="eyebrow">To</div>
-              <div className="font-display mt-1 truncate text-[20px] leading-tight">{shortName(b.to)}</div>
+              <div className="mt-1 truncate text-[18px] leading-tight font-semibold tracking-[-0.015em]">{shortName(b.to)}</div>
             </div>
           </div>
         </div>
@@ -511,7 +494,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
     return (
       <>
         <SheetHeader eyebrow="Bridge request">
-          <h2 className="font-display text-[25px] leading-[1.12]">
+          <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">
             Sent to <em>{owner.name.split(' ')[0]}</em>
           </h2>
         </SheetHeader>
@@ -568,7 +551,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
   return (
     <>
       <SheetHeader eyebrow="New bridge">
-        <h2 className="font-display text-[25px] leading-[1.12]">
+        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">
           Ask for the <em>smallest view</em> that would do
         </h2>
       </SheetHeader>
@@ -681,18 +664,18 @@ export function Data() {
         <Stat label="Crossings stopped, 7 days" value="3" sub="none reached the data" tone="ok" />
       </StatBand>
 
-      <section className="hero relative mb-4 overflow-hidden rounded-[32px]">
+      <section className="card mb-2.5 rounded-[32px]">
         <div className="relative p-4 lg:p-8">
           <div className="mb-4 flex items-end justify-between gap-4 px-1 lg:mb-6">
             <div>
               <div className="eyebrow">The map</div>
-              <h2 className="font-display mt-1.5 text-[23px] leading-[1.12] lg:text-[30px]">
+              <h2 className="h-section mt-1">
                 Six rooms, <em>{openBridges === 1 ? 'one door' : `${openBridges} doors`}</em>
               </h2>
             </div>
             <span className="hidden items-center gap-2 text-[13px] text-ink-2 sm:inline-flex">
               <svg width="34" height="8" aria-hidden>
-                <line x1="1" y1="4" x2="33" y2="4" stroke="#b3a8ff" strokeWidth="1.8" className="flow" />
+                <line x1="1" y1="4" x2="33" y2="4" stroke="var(--ink)" strokeWidth="1.8" className="flow" />
               </svg>
               A bridge, and the way data flows
             </span>
@@ -706,7 +689,7 @@ export function Data() {
         </div>
       </section>
       {request && (
-        <button className="press mb-4 flex w-full items-center gap-3 rounded-[28px] bg-human-soft p-4 text-left" onClick={() => setOpen({ kind: 'request' })}>
+        <button className="press mb-4 flex w-full items-center gap-3 rounded-[28px] bg-human-soft p-5 text-left" onClick={() => setOpen({ kind: 'request' })}>
           <Hourglass size={18} className="shrink-0 text-human" />
           <span className="min-w-0 flex-1 text-[14.5px] leading-snug">
             <span className="font-medium text-human">A new bridge is waiting for {firstName(zoneOwner(request.from))}:</span> {request.what}
@@ -805,7 +788,7 @@ export function Data() {
                   <ZoneChip zone={b.from} /> <ArrowRight size={14} className="text-ink-3" /> <ZoneChip zone={b.to} />
                   {off && <span className="chip ml-auto">Closed</span>}
                 </span>
-                <span className="font-display mt-3.5 block text-[19px] leading-[1.12]">{b.what}</span>
+                <span className="mt-3.5 block text-[17px] leading-[1.25] font-semibold tracking-[-0.012em]">{b.what}</span>
                 <span className="muted mt-1.5 block text-[14px] leading-snug">{b.shape}</span>
                 <span className="mt-auto flex items-center gap-2.5 pt-4 text-[13px] text-ink-2">
                   <Avatar who={{ kind: 'human', id: b.approvedBy }} size={24} />
@@ -818,14 +801,14 @@ export function Data() {
             )
           })}
           {request && (
-            <button className="press flex flex-col rounded-[28px] border border-dashed border-human-bright/60 bg-human-soft/60 p-5 text-left" onClick={() => setOpen({ kind: 'request' })}>
+            <button className="press flex flex-col rounded-[28px] bg-human-soft p-5 text-left" onClick={() => setOpen({ kind: 'request' })}>
               <span className="flex flex-wrap items-center gap-1.5">
                 <ZoneChip zone={request.from} /> <ArrowRight size={14} className="text-ink-3" /> <ZoneChip zone={request.to} />
                 <span className="chip chip-human ml-auto">
                   <Hourglass size={11} /> Waiting for the owner
                 </span>
               </span>
-              <span className="font-display mt-3.5 block text-[19px] leading-[1.12]">{request.what}</span>
+              <span className="mt-3.5 block text-[17px] leading-[1.25] font-semibold tracking-[-0.012em]">{request.what}</span>
               <span className="mt-auto flex items-center gap-2.5 pt-4 text-[13px] text-ink-2">
                 <Avatar who={{ kind: 'human', id: zoneOwner(request.from) }} size={24} />
                 <span className="min-w-0 flex-1 truncate">{humanById(zoneOwner(request.from)).name} decides</span>
@@ -835,14 +818,14 @@ export function Data() {
           )}
           {!request && (
             <button
-              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[28px] border border-dashed border-line-strong p-6 text-center hover:bg-tint"
+              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[28px] shadow-[inset_0_0_0_1.5px_var(--line-strong)] p-6 text-center hover:bg-tint"
               onClick={() => setOpen({ kind: 'request' })}
             >
               <span className="inline-flex size-12 items-center justify-center rounded-full bg-ink text-bg">
                 <Plus size={22} />
               </span>
               <span>
-                <span className="font-display block text-[19px]">Request a new bridge</span>
+                <span className="block text-[17px] leading-[1.25] font-semibold tracking-[-0.012em]">Request a new bridge</span>
                 <span className="muted block text-[14px] leading-snug">Describe the smallest view that would do. The owner of the data decides.</span>
               </span>
             </button>

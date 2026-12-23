@@ -113,10 +113,10 @@ function EventInside({ e }: { e: AuditEvent }) {
         </div>
 
         <h3 className="eyebrow mt-7 mb-3">What happened, step by step</h3>
-        <ol className="relative ml-2.5 border-l border-line pl-6">
+        <ol className="relative ml-2.5 pl-6">
           {trace(e).map((t, i) => (
             <li key={i} className="relative pb-4 text-[14.5px] leading-snug text-ink-2 last:pb-0">
-              <span className="num absolute top-0 -left-[35px] inline-flex size-5 items-center justify-center rounded-full bg-surface-2 text-[13px] text-ink-2">{i + 1}</span>
+              <span className="absolute top-0 -left-[11px] inline-flex size-[22px] items-center justify-center rounded-full bg-surface text-[12px] font-semibold text-ink-2">{i + 1}</span>
               {t}
             </li>
           ))}

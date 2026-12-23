@@ -56,26 +56,26 @@ export function Improve() {
         lead="Forge, the software engineer agent, reads where other agents got stuck and fixes the platform through pull requests on GitHub."
       />
 
-      <Link to="/agents/forge" dir="forward" className="hero press relative mb-10 block overflow-hidden rounded-[32px] p-6 lg:p-9">
+      <Link to="/agents/forge" dir="forward" className="hero press mb-10 block p-6 lg:p-9">
         <div className="relative">
           <div className="flex items-center gap-3.5">
             <Avatar who={{ kind: 'agent', id: 'forge' }} size={52} />
             <div className="min-w-0 flex-1">
-              <div className="font-display text-[23px] leading-none">{forge.name}</div>
+              <div className="text-[20px] leading-none font-semibold tracking-[-0.02em]">{forge.name}</div>
               <div className="mt-1 text-[14px] text-ink-2">{forge.role}</div>
             </div>
-            <ChevronRight size={20} className="shrink-0 text-ink-3" />
+            <ChevronRight size={20} className="shrink-0 text-ink-2" />
           </div>
           <div className="mt-7 flex flex-wrap items-end gap-x-10 gap-y-5">
             <div>
               <div className="eyebrow text-ink-2">Work finished without a person</div>
               <div className="mt-2 flex items-end gap-4">
                 <span className="num text-[52px] lg:text-[64px]">
-                  88% <span className="text-ink-3">to</span> 96.4%
+                  88% <span className="text-ink-2">to</span> 96.4%
                 </span>
               </div>
             </div>
-            <Sparkline data={[88, 89.5, 91, 92.2, 93, 93.8, 94.6, 95.1, 95.7, 96.0, 96.4]} width={160} height={56} color="#7fe3ab" />
+            <Sparkline data={[88, 89.5, 91, 92.2, 93, 93.8, 94.6, 95.1, 95.7, 96.0, 96.4]} width={160} height={56} />
             <div className="flex gap-10">
               <div>
                 <div className="eyebrow text-ink-2">Merged in 10 weeks</div>
@@ -117,15 +117,15 @@ export function Improve() {
                 key={st.id}
                 aria-label={st.label}
                 className={cx(
-                  'min-h-[220px] flex-col rounded-[24px] border p-2.5 lg:flex lg:min-h-[340px]',
+                  'min-h-[220px] flex-col rounded-[28px] p-2.5 lg:flex lg:min-h-[340px]',
                   lane === st.id ? 'flex' : 'hidden',
-                  human ? 'border-human-bright/30 bg-human-soft/60' : 'border-line bg-tint',
+                  human ? 'bg-human-soft' : 'bg-surface',
                 )}
               >
                 <header className="mb-3 px-2 pt-1.5">
                   <div className="flex items-center gap-2">
                     {human && <Hand size={14} className="text-human" />}
-                    <h3 className={cx('font-display text-[18px] leading-none', human && 'text-human')}>{st.label}</h3>
+                    <h3 className={cx('text-[15.5px] leading-none font-semibold', human && 'text-human')}>{st.label}</h3>
                     <span className="muted text-[13px]">{items.length}</span>
                   </div>
                   <div className="muted mt-1 text-[12.5px]">{st.hint}</div>
@@ -166,7 +166,7 @@ export function Improve() {
                       <dd className="font-medium text-ok">{i.impact}</dd>
                     </dl>
                   </div>
-                  <ul className="flex flex-col gap-2 border-line md:border-l md:pl-5">
+                  <ul className="flex flex-col gap-2 md:pl-5">
                     {i.checks.map((c) => {
                       const ok = stage === 'merged' ? true : c.ok
                       return (

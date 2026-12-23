@@ -117,12 +117,12 @@ export function ShareBar({
         className="grain-band grow-x relative mt-2.5 h-[22px] rounded-full"
         style={{ background: barGradient(live) }}
       />
-      <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-1.5 text-[14px] font-medium sm:grid-cols-4">
+      <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[14px] font-medium">
         {live.map((p) => (
-          <li key={p.id} className="flex min-w-0 items-center gap-2">
+          <li key={p.id} className="flex items-center gap-2">
             <span className="size-3 shrink-0 rounded-full" style={{ background: p.color }} />
-            <span className="truncate">{p.label}</span>
-            <span className="muted ml-auto" style={{ fontVariantNumeric: 'tabular-nums' }}>
+            <span>{p.label}</span>
+            <span className="muted" style={{ fontVariantNumeric: 'tabular-nums' }}>
               {p.value.toLocaleString('en-US')}
             </span>
           </li>

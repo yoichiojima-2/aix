@@ -38,14 +38,14 @@ function Row({ item, selected }: { item: Item; selected: boolean }) {
       to={`/inbox/${item.id}`}
       dir={isDesk() ? 'none' : 'forward'}
       className={cx(
-        'press flex items-start gap-3 rounded-[28px] border p-4 text-left',
-        selected ? 'border-line bg-surface lg:border-ink' : 'border-line bg-surface hover:bg-tint',
+        'press flex items-start gap-3 rounded-[24px] p-4 text-left',
+        selected ? 'bg-surface lg:bg-agent-soft' : 'bg-surface hover:bg-surface-2',
       )}
     >
       {agentId ? (
         <Avatar who={{ kind: 'agent', id: agentId }} size={36} />
       ) : (
-        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-2 text-ink-3">
+        <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-tint text-ink-3">
           <Bell size={16} />
         </span>
       )}
@@ -170,11 +170,11 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
                 aria-checked={choice === i}
                 onClick={() => setChoice(i)}
                 className={cx(
-                  'press flex items-start gap-3.5 rounded-[20px] border p-4 text-left',
-                  choice === i ? 'border-ink bg-tint' : 'border-line hover:bg-tint',
+                  'press flex items-start gap-3.5 rounded-[22px] p-4 text-left',
+                  choice === i ? 'bg-agent-soft' : 'bg-surface hover:bg-surface-2',
                 )}
               >
-                <span className={cx('mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors', choice === i ? 'border-ink bg-ink' : 'border-line-strong')}>
+                <span className={cx('mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full transition-colors', choice === i ? 'bg-ink' : 'bg-bg shadow-[inset_0_0_0_1.5px_var(--line-strong)]')}>
                   {choice === i && <Check size={12} strokeWidth={3} className="pop-in text-bg" />}
                 </span>
                 <span className="min-w-0 flex-1">
