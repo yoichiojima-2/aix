@@ -152,7 +152,7 @@ export function Floor() {
                   <text x={12} y={22} fontSize="11.5" fill="var(--ink-2)">
                     {short(g.metric.label, 25)}
                   </text>
-                  <text x={12} y={50} fontSize="27" fontFamily="var(--font-figure)" fontWeight={300} fill="var(--ink)">
+                  <text x={12} y={50} fontSize="27" style={{ fontFamily: 'var(--type-figure)', fontWeight: 'var(--figure-weight)' as unknown as number }} fill="var(--ink)">
                     {fmt(g.metric.now, g.metric.unit)}
                   </text>
                   <circle cx={146} cy={41} r={4.5} fill={risk ? 'var(--human-bright)' : 'var(--ok)'}>

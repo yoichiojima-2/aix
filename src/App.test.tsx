@@ -77,4 +77,17 @@ describe('core flows', () => {
     fireEvent.click(start)
     expect(await screen.findByText('The team is planning')).toBeTruthy()
   })
+
+  it('the look switcher changes colour, type and corners without leaving the screen', () => {
+    renderAt('/goals')
+    fireEvent.click(screen.getByRole('button', { name: 'Compare looks' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Tide' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Inter' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Crisp' }))
+    const root = document.documentElement.dataset
+    expect([root.look, root.type, root.shape]).toEqual(['tide', 'inter', 'crisp'])
+    expect(screen.getByRole('heading', { name: /What should be true/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /Back to Dusk/ }))
+    expect([root.look, root.type, root.shape]).toEqual(['dusk', 'figtree', 'round'])
+  })
 })

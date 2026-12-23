@@ -70,6 +70,13 @@ each team, and every team and agent keeps its own band colour on every screen. A
 band never carries text or a status by itself, so labels on it stay in ink. Squares
 are agents and circles are people, at every size.
 
+Dusk is one of several looks that can be compared on any screen. The **Look** button
+in the corner switches colour (Dusk, a deeper Dusk, Tide, Ember, Moss, Stone), type
+(Figtree, Inter, Manrope, or DM Sans with soft serif figures) and corners (round,
+soft, crisp), in light or dark. A look can be put in the address, before the `#`:
+`?look=tide&type=inter&shape=crisp`. The sets live in `src/index.css` and
+`src/lib/look.ts`.
+
 It is built for a phone first: a tab bar, sheets that rise from the bottom, and
 screens that slide in the direction you are going. On a desk the same screens sit
 beside a sidebar.
@@ -109,7 +116,7 @@ same data, under **UI directions** (in **More** on a phone).
 
 Vite, React, TypeScript and Tailwind CSS, with react-router for navigation and
 lucide for icons (the navigation icons are drawn for aix in `src/components/icons.tsx`).
-Type is Figtree and Outfit. Charts and shapes are small hand-written components. Page transitions use the View Transitions API where
+Type is Figtree and Outfit, with three more sets for the look switcher. Charts and shapes are small hand-written components. Page transitions use the View Transitions API where
 the browser has it (`src/lib/nav.tsx`) and a plain entrance where it does not. All
 state lives in one in-memory store (`src/lib/store.tsx`) that stands in for the
 future API.

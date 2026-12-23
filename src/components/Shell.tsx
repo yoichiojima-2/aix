@@ -60,7 +60,7 @@ export function Logo({ size = 26 }: { size?: number }) {
         <rect width="28" height="28" rx="9" fill="var(--band-1)" />
         <circle cx="9.5" cy="10.5" r="2.6" fill="var(--band-ink)" />
         <circle cx="18.5" cy="10.5" r="2.6" fill="var(--band-ink)" />
-        <circle cx="14" cy="18.5" r="2.6" fill="#c8644f" />
+        <circle cx="14" cy="18.5" r="2.6" fill="var(--human-bright)" />
       </svg>
       <span className="text-[23px] leading-none font-bold tracking-[-0.04em]">aix</span>
     </span>
@@ -271,7 +271,7 @@ function Sidebar({ waiting }: { waiting: number }) {
 
 function TabBar({ waiting, onMore, moreActive, at }: { waiting: number; onMore: () => void; moreActive: boolean; at: string }) {
   const tab = 'relative flex h-[54px] flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-[11.5px] transition-colors'
-  const pill = (on: boolean) => cx('inline-flex h-[30px] w-[54px] items-center justify-center rounded-full transition-colors duration-300', on && 'bg-agent-soft')
+  const pill = (on: boolean) => cx('navpill inline-flex h-[30px] w-[54px] items-center justify-center rounded-full transition-colors duration-300', on && 'bg-agent-soft')
   return (
     <nav
       aria-label="Main"

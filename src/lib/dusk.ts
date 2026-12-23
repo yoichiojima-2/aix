@@ -8,35 +8,36 @@ import { agents } from '../data/mock'
 import type { Goal, WorkItem, ZoneId } from '../data/types'
 import { progress } from './goal'
 
-export const BANDS = ['#b3a6d9', '#d3afcf', '#edbbae', '#f2cfa6', '#efe0b6', '#e7e6d0'] as const
-export const BAND_DEEP = '#a698d1'
-export const BAND_INK = '#2e2b33'
+// Every colour here is a CSS variable, so the look switcher (src/lib/look.ts)
+// can swap the whole palette without a screen being drawn again.
+export const BAND_DEEP = 'var(--band-deep)'
+export const BAND_INK = 'var(--band-ink)'
 
 /** Each team has one band, in the order the gradation rises. */
 const zoneBands: Record<ZoneId, string> = {
-  finance: BANDS[0],
-  sales: BANDS[1],
-  ops: BANDS[2],
-  support: BANDS[3],
-  // The two palest bands melt into the ground as a chip or a square, so teams take a slightly deeper step of each.
-  people: '#ead7a4',
-  platform: '#d4d9ba',
+  finance: 'var(--band-1)',
+  sales: 'var(--band-2)',
+  ops: 'var(--band-3)',
+  support: 'var(--band-4)',
+  // The two palest bands melt into the ground as a chip or a square, so these teams take a slightly deeper step of each.
+  people: 'var(--band-5-deep)',
+  platform: 'var(--band-6-deep)',
 }
 export const zoneBand = (z: ZoneId) => zoneBands[z]
 export const zoneOrder: ZoneId[] = ['finance', 'sales', 'ops', 'support', 'people', 'platform']
 
 /** Eight steps along the same rise, so two agents of one team are near each other but not the same. */
-const ramp = ['#b3a6d9', '#c3abd4', '#d3afcf', '#e0b5be', '#edbbae', '#f0c5aa', '#f2cfa6', '#d4d9ba']
+const RAMP = 8
 
 /** Where an agent sits on the rise. An agent keeps this colour on every screen. */
 export const agentRank = (id: string) => {
   const i = agents.findIndex((a) => a.id === id)
-  if (i >= 0) return i % ramp.length
+  if (i >= 0) return i % RAMP
   let h = 0
   for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0
-  return h % ramp.length
+  return h % RAMP
 }
-export const agentBand = (id: string) => ramp[agentRank(id)]
+export const agentBand = (id: string) => `var(--ramp-${agentRank(id) + 1})`
 
 export interface Band {
   id: string
@@ -64,13 +65,8 @@ export function goalBands(g: Goal, work: WorkItem[], name: (id: string) => strin
   return ids.map((id, i) => ({ id, label: name(id), share: (p * weights[i]) / sum, amount: amounts[i], color: agentBand(id) }))
 }
 
-const rgb = (hex: string) => {
-  const n = parseInt(hex.slice(1), 16)
-  return [n >> 16, (n >> 8) & 255, n & 255]
-}
-const clear = (hex: string) => `rgba(${rgb(hex).join(', ')}, 0)`
 /** A slightly deeper step of a band, for the foot of a shape. */
-const deeper = (hex: string) => (hex.toLowerCase() === BANDS[0] ? BAND_DEEP : `rgb(${rgb(hex).map((v) => Math.round(v * 0.93)).join(', ')})`)
+const deeper = (color: string) => (color === 'var(--band-1)' || color === 'var(--ramp-1)' ? BAND_DEEP : `color-mix(in srgb, ${color} 93%, #000)`)
 
 /**
  * The fill of a field: bands stacked from the bottom with soft joins, a deeper
@@ -90,7 +86,7 @@ export function fieldGradient(bands: { share: number; color: string }[]) {
   }
   const top = live[live.length - 1].color
   const haze = Math.min(0.045, Math.max(0.008, surface / 3))
-  stops.push(`${top} ${pc(surface - haze * 0.6)}`, `${clear(top)} ${pc(surface + haze)}`)
+  stops.push(`${top} ${pc(surface - haze * 0.6)}`, `transparent ${pc(surface + haze)}`)
   return `linear-gradient(to top, ${stops.join(', ')})`
 }
 

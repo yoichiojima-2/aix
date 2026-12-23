@@ -64,7 +64,7 @@ export function LineChart({
         <path d={`${line} L${x(data.length - 1)},${height - pad.b} L${x(0)},${height - pad.b} Z`} fill={tint} opacity={0.45} />
         <path d={line} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ ['--len' as string]: w * 2 } as React.CSSProperties} />
         <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r={4} fill={color} stroke="var(--surface)" strokeWidth={2.5} />
-        <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 6} fontSize="22" fontFamily="var(--font-figure)" fontWeight={300} fill="var(--ink)">
+        <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 6} fontSize="22" style={{ fontFamily: 'var(--type-figure)', fontWeight: 'var(--figure-weight)' as unknown as number }} fill="var(--ink)">
           {label(data[data.length - 1])}
         </text>
         <text x={pad.l} y={height - 6} fontSize="12" fill="var(--ink-3)">
