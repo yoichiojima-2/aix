@@ -189,7 +189,7 @@ function ZoneMap({
             <text x={14} y={l.short ? 30 : 32} fontSize={l.short ? 17 : 19} fontWeight={600} letterSpacing="-0.3" fill={ink(z)}>
               {l.short ? shortName(z.id) : z.name}
             </text>
-            <text x={14} y={l.short ? 54 : 57} fontSize={l.short ? 9.5 : 11.5} fill={ink(z)} opacity={0.72}>
+            <text x={14} y={l.short ? 54 : 57} fontSize={l.short ? 9.5 : 11.5} fill={ink(z)} opacity={0.86} fontWeight={500}>
               {z.project}
             </text>
             {z.sealed ? (
@@ -818,7 +818,7 @@ export function Data() {
           )}
           {!request && (
             <button
-              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[28px] shadow-[inset_0_0_0_1.5px_var(--line-strong)] p-6 text-center hover:bg-tint"
+              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[28px] bg-tint p-6 text-center hover:bg-tint"
               onClick={() => setOpen({ kind: 'request' })}
             >
               <span className="inline-flex size-12 items-center justify-center rounded-full bg-ink text-bg">

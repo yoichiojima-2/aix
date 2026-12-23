@@ -154,7 +154,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
         {d.evidence.map((e) => (
           <div key={e.label} className="bg-surface px-4 py-3.5">
             <div className="muted text-[12px] leading-tight">{e.label}</div>
-            <div className="num mt-1.5 text-[24px]">{e.value}</div>
+            <div className="mt-1 text-[16px] leading-snug font-semibold">{e.value}</div>
           </div>
         ))}
       </div>
@@ -195,7 +195,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
             </span>
           </div>
 
-          <div className="mt-6 flex flex-col gap-2.5 border-t border-line pt-5 sm:flex-row sm:items-center">
+          <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <button
               className="btn btn-primary h-12 px-6 text-[15px]"
               onClick={() => {
@@ -368,7 +368,7 @@ function KnowDetail({ n, next }: { n: Notice; next?: Item }) {
           <ChevronRight size={17} className="text-ink-3" />
         </Link>
       )}
-      <div className="mt-6 flex flex-col gap-2.5 border-t border-line pt-5 sm:flex-row sm:items-center">
+      <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <button
           className="btn btn-primary h-12 px-6 text-[15px]"
           onClick={() => {
@@ -425,7 +425,7 @@ export function Inbox() {
           eyebrow={open.length === 0 ? 'Nothing waiting' : `${open.filter((i) => i.kind !== 'know').length} waiting on a person · ${open.filter((i) => i.kind === 'know').length} to know`}
           title={
             <>
-              Inbox <em className="text-ink-3">by exception</em>
+              Inbox by exception
             </>
           }
           lead={

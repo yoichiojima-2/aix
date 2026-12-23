@@ -90,7 +90,7 @@ export function Settings() {
             </div>
           </Section>
 
-          <Section title="Appearance" hint="Paper for the day, ink for the night.">
+          <Section title="Appearance" hint="Light for the day, dark for the night.">
             <div className="card flex items-center justify-between gap-4 px-5 py-4">
               <span className="text-[15px] font-medium">Theme</span>
               <Seg
@@ -98,8 +98,8 @@ export function Settings() {
                 value={s.theme}
                 onChange={(v) => v !== s.theme && s.toggleTheme()}
                 options={[
-                  { id: 'light', label: 'Paper' },
-                  { id: 'dark', label: 'Ink' },
+                  { id: 'light', label: 'Light' },
+                  { id: 'dark', label: 'Dark' },
                 ]}
               />
             </div>

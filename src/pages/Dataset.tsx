@@ -68,7 +68,7 @@ export function DatasetDetail() {
             </div>
             <div className="bg-bg px-4 py-3.5">
               <div className="eyebrow">Fresh</div>
-              <div className="num mt-2 text-[22px] leading-[1.15] lg:text-[30px]">{d.freshness}</div>
+              <div className="mt-2.5 text-[17px] leading-[1.2] font-semibold lg:mt-4 lg:text-[20px]">{d.freshness}</div>
             </div>
           </div>
         </div>

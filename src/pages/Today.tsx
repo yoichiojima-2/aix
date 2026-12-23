@@ -137,13 +137,13 @@ export function Today() {
             ) : (
               <>
                 {open.length > 0 && (
-                  <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 lg:-mx-2 lg:px-2">
+                  <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-0.5 lg:mx-0 lg:px-0 lg:[mask-image:linear-gradient(90deg,#000_calc(100%-56px),transparent)]">
                     {open.map((d) => (
                       <Link
                         key={d.id}
                         to={`/inbox/${d.id}`}
                         dir="forward"
-                        className="hero-human press flex w-[84%] shrink-0 snap-center flex-col rounded-[28px] p-5 sm:w-[340px] lg:w-[46%] lg:snap-start"
+                        className="hero-human press flex w-[84%] shrink-0 snap-center flex-col rounded-[28px] p-5 sm:w-[340px] lg:w-[44%] lg:snap-start"
                       >
                         <div className="flex items-center gap-1.5 text-[12.5px] font-semibold text-human">
                           <Hand size={13} /> {ruleById(d.ruleId).name}

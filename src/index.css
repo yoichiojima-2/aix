@@ -257,7 +257,7 @@ h2 em {
     @apply inline-flex w-max gap-0.5 rounded-full bg-tint p-1;
   }
   .seg-item {
-    @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-4 text-[13.5px] font-semibold whitespace-nowrap text-ink-3 transition-colors;
+    @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-ink-3 transition-colors;
   }
   .seg-item[aria-pressed="true"],
   .seg-item[aria-selected="true"] {

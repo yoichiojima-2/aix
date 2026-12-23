@@ -301,7 +301,7 @@ export function Guardrails() {
                       title={`${z.name}: ${k === 'home' ? 'home zone' : k === 'bridge' ? 'read-only through a bridge' : k === 'sealed' ? 'sealed' : 'no access'}`}
                       className={cx(
                         'flex h-10 min-w-0 items-center gap-2 rounded-[14px] px-2.5',
-                        k === 'home' ? 'bg-agent-soft text-ink' : k === 'bridge' ? 'text-ink-2 shadow-[inset_0_0_0_1.5px_var(--band-deep)]' : 'bg-bg text-ink-3',
+                        k === 'home' ? 'bg-agent-soft text-ink' : k === 'bridge' ? 'bg-bg text-ink-2' : 'text-ink-3',
                       )}
                     >
                       {k === 'sealed' ? (
@@ -321,10 +321,10 @@ export function Guardrails() {
               <span className="size-3 rounded-[5px] bg-agent-soft" /> Home
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-3 rounded-[5px] shadow-[inset_0_0_0_1.5px_var(--band-deep)]" /> Through a bridge
+              <span className="size-3 rounded-[5px] bg-bg" /> Through a bridge
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="size-3 rounded-[5px] bg-surface" /> Invisible
+              <span className="size-3 rounded-[5px] bg-surface-2" /> Invisible
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Lock size={11} /> Sealed

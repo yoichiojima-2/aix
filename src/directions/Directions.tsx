@@ -103,7 +103,7 @@ export function Directions() {
               <div className="eyebrow">Direction {d.id}</div>
               <h2 className="mt-1 text-[24px] leading-none font-semibold tracking-[-0.02em]">{d.name}</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-ink-2">{d.idea}</p>
-              <dl className="mt-5 flex flex-col gap-3 text-[14px] leading-snug">
+              <dl className="mt-5 mb-6 flex flex-col gap-3 text-[14px] leading-snug">
                 <div>
                   <dt className="font-semibold text-ok">Best for</dt>
                   <dd className="text-ink-2">{d.bestFor}</dd>
@@ -113,7 +113,7 @@ export function Directions() {
                   <dd className="text-ink-2">{d.risk}</dd>
                 </div>
               </dl>
-              <span className="btn btn-primary mt-6 self-start">
+              <span className="btn btn-primary mt-auto self-start">
                 {d.cta} <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
               </span>
             </div>

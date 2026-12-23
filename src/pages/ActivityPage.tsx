@@ -113,10 +113,10 @@ function EventInside({ e }: { e: AuditEvent }) {
         </div>
 
         <h3 className="eyebrow mt-7 mb-3">What happened, step by step</h3>
-        <ol className="relative ml-2.5 pl-6">
+        <ol className="relative pl-9">
           {trace(e).map((t, i) => (
             <li key={i} className="relative pb-4 text-[14.5px] leading-snug text-ink-2 last:pb-0">
-              <span className="absolute top-0 -left-[11px] inline-flex size-[22px] items-center justify-center rounded-full bg-surface text-[12px] font-semibold text-ink-2">{i + 1}</span>
+              <span className="absolute top-0 -left-9 inline-flex size-[22px] items-center justify-center rounded-full bg-surface text-[12px] font-semibold text-ink-2">{i + 1}</span>
               {t}
             </li>
           ))}
@@ -162,7 +162,7 @@ export function ActivityPage() {
       </StatBand>
 
       <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Section title="Runs per hour, today" hint="Violet: finished by agents. Saffron: sent to a person.">
+        <Section title="Runs per hour, today" hint="Lilac: finished by agents. Warm: sent to a person.">
           <div className="card p-4 lg:p-6">
             <StackedBars data={runsByHour} />
           </div>

@@ -37,13 +37,13 @@ export function Goals() {
               <Level value={progress(g)} color={zoneBand(g.zone)} className="m-2 mb-0 h-44 rounded-[22px]" style={{ viewTransitionName: `plate-${g.id}` }}>
                 <div className="absolute inset-x-4 top-4 flex items-center gap-1.5">
                   {healthChip(g.health)}
-                  <span className="chip ml-auto bg-transparent px-0 text-ink-2">{dueText(g.due)}</span>
+                  <span className="ml-auto text-[12.5px] font-semibold opacity-75">{dueText(g.due)}</span>
                 </div>
                 <div className="absolute inset-x-5 bottom-4">
-                  <div className="text-[12.5px] font-semibold text-ink-2">{g.metric.label}</div>
+                  <div className="text-[12.5px] font-semibold opacity-75">{g.metric.label}</div>
                   <div className="mt-1.5 flex items-baseline gap-2.5">
-                    <span className="num text-[46px] text-band-ink">{fmt(g.metric.now, g.metric.unit)}</span>
-                    <span className="inline-flex items-center gap-1 text-[13.5px] font-medium text-ink-2">
+                    <span className="num text-[46px]">{fmt(g.metric.now, g.metric.unit)}</span>
+                    <span className="inline-flex items-center gap-1 text-[13.5px] font-medium opacity-75">
                       <ArrowRight size={13} /> {fmt(g.metric.target, g.metric.unit)}
                     </span>
                   </div>
@@ -67,7 +67,7 @@ export function Goals() {
             </Link>
           )
         })}
-        <button className="press flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[28px] shadow-[inset_0_0_0_1.5px_var(--line-strong)] p-6 text-center hover:bg-tint" onClick={() => s.composeGoal()}>
+        <button className="press flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[28px] bg-tint p-6 text-center hover:bg-tint" onClick={() => s.composeGoal()}>
           <span className="inline-flex size-12 items-center justify-center rounded-full bg-ink text-bg">
             <Plus size={22} />
           </span>
@@ -115,7 +115,7 @@ export function GoalDetail() {
       <BackLink to="/goals">Goals</BackLink>
 
       {/* The goal as one shape that fills toward its target. Each agent's share of the way so far is a band. */}
-      <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
+      <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="min-w-0 px-1">
           <div className="flex flex-wrap items-center gap-1.5">
             <ZoneChip zone={g.zone} />
@@ -137,7 +137,7 @@ export function GoalDetail() {
         <figure>
           <GoalField
             bands={bands}
-            unit={(v) => fmt(Number(v.toFixed(1)), g.metric.unit)}
+            unit={(v) => fmt(v, g.metric.unit)}
             caption={`to go, of ${fmt(Number(span.toFixed(1)), g.metric.unit)}`}
             figure={fmt(Number(left.toFixed(1)), g.metric.unit)}
             label={`Goal progress: ${Math.round(p * 100)}% of the way, in ${bands.length} ${bands.length === 1 ? 'band' : 'bands'}, one per agent`}
@@ -161,7 +161,7 @@ export function GoalDetail() {
         <div className="min-w-0">
           <Section title="How it is going" hint={g.note}>
             <div className="card p-4 lg:p-6">
-              <LineChart data={g.history} target={g.metric.target} unit={g.metric.unit} />
+              <LineChart data={g.history} target={g.metric.target} unit={g.metric.unit} tint={zoneBand(g.zone)} />
             </div>
           </Section>
 

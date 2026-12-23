@@ -176,7 +176,7 @@ function MoreSheet({ onClose }: { onClose: () => void }) {
           <button className="row" onClick={s.toggleTheme}>
             <span className="inline-flex size-[30px] items-center justify-center text-ink-2">{s.theme === 'light' ? <IconMoon size={19} /> : <IconToday size={19} />}</span>
             <span className="flex-1 text-[15px] font-semibold">{s.theme === 'light' ? 'Dark mode' : 'Light mode'}</span>
-            <span className="muted text-[13px]">{s.theme === 'light' ? 'Porcelain' : 'Dusk'}</span>
+            <span className="muted text-[13px]">{s.theme === 'light' ? 'Light' : 'Dark'}</span>
           </button>
           <MoreRow to={`/people/${me}`} onGo={closeAnd}>
             <Avatar who={{ kind: 'human', id: me }} size={30} />

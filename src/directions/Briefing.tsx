@@ -121,7 +121,7 @@ export function Briefing() {
                   body: (
                     <div className="hero-human mt-1 rounded-[28px] p-5">
                       <div className="flex flex-wrap items-center gap-x-2 text-[12.5px] font-semibold text-human">
-                        <Hand size={13} /> {ruleById(d.ruleId).name} · {dueText(d.due).toLowerCase()}
+                        <Hand size={13} /> {ruleById(d.ruleId).name} · {dueText(d.due)}
                       </div>
                       <div className="mt-2 text-[18px] leading-[1.22] font-semibold tracking-[-0.015em]">{d.title}</div>
                       <p className="mt-2 text-[14.5px] leading-snug text-ink-2">{d.recommendation}</p>

@@ -306,7 +306,7 @@ export function AgentDetail() {
       <BackLink to="/agents">Agents</BackLink>
 
       {/* The agent's own space takes its band colour, thinned into the ground. */}
-      <section className="hero mb-9" style={{ background: bandTint(agentBand(a.id)) }}>
+      <section className="hero mb-9" style={{ background: bandTint(agentBand(a.id), 58) }}>
         <div className="flex flex-col gap-7 p-6 lg:p-9">
           <div className="flex items-start justify-between gap-3">
             <Avatar who={{ kind: 'agent', id: a.id }} size={84} style={{ viewTransitionName: `agent-${a.id}` }} />

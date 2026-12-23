@@ -175,7 +175,7 @@ function Composer({ initial }: { initial: string }) {
         {step === 'thinking' && (
           <SheetBody>
             <div className="flex flex-col items-center px-2 py-10 text-center">
-              <Level value={(line + 1) / thinkingLines.length} color={zoneBand(plan.zone)} on="ground" className="size-32 rounded-[40px]" />
+              <Level value={(line + 1) / thinkingLines.length} color={zoneBand(plan.zone)} className="size-32 rounded-[40px]" />
               <div className="mt-7 text-[20px] leading-tight font-semibold tracking-[-0.015em]">“{text.trim()}”</div>
               <ul className="mt-5 flex flex-col gap-2 text-left text-[14.5px]">
                 {thinkingLines.map((l, i) => (

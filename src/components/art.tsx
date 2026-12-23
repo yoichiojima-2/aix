@@ -63,29 +63,20 @@ export function GoalField({
 }
 
 /**
- * A fill level in one flat colour: how far along something is, at the size of
- * a thumbnail or the head of a card. Used where several goals share a screen,
- * so the full gradation stays special to a goal's own page.
+ * A fill level in one colour: how far along something is, at the size of a
+ * thumbnail or the head of a card. The whole tile is a pale step of the colour
+ * and the filled part is the colour itself, so anything written on it sits on a
+ * pastel in light and in dark, and stays ink. Used where several goals share a
+ * screen, so the full gradation stays special to a goal's own page.
  */
-export function Level({
-  value,
-  color,
-  className,
-  style,
-  children,
-  on = 'card',
-}: {
-  value: number
-  color: string
-  className?: string
-  style?: CSSProperties
-  children?: ReactNode
-  /** What it sits on, so the empty part is told apart by tint. */
-  on?: 'card' | 'ground'
-}) {
+export function Level({ value, color, className, style, children }: { value: number; color: string; className?: string; style?: CSSProperties; children?: ReactNode }) {
   const v = Math.max(0, Math.min(1, value))
   return (
-    <div aria-hidden={children ? undefined : true} className={`relative overflow-hidden ${on === 'card' ? 'bg-bg' : 'bg-surface'} ${className ?? ''}`} style={style}>
+    <div
+      aria-hidden={children ? undefined : true}
+      className={`relative overflow-hidden ${className ?? ''}`}
+      style={{ background: `color-mix(in srgb, ${color} 36%, #f5f2ef)`, color: BAND_INK, ...style }}
+    >
       <div className="grow-y pointer-events-none absolute inset-x-0 bottom-0" style={{ height: `${Math.max(v * 100, 4).toFixed(1)}%`, background: color, transformOrigin: 'bottom' }} />
       {children}
     </div>

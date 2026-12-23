@@ -238,7 +238,7 @@ export function Person() {
                 <button className="row" onClick={s.toggleTheme}>
                   {s.theme === 'light' ? <Moon size={19} className="shrink-0 text-ink-2" /> : <Sun size={19} className="shrink-0 text-ink-2" />}
                   <span className="flex-1 text-[15px] font-medium">{s.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}</span>
-                  <span className="muted text-[13px]">{s.theme === 'light' ? 'Paper' : 'Ink'}</span>
+                  <span className="muted text-[13px]">{s.theme === 'light' ? 'Light' : 'Dark'}</span>
                 </button>
                 <Link to="/settings" dir="forward" className="row">
                   <Settings2 size={19} className="shrink-0 text-ink-2" />

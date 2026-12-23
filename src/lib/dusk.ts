@@ -18,14 +18,15 @@ const zoneBands: Record<ZoneId, string> = {
   sales: BANDS[1],
   ops: BANDS[2],
   support: BANDS[3],
-  people: BANDS[4],
-  platform: BANDS[5],
+  // The two palest bands melt into the ground as a chip or a square, so teams take a slightly deeper step of each.
+  people: '#ead7a4',
+  platform: '#d4d9ba',
 }
 export const zoneBand = (z: ZoneId) => zoneBands[z]
 export const zoneOrder: ZoneId[] = ['finance', 'sales', 'ops', 'support', 'people', 'platform']
 
 /** Eight steps along the same rise, so two agents of one team are near each other but not the same. */
-const ramp = ['#b3a6d9', '#c3abd4', '#d3afcf', '#e0b5be', '#edbbae', '#f0c5aa', '#f2cfa6', '#e7e6d0']
+const ramp = ['#b3a6d9', '#c3abd4', '#d3afcf', '#e0b5be', '#edbbae', '#f0c5aa', '#f2cfa6', '#d4d9ba']
 
 /** Where an agent sits on the rise. An agent keeps this colour on every screen. */
 export const agentRank = (id: string) => {
@@ -57,13 +58,19 @@ export function goalBands(g: Goal, work: WorkItem[], name: (id: string) => strin
   const ids = [...g.agentIds].sort((a, b) => agentRank(a) - agentRank(b))
   const weights = ids.map((id) => Math.max(1, work.filter((w) => w.goalId === g.id && w.assignee.kind === 'agent' && w.assignee.id === id).length))
   const sum = weights.reduce((a, b) => a + b, 0) || 1
-  return ids.map((id, i) => ({ id, label: name(id), share: (p * weights[i]) / sum, amount: (moved * weights[i]) / sum, color: agentBand(id) }))
+  // Amounts are rounded to one decimal and made to add up to what the goal has moved.
+  const amounts = weights.map((w) => Math.round(((moved * w) / sum) * 10) / 10)
+  amounts[0] = Math.round((moved - amounts.slice(1).reduce((a, b) => a + b, 0)) * 10) / 10
+  return ids.map((id, i) => ({ id, label: name(id), share: (p * weights[i]) / sum, amount: amounts[i], color: agentBand(id) }))
 }
 
-const clear = (hex: string) => {
+const rgb = (hex: string) => {
   const n = parseInt(hex.slice(1), 16)
-  return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, 0)`
+  return [n >> 16, (n >> 8) & 255, n & 255]
 }
+const clear = (hex: string) => `rgba(${rgb(hex).join(', ')}, 0)`
+/** A slightly deeper step of a band, for the foot of a shape. */
+const deeper = (hex: string) => (hex.toLowerCase() === BANDS[0] ? BAND_DEEP : `rgb(${rgb(hex).map((v) => Math.round(v * 0.93)).join(', ')})`)
 
 /**
  * The fill of a field: bands stacked from the bottom with soft joins, a deeper
@@ -76,7 +83,7 @@ export function fieldGradient(bands: { share: number; color: string }[]) {
   const edges = [0]
   for (const b of live) edges.push(edges[edges.length - 1] + b.share)
   const surface = edges[edges.length - 1]
-  const stops = [`${BAND_DEEP} 0%`]
+  const stops = [`${deeper(live[0].color)} 0%`, `${live[0].color} ${pc(Math.min(live[0].share * 0.6, 0.12))}`]
   for (let i = 1; i < live.length; i++) {
     const soft = Math.min(0.03, live[i - 1].share / 2.4, live[i].share / 2.4)
     stops.push(`${live[i - 1].color} ${pc(edges[i] - soft)}`, `${live[i].color} ${pc(edges[i] + soft)}`)

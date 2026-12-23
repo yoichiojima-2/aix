@@ -28,7 +28,7 @@ function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => v
       }}
       onDragEnd={onDragEnd}
       onClick={() => s.openWork(w.key)}
-      className={cx('press block w-full rounded-[20px] p-4 text-left', needs ? 'bg-bg' : 'bg-bg hover:brightness-[0.985]')}
+      className="press block w-full rounded-[20px] bg-bg p-4 text-left hover:brightness-[0.985]"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="size-3 shrink-0 rounded-[4px]" style={{ background: zoneColor(w.zone) }} />
