@@ -17,11 +17,12 @@ function Swatch({ bands, size = 18 }: { bands: readonly string[]; size?: number 
   )
 }
 
+/** One line of choices. On a phone the line scrolls sideways, so the switcher stays low and the screen behind it stays in view. */
 function Row<T extends string>({ label, value, options, onPick }: { label: string; value: string; options: readonly { id: T; name: string; note: string; bands?: readonly string[] }[]; onPick: (id: T) => void }) {
   return (
-    <div role="group" aria-label={label}>
-      <div className="mb-1.5 text-[12px] font-semibold opacity-60">{label}</div>
-      <div className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={label} className="flex items-center gap-2 lg:items-start">
+      <div className="w-[52px] shrink-0 text-[12px] font-semibold opacity-60 lg:pt-2.5">{label}</div>
+      <div className="no-scrollbar -mr-4 flex min-w-0 flex-1 gap-1.5 overflow-x-auto pr-4 lg:mr-0 lg:flex-wrap lg:pr-0">
         {options.map((o) => {
           const on = o.id === value
           return (
@@ -31,7 +32,7 @@ function Row<T extends string>({ label, value, options, onPick }: { label: strin
               aria-pressed={on}
               onClick={() => onPick(o.id)}
               className={cx(
-                'keep-round inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold transition-colors',
+                'keep-round inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-colors',
                 on ? 'bg-bg text-ink' : 'bg-bg/10 text-bg hover:bg-bg/20',
               )}
             >
@@ -79,14 +80,34 @@ export function LookBar() {
     <div
       role="region"
       aria-label="Compare looks"
-      className="fixed right-3 left-3 z-40 rounded-[24px] bg-ink p-4 text-bg lg:right-5 lg:!bottom-5 lg:left-auto lg:w-[392px]"
+      className="fixed right-3 left-3 z-40 overflow-hidden rounded-[24px] bg-ink px-4 pt-3 pb-3.5 text-bg lg:right-5 lg:!bottom-5 lg:left-auto lg:w-[420px] lg:p-4"
       style={{ ...place, borderRadius: 24 }}
     >
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-2 flex items-center gap-2 lg:mb-3">
         <div className="min-w-0 flex-1">
-          <div className="text-[14.5px] font-semibold">Compare looks</div>
-          <div className="truncate text-[12.5px] opacity-60">{colour.note}</div>
+          <div className="truncate text-[14px] font-semibold">
+            {colour.name} <span className="font-medium opacity-60">· {colour.note}</span>
+          </div>
         </div>
+        <button
+          className="keep-round inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg/10 hover:bg-bg/20"
+          title="Copy a link to this look"
+          aria-label="Copy a link to this look"
+          onClick={() => {
+            const done = () => {
+              setCopied(true)
+              window.setTimeout(() => setCopied(false), 1600)
+            }
+            navigator.clipboard?.writeText?.(lookAddress(look)).then(done, () => {})
+          }}
+        >
+          {copied ? <Check size={16} /> : <Link2 size={16} />}
+        </button>
+        {!isDefault && (
+          <button className="keep-round inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg/10 hover:bg-bg/20" title="Back to Dusk" aria-label="Back to Dusk" onClick={() => setLook(defaultLook)}>
+            <RotateCcw size={15} />
+          </button>
+        )}
         <button
           className="keep-round inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-bg/10 hover:bg-bg/20"
           onClick={() => setOpen(false)}
@@ -95,7 +116,7 @@ export function LookBar() {
           <X size={17} />
         </button>
       </div>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-2 lg:gap-2.5">
         <Row label="Colour" value={look.colour} options={colours} onPick={(id) => setLook({ colour: id })} />
         <Row label="Type" value={look.type} options={types} onPick={(id) => setLook({ type: id })} />
         <Row label="Corners" value={look.shape} options={shapes} onPick={(id) => setLook({ shape: id })} />
@@ -108,26 +129,6 @@ export function LookBar() {
           ]}
           onPick={(id) => id !== s.theme && s.toggleTheme()}
         />
-      </div>
-      <div className="mt-4 flex flex-wrap items-center gap-1.5">
-        <button
-          className="keep-round inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-bg/10 px-3 text-[13px] font-semibold hover:bg-bg/20"
-          onClick={() => {
-            const done = () => {
-              setCopied(true)
-              window.setTimeout(() => setCopied(false), 1600)
-            }
-            // Where the clipboard is closed to the page, the address bar still shows nothing of the look, so say so by not claiming a copy.
-            navigator.clipboard?.writeText?.(lookAddress(look)).then(done, () => {})
-          }}
-        >
-          {copied ? <Check size={14} /> : <Link2 size={14} />} {copied ? 'Copied' : 'Copy a link to this look'}
-        </button>
-        {!isDefault && (
-          <button className="keep-round inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-[13px] font-semibold opacity-80 hover:bg-bg/10" onClick={() => setLook(defaultLook)}>
-            <RotateCcw size={13} /> Back to Dusk
-          </button>
-        )}
       </div>
     </div>
   )
