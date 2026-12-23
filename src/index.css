@@ -67,6 +67,11 @@
   --ramp-7: var(--band-4);
   --ramp-8: var(--band-6-deep);
   /* Type: one family for text, one for large figures. */
+  /* The tinted space at the top of a screen, and the unfilled part of a goal's tile. */
+  --hero: var(--agent-soft);
+  --hero-human: var(--human-soft);
+  --level-share: 36%;
+  --level-ground: #f5f2ef;
   --type-text: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --type-figure: "Outfit", "Avenir Next", "Helvetica Neue", "Figtree Variable", sans-serif;
   --figure-weight: 300;
@@ -89,7 +94,11 @@
   --human: #f6c3b3;
   --human-bright: #e58a76;
   --human-deep: #e58a76;
-  --human-soft: #3d2925;
+  --human-soft: #33272a;
+  --hero: color-mix(in srgb, var(--agent-soft) 42%, var(--surface));
+  /* A goal's tile stays a pastel so its labels stay ink, but a dimmer one that does not glare. */
+  --level-share: 62%;
+  --level-ground: #807a8c;
   --ok: #a8cfae;
   --ok-soft: #24382a;
   --bad: #f0a394;
@@ -195,10 +204,12 @@ h2 em {
   }
   /* The one tinted space at the top of a screen: lilac for the herd, warm when it is about a person. */
   .hero {
-    @apply rounded-[32px] bg-agent-soft;
+    @apply rounded-[32px];
+    background: var(--hero);
   }
   .hero-human {
-    @apply rounded-[32px] bg-human-soft;
+    @apply rounded-[32px];
+    background: var(--hero-human);
   }
   /* A well: the ground showing through a tinted container. */
   .well {
@@ -270,6 +281,13 @@ h2 em {
   }
   .seg {
     @apply inline-flex w-max gap-0.5 rounded-full bg-tint p-1;
+  }
+  /* A control with many short options, in a narrow column. */
+  .seg-tight .seg-item {
+    @apply px-2.5;
+  }
+  [data-theme="dark"] .tabbar {
+    background: var(--surface-2);
   }
   .seg-item {
     @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-ink-3 transition-colors;
@@ -817,7 +835,7 @@ h2 em {
 }
 .draw {
   stroke-dasharray: var(--len, 400);
-  animation: draw 1.4s var(--ease-out) both;
+  animation: draw 0.8s var(--ease-out) both;
   animation-delay: var(--delay, 0.15s);
 }
 
@@ -836,7 +854,7 @@ h2 em {
 }
 .grow-x {
   transform-origin: left;
-  animation: grow-x 0.9s var(--ease-out) both;
+  animation: grow-x 0.6s var(--ease-out) both;
   animation-delay: 0.2s;
 }
 
@@ -863,7 +881,7 @@ h2 em {
   }
 }
 .field-rise {
-  animation: field-rise 1.3s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+  animation: field-rise 0.7s cubic-bezier(0.22, 0.8, 0.24, 1) both;
 }
 
 @keyframes shimmer {

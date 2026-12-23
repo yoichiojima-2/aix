@@ -6,7 +6,7 @@ import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Link } from '../lib/nav'
 import { GoalField, Level } from '../components/art'
-import { agentBand, agentRank, zoneBand } from '../lib/dusk'
+import { agentBand, agentRank, zoneBand, zoneOrder } from '../lib/dusk'
 import { Avatar, AvatarStack, BackLink, Dot, Meter, Section, SensitivityChip, ZoneChip, cx, dueText, healthChip, usd } from '../components/ui'
 
 // A person, seen through what they answer for: the goals they own, the agents
@@ -54,18 +54,51 @@ export function Person() {
     }))
   const below = team.reduce((n, t) => n + t.waiting, 0)
   // This month's spend by the agents this person answers for, against their caps.
-  const cap = sponsored.reduce((n, a) => n + a.budgetMonth, 0)
-  const spend = [...sponsored]
-    .sort((a, b) => agentRank(a.id) - agentRank(b.id))
-    .map((a) => ({ id: a.id, label: a.name, color: agentBand(a.id), amount: a.costMonth, share: cap ? a.costMonth / cap : 0 }))
+  // For someone others answer to, the same amount with a band per person, in that person's team colour.
+  const byPerson = sponsored.length === 0
+  const paying = byPerson ? team.flatMap((t) => t.agents) : sponsored
+  const cap = paying.reduce((n, a) => n + a.budgetMonth, 0)
+  const spend = byPerson
+    ? team
+        .filter((t) => t.agents.length > 0)
+        .sort((a, b) => zoneOrder.indexOf(a.agents[0].zone) - zoneOrder.indexOf(b.agents[0].zone))
+        .map((t) => {
+          const amount = t.agents.reduce((n, a) => n + a.costMonth, 0)
+          return { id: t.human.id, label: t.human.name.split(' ')[0], color: zoneBand(t.agents[0].zone), amount, share: cap ? amount / cap : 0 }
+        })
+    : [...sponsored]
+        .sort((a, b) => agentRank(a.id) - agentRank(b.id))
+        .map((a) => ({ id: a.id, label: a.name, color: agentBand(a.id), amount: a.costMonth, share: cap ? a.costMonth / cap : 0 }))
   const spent = spend.reduce((n, b) => n + b.amount, 0)
+  const dataAside = byPerson && team.length > 0
   const tag = 'chip h-8 px-3 text-[13px]'
+
+  const dataSection = owned.length > 0 && (
+          <Section title={`Data ${first} owns`} hint="The owner of a data set decides who may read it and which bridges are opened.">
+              <div className="card">
+                {owned.map((d) => (
+                  <Link key={d.id} to={`/data/${d.id}`} dir="forward" className="row items-start">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[15px] font-medium">{d.name}</span>
+                      <span className="mono muted block truncate">{d.path}</span>
+                      <span className="mt-2 flex flex-wrap gap-1.5">
+                        <ZoneChip zone={d.zone} />
+                        <SensitivityChip level={d.sensitivity} />
+                        <span className="chip">{d.rows}</span>
+                      </span>
+                    </span>
+                    <ChevronRight size={17} className="mt-1 shrink-0 text-ink-3" />
+                  </Link>
+                ))}
+              </div>
+          </Section>
+            )
 
   return (
     <>
       <BackLink to="/agents">Agents and people</BackLink>
 
-      <header className={cx('mb-10 grid grid-cols-1 gap-x-10 gap-y-8', sponsored.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end')}>
+      <header className={cx('mb-10 grid grid-cols-1 gap-x-10 gap-y-8', spend.length > 0 && 'lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start')}>
         <div className="min-w-0">
           <Avatar who={{ kind: 'human', id: h.id }} size={84} />
           <div className="eyebrow mt-5">
@@ -88,18 +121,26 @@ export function Person() {
         </div>
 
         {/* The one gradation on this screen: what this person's agents have spent this month, a band per agent. */}
-        {sponsored.length > 0 && (
+        {spend.length > 0 && (
           <figure>
             <GoalField
               bands={spend}
               unit={(v) => usd(Math.round(v))}
               caption={`left of ${usd(cap)} this month`}
               figure={usd(cap - spent)}
-              label={`Spend this month by the agents ${first} sponsors: ${usd(spent)} of ${usd(cap)}, in ${spend.length} ${spend.length === 1 ? 'band' : 'bands'}, one per agent`}
-              className="h-[250px] lg:h-[290px]"
+              label={`Spend this month by the agents ${byPerson ? `of the people who answer to ${first}` : `${first} sponsors`}: ${usd(spent)} of ${usd(cap)}, in ${spend.length} ${spend.length === 1 ? 'band' : 'bands'}, one per ${byPerson ? 'person' : 'agent'}`}
+              className="h-[290px] lg:h-[330px]"
             />
             <figcaption className="muted mt-3 px-1 text-[13.5px] leading-snug">
-              {first}&rsquo;s {sponsored.length === 1 ? 'agent has' : 'agents have'} spent <span className="font-semibold text-ink">{usd(spent)}</span> of {sponsored.length === 1 ? 'its' : 'their'} {usd(cap)} this month.
+              {byPerson ? (
+                <>
+                  The agents of {first}&rsquo;s people have spent <span className="font-semibold text-ink">{usd(spent)}</span> of {usd(cap)} this month. One band per person.
+                </>
+              ) : (
+                <>
+                  {first}&rsquo;s {sponsored.length === 1 ? 'agent has' : 'agents have'} spent <span className="font-semibold text-ink">{usd(spent)}</span> of {sponsored.length === 1 ? 'its' : 'their'} {usd(cap)} this month.
+                </>
+              )}
             </figcaption>
           </figure>
         )}
@@ -204,6 +245,7 @@ export function Person() {
                     <Level value={progress(g)} color={zoneBand(g.zone)} className="size-14 shrink-0 rounded-[18px]" style={{ viewTransitionName: `plate-${g.id}` }} />
                     <span className="min-w-0 flex-1">
                       <span className="line-clamp-2 text-[15px] leading-snug font-medium">{g.title}</span>
+                      <span className="mt-1.5 block sm:hidden">{healthChip(g.health)}</span>
                       <span className="mt-1.5 flex items-center gap-2.5">
                         <span className="w-20 shrink-0 sm:w-28">
                           <Meter value={progress(g)} max={1} tone={g.health === 'on-track' ? 'agent' : 'human'} />
@@ -222,29 +264,11 @@ export function Person() {
           </Section>
           )}
 
-          {owned.length > 0 && (
-          <Section title={`Data ${first} owns`} hint="The owner of a data set decides who may read it and which bridges are opened.">
-              <div className="card">
-                {owned.map((d) => (
-                  <Link key={d.id} to={`/data/${d.id}`} dir="forward" className="row items-start">
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[15px] font-medium">{d.name}</span>
-                      <span className="mono muted block truncate">{d.path}</span>
-                      <span className="mt-2 flex flex-wrap gap-1.5">
-                        <ZoneChip zone={d.zone} />
-                        <SensitivityChip level={d.sensitivity} />
-                        <span className="chip">{d.rows}</span>
-                      </span>
-                    </span>
-                    <ChevronRight size={17} className="mt-1 shrink-0 text-ink-3" />
-                  </Link>
-                ))}
-              </div>
-          </Section>
-          )}
+          {!dataAside && dataSection}
         </div>
 
         <aside className="min-w-0">
+          {dataAside && dataSection}
           {sponsored.length > 0 && (
           <Section title={`Agents ${first} sponsors`} hint="An agent never runs without a person who answers for it.">
               <div className="flex flex-col gap-3">

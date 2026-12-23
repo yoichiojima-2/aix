@@ -37,7 +37,6 @@ function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => v
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="size-3 shrink-0 rounded-[4px]" style={{ background: zoneColor(w.zone) }} />
         <span className="mono muted whitespace-nowrap">{w.key}</span>
-        {w.priority === 'high' && <span className="chip h-5 px-2 text-[11px]">High</span>}
         <span className="muted ml-auto text-[12px] whitespace-nowrap">{w.updated}</span>
       </div>
       <div className="mt-2 text-[15px] leading-snug font-medium lg:text-[14px]">{w.title}</div>
@@ -55,6 +54,7 @@ function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => v
             <Avatar who={{ kind: 'agent', id: w.checkedBy }} size={18} />
           </span>
         )}
+        {w.priority === 'high' && <span className="chip h-5 px-2 text-[11px]">High</span>}
         {w.output && (
           <span className="muted ml-auto inline-flex items-center gap-0.5 text-[12px]">
             {w.output.where} <ArrowUpRight size={12} />
@@ -73,6 +73,13 @@ export function Board() {
   const [over, setOver] = useState<WorkStatus | null>(null)
   const [dragging, setDragging] = useState<string | null>(null)
   const [folded, setFolded] = useState<Partial<Record<WorkStatus, boolean>>>({ done: true })
+  // Below a wide desk only one of the two quiet lanes is open at a time.
+  const open = (st: WorkStatus) =>
+    setFolded((f) => {
+      const next = { ...f, [st]: false }
+      if (typeof window !== 'undefined' && window.innerWidth < 1400) for (const other of foldable) if (other !== st) next[other] = true
+      return next
+    })
   const lanes = { '--lanes': statusOrder.map((st) => (folded[st] ? '68px' : 'minmax(0, 1fr)')).join(' ') } as CSSProperties
 
   const visible = s.work.filter((w) => (zone === 'all' || w.zone === zone) && (who === 'all' || w.assignee.kind === who))
@@ -140,7 +147,7 @@ export function Board() {
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 lg:[grid-template-columns:var(--lanes)]" style={lanes}>
+      <div className="grid grid-cols-1 gap-3 [overflow-anchor:none] lg:[grid-template-columns:var(--lanes)]" style={lanes}>
         {statusOrder.map((st) => {
           const items = visible.filter((w) => w.status === st)
           const human = st === 'needs-human'
@@ -186,7 +193,7 @@ export function Board() {
               {/* Folded, on a desk: the count, the name, and one small square per card in its team's colour. */}
               {shut && (
                 <button
-                  onClick={() => setFolded((f) => ({ ...f, [st]: false }))}
+                  onClick={() => open(st)}
                   aria-expanded={false}
                   aria-label={`Open the ${label} lane, ${items.length} ${items.length === 1 ? 'card' : 'cards'}`}
                   className="hidden w-full flex-1 cursor-pointer flex-col items-center gap-3 rounded-[28px] px-2 pt-4 pb-4 transition-colors hover:bg-tint lg:flex"

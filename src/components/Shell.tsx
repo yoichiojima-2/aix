@@ -278,7 +278,7 @@ function TabBar({ waiting, onMore, moreActive, at }: { waiting: number; onMore: 
       className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 lg:hidden"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', viewTransitionName: 'tabbar' }}
     >
-      <div className="pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between rounded-[28px] bg-surface px-1.5 py-1.5 ring-4 ring-bg">
+      <div className="pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between tabbar rounded-[28px] bg-surface px-1.5 py-1.5 ring-4 ring-bg">
         {primary.map((n) => {
           const on = (n.end ? at === n.to : at.startsWith(n.to)) && !moreActive
           return (
@@ -332,6 +332,12 @@ export function Shell({ children }: { children: ReactNode }) {
     mainRef.current?.scrollTo?.(0, 0)
     // Keep the keyboard on the page, so arrow keys and Page Down scroll it.
     mainRef.current?.focus?.({ preventScroll: true })
+    // A sheet or drawer belongs to the page it was opened on.
+    setMore(false)
+    setHerd(false)
+    s.openWork(null)
+    s.closeComposer()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname])
 
   useEffect(() => {

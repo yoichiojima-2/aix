@@ -156,7 +156,7 @@ export function Today() {
                           </span>
                         </div>
                         <div className="mt-auto flex items-center justify-between pt-5">
-                          <span className="text-[13px] font-medium text-human">{dueText(d.due)}</span>
+                          <span className={cx('text-[13px] font-medium', /^due/i.test(dueText(d.due)) ? 'text-human' : 'text-ink-3')}>{dueText(d.due)}</span>
                           <span className="btn btn-primary btn-sm">
                             Decide <ArrowUpRight size={14} />
                           </span>
@@ -206,6 +206,7 @@ export function Today() {
                   <Level value={progress(g)} color={zoneBand(g.zone)} className="size-14 shrink-0 rounded-[18px]" style={{ viewTransitionName: `plate-${g.id}` }} />
                   <div className="min-w-0 flex-1">
                     <div className="line-clamp-2 text-[15px] leading-snug font-medium">{g.title}</div>
+                    <div className="mt-1.5 sm:hidden">{healthChip(g.health)}</div>
                     <div className="mt-1.5 flex items-center gap-2.5">
                       <span className="w-20 shrink-0 sm:w-28">
                         <Meter value={progress(g)} max={1} tone={g.health === 'on-track' ? 'agent' : 'human'} />

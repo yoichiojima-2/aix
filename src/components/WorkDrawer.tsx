@@ -89,7 +89,7 @@ function Inside({ item }: { item: WorkItem }) {
           </div>
         )}
 
-        <div className="mt-6 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
+        <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-[20px]">
           <button className="row-hover cursor-pointer bg-surface px-4 py-3 text-left" onClick={() => leave(whoPath(item.assignee))}>
             <div className="eyebrow mb-1.5">Owner</div>
             <span className="inline-flex items-center gap-2 text-[14.5px] font-medium">

@@ -72,7 +72,7 @@ export function ImproveDetail() {
                   {n > 0 && <span className={cx('absolute top-[11px] right-1/2 h-0.5 w-full', n <= at ? 'bg-ink' : 'bg-bg')} />}
                   <span
                     className={cx(
-                      'relative inline-flex size-6 items-center justify-center rounded-full text-[11.5px] font-semibold',
+                      'relative z-[1] inline-flex size-6 items-center justify-center rounded-full text-[11.5px] font-semibold',
                       done ? 'bg-ink text-bg' : here ? (st.id === 'human-review' ? 'bg-human-deep text-bg' : 'bg-ink text-bg') : 'bg-bg text-ink-3',
                     )}
                   >

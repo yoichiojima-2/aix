@@ -95,7 +95,7 @@ export function Briefing() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <main className="min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <main className="no-scrollbar min-w-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto flex max-w-[720px] flex-col gap-7 px-4 pt-[72px] pb-8">
             <section className="hero">
               <div className="p-6 lg:p-8">
@@ -160,6 +160,7 @@ export function Briefing() {
                             <Level value={progress(g)} color={zoneBand(g.zone)} className="size-14 shrink-0 rounded-[18px]" style={{ viewTransitionName: `plate-${g.id}` }} />
                             <div className="min-w-0 flex-1">
                               <div className="line-clamp-2 text-[14.5px] leading-snug font-medium">{g.title}</div>
+                              <div className="mt-1.5 sm:hidden">{healthChip(g.health)}</div>
                               <div className="mt-1.5 flex items-center gap-2">
                                 <span className="w-20">
                                   <Meter value={progress(g)} max={1} tone="human" />
@@ -195,7 +196,7 @@ export function Briefing() {
           </div>
         </main>
 
-        <aside className="hidden w-[300px] shrink-0 overflow-y-auto px-5 pt-[76px] pb-6 xl:block">
+        <aside className="no-scrollbar hidden w-[300px] shrink-0 overflow-y-auto px-5 pt-[76px] pb-6 xl:block">
           <div className="eyebrow mb-3">The herd, right now</div>
           <div className="-mx-2 flex flex-col">
             {s.agents.map((a) => (

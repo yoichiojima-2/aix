@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, ChevronDown, ChevronRight, Fingerprint, Hand, Lock, Pause, Play, ScrollText, ShieldCheck, Waypoints, X, type LucideIcon } from 'lucide-react'
 import { agentById, bridges, totals, zones } from '../data/mock'
-import type { Agent, Rule, Zone } from '../data/types'
+import type { Agent, Rule, Zone, ZoneId } from '../data/types'
 import { useStore } from '../lib/store'
 import { Link, useGo } from '../lib/nav'
 import { Sheet, SheetBody, SheetHeader, useSheetClose } from '../components/Sheet'
@@ -108,7 +108,7 @@ function RuleSheetBody({ r, n }: { r: Rule; n: number }) {
           <p className="font-display mt-1.5 text-[19px] leading-[1.18]">{r.example}</p>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
+        <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-[20px]">
           <div className="bg-surface px-4 py-3.5">
             <div className="eyebrow">Sent to a person</div>
             <div className="num mt-2 text-[34px]">{r.hits30d}</div>
@@ -190,8 +190,14 @@ function RuleSheetBody({ r, n }: { r: Rule; n: number }) {
   )
 }
 
-function Cell({ access }: { access: Access }) {
-  if (access === 'home') return <span className="chip chip-agent">Home</span>
+function Cell({ access, zone }: { access: Access; zone: ZoneId }) {
+  // Home wears the zone's own colour, so it cannot be mistaken for a bridge.
+  if (access === 'home')
+    return (
+      <span className="chip chip-band" style={{ background: zoneColor(zone) }}>
+        Home
+      </span>
+    )
   if (access === 'bridge')
     return (
       <Link to="/data" className="chip hover:bg-surface-3" title="Read-only, through a declared bridge">
@@ -360,7 +366,7 @@ export function Guardrails() {
                   </td>
                   {zones.map((z) => (
                     <td key={z.id} className="px-2 py-2.5 text-center">
-                      <Cell access={access(a, z)} />
+                      <Cell access={access(a, z)} zone={z.id} />
                     </td>
                   ))}
                 </tr>

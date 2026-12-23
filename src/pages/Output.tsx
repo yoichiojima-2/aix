@@ -72,7 +72,7 @@ export function OutputPage() {
 
       {page ? (
         <>
-          <div className="mb-10 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[28px] sm:grid-cols-4">
+          <div className="mb-10 grid grid-cols-2 overflow-hidden rounded-[28px] sm:grid-cols-4">
             {page.figures.map((f) => (
               <div key={f.label} className="bg-surface px-4 py-4">
                 <div className="muted text-[12.5px] leading-tight">{f.label}</div>

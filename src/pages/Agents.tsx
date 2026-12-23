@@ -211,7 +211,7 @@ function ToolInside({ agent, name }: { agent: Agent; name: string }) {
           />
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
+        <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-[20px]">
           <div className="bg-surface px-4 py-3.5">
             <div className="eyebrow mb-1.5">Last used</div>
             <div className="text-[15px] font-medium">{t.lastUsed}</div>
@@ -490,7 +490,7 @@ export function AgentDetail() {
               <span className="muted text-[13px]">of {usd(a.budgetMonth)}</span>
             </div>
             <Meter value={a.costMonth} max={a.budgetMonth} tone={over ? 'human' : 'agent'} />
-            <div className="mt-4">
+            <div className="seg-tight mt-4">
               <Seg
                 label="Monthly cap"
                 value={String(a.budgetMonth)}

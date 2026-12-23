@@ -264,7 +264,7 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
       <SheetBody>
         <p className="text-[16px] leading-relaxed text-ink-2">{z.summary}</p>
 
-        <div className="mt-5 grid grid-cols-1 gap-0.5 overflow-hidden rounded-[20px] sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 overflow-hidden rounded-[20px] sm:grid-cols-2">
           <Fact label="Cloud project">
             <span className="mono">{z.project}</span>
           </Fact>
@@ -507,7 +507,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
               Opening a bridge changes what agents can see, so it is always a decision for the owner of the data. It now waits for {owner.name}, who also sees it in Slack.
             </span>
           </div>
-          <div className="mt-4 grid gap-0.5 overflow-hidden rounded-[20px]">
+          <div className="mt-4 grid overflow-hidden rounded-[20px]">
             <Fact label="From and to">
               {zoneName(sent.from)} to {zoneName(sent.to)}
             </Fact>

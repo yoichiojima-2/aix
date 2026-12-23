@@ -185,7 +185,7 @@ export function Sparkline({
           <path d={`${line} L${width},${height} L0,${height} Z`} fill={`url(#${id})`} />
         </>
       )}
-      <path d={line} fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ ['--len' as string]: width * 1.6 } as CSSProperties} />
+      <path d={line} fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ ['--len' as string]: width * 1.6 } as CSSProperties} />
       <circle cx={last[0]} cy={last[1]} r={2.6} fill={color} />
     </svg>
   )

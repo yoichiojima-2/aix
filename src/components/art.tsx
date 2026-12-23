@@ -30,6 +30,7 @@ export function GoalField({
   style?: CSSProperties
   label: string
 }) {
+  const head = !!(caption || figure)
   let run = 0
   const rows = bands.map((b) => {
     const from = run
@@ -38,26 +39,29 @@ export function GoalField({
   })
   return (
     <div role="img" aria-label={label} className={`grain-band relative overflow-hidden rounded-[34px] bg-surface ${className ?? ''}`} style={style}>
-      <div className="field-rise absolute inset-0" style={{ background: fieldGradient(bands) }} />
       {(caption || figure) && (
         <div className="absolute top-5 left-6 z-[1]">
           {caption && <div className="text-[12.5px] font-medium text-ink-3">{caption}</div>}
           {figure && <div className="num mt-1.5 text-[32px] text-ink">{figure}</div>}
         </div>
       )}
-      {rows.map(
-        (b) =>
-          b.share >= 0.085 && (
-            <div
-              key={b.id}
-              className="fade-in absolute inset-x-6 z-[1] flex translate-y-1/2 items-center justify-between gap-3 text-[13px] font-medium"
-              style={{ bottom: `${(b.mid * 100).toFixed(2)}%`, color: BAND_INK, animationDelay: '0.7s', fontVariantNumeric: 'tabular-nums' }}
-            >
-              <span className="truncate">{b.label}</span>
-              {unit && <span className="shrink-0">{unit(b.amount)}</span>}
-            </div>
-          ),
-      )}
+      {/* The fill lives under the headline, so a nearly full shape never runs into it. */}
+      <div className={`absolute inset-x-0 bottom-0 ${head ? 'top-[92px]' : 'top-0'}`}>
+        <div className="field-rise absolute inset-0" style={{ background: fieldGradient(bands) }} />
+        {rows.map(
+          (b) =>
+            b.share >= (head ? 0.1 : 0.085) && (
+              <div
+                key={b.id}
+                className="fade-in absolute inset-x-6 z-[1] flex translate-y-1/2 items-center justify-between gap-3 text-[13px] font-medium"
+                style={{ bottom: `${(b.mid * 100).toFixed(2)}%`, color: BAND_INK, animationDelay: '0.4s', fontVariantNumeric: 'tabular-nums' }}
+              >
+                <span className="truncate">{b.label}</span>
+                {unit && <span className="shrink-0">{unit(b.amount)}</span>}
+              </div>
+            ),
+        )}
+      </div>
     </div>
   )
 }
@@ -75,7 +79,7 @@ export function Level({ value, color, className, style, children }: { value: num
     <div
       aria-hidden={children ? undefined : true}
       className={`relative overflow-hidden ${className ?? ''}`}
-      style={{ background: `color-mix(in srgb, ${color} 36%, #f5f2ef)`, color: BAND_INK, ...style }}
+      style={{ background: `color-mix(in srgb, ${color} var(--level-share), var(--level-ground))`, color: BAND_INK, ...style }}
     >
       <div className="grow-y pointer-events-none absolute inset-x-0 bottom-0" style={{ height: `${Math.max(v * 100, 4).toFixed(1)}%`, background: color, transformOrigin: 'bottom' }} />
       {children}

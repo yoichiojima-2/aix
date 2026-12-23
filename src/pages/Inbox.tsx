@@ -53,7 +53,7 @@ function Row({ item, selected }: { item: Item; selected: boolean }) {
         <span className="flex items-center gap-1.5 text-[12.5px]">
           <span className="font-medium">{agentId ? agentById(agentId).name : 'aix'}</span>
           <span className="muted truncate">for {firstName(forId)}</span>
-          <span className={cx('ml-auto shrink-0', item.kind === 'decide' ? 'font-medium text-human' : 'muted')}>{meta}</span>
+          <span className={cx('ml-auto shrink-0', item.kind === 'decide' && /^due/i.test(meta) ? 'font-medium text-human' : 'muted')}>{meta}</span>
         </span>
         <span className="mt-1 line-clamp-3 block text-[15px] leading-snug font-medium">{title}</span>
       </span>
@@ -150,7 +150,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-0.5 overflow-hidden rounded-[20px]">
+      <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-[20px]">
         {d.evidence.map((e) => (
           <div key={e.label} className="bg-surface px-4 py-3.5">
             <div className="muted text-[12px] leading-tight">{e.label}</div>
@@ -318,7 +318,7 @@ function AnswerDetail({ w, next }: { w: WorkItem; next?: Item }) {
       <div className="eyebrow mt-8 mb-3">Your answer</div>
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         {(w.askOptions ?? ['Yes, go ahead', 'No']).map((o, i) => (
-          <button key={o} className={cx('btn h-12 px-6 text-[15px]', i === 0 && 'btn-primary')} onClick={() => send(o)}>
+          <button key={o} className={cx('btn h-12 px-6 text-[15px]', (w.askOptions ?? []).length < 3 && i === 0 && 'btn-primary')} onClick={() => send(o)}>
             {o}
           </button>
         ))}
