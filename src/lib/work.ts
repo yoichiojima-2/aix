@@ -17,7 +17,8 @@ export type Hold = { kind: 'decision'; decision: Decision } | { kind: 'question'
 export function holdOn(w: WorkItem, decisions: Decision[]): Hold | null {
   const decision = w.decisionId ? decisions.find((d) => d.id === w.decisionId && d.status === 'open') : undefined
   if (decision) return { kind: 'decision', decision }
-  if (w.status === 'needs-human' && w.ask) return { kind: 'question', ask: w.ask }
+  // Answering is the only thing that clears `ask`, so a question still on the work is still open, whatever lane it shows.
+  if (w.ask) return { kind: 'question', ask: w.ask }
   return null
 }
 
@@ -66,14 +67,15 @@ export function refusalText(key: string, reason: MoveRefusal): string {
 
 /**
  * Bring saved state back in line with the contract, whatever an older build
- * let it show: work with an open decision belongs in "Needs a person", and
- * work in that lane with nothing open goes back to the one doing it.
+ * let it show: work with an open decision or a question still on it belongs
+ * in "Needs a person", and work in that lane with nothing open goes back to
+ * the one doing it.
  */
 export function repairWork(work: WorkItem[], decisions: Decision[]): WorkItem[] {
   return work.map((w) => {
-    const decisionOpen = Boolean(w.decisionId && decisions.some((d) => d.id === w.decisionId && d.status === 'open'))
-    if (decisionOpen && w.status !== 'needs-human') return { ...w, status: 'needs-human' }
-    if (w.status === 'needs-human' && !decisionOpen && !w.ask) return { ...w, status: 'working' }
+    const waits = holdOn(w, decisions) !== null
+    if (waits && w.status !== 'needs-human') return { ...w, status: 'needs-human' }
+    if (!waits && w.status === 'needs-human') return { ...w, status: 'working' }
     return w
   })
 }

@@ -60,11 +60,33 @@ describe('the rule itself', () => {
     for (const w of seed.work.filter((x) => x.status === 'needs-human')) expect(holdOn(w, seed.decisions), w.key).not.toBeNull()
   })
 
+  // What the earlier build could leave behind: it changed the lane and nothing else.
+  const movedByOldBuild = seed.work.map((w) =>
+    w.key === 'FIN-131' || w.key === 'FIN-132' ? { ...w, status: 'done' as const } : w.key === 'FIN-127' ? { ...w, status: 'needs-human' as const } : w,
+  )
+
   it('repairs state saved by a build that let waiting work be moved', () => {
-    const broken = seed.work.map((w) => (w.key === 'FIN-131' ? { ...w, status: 'done' as const } : w.key === 'FIN-127' ? { ...w, status: 'needs-human' as const } : w))
-    const fixed = repairWork(broken, seed.decisions)
-    expect(fixed.find((w) => w.key === 'FIN-131')!.status).toBe('needs-human')
-    expect(fixed.find((w) => w.key === 'FIN-127')!.status).toBe('working')
+    const fixed = repairWork(movedByOldBuild, seed.decisions)
+    const at = (key: string) => fixed.find((w) => w.key === key)!
+    expect(at('FIN-131').status).toBe('needs-human')
+    expect(at('FIN-132').status).toBe('needs-human')
+    expect(at('FIN-132').ask).toBe(work('FIN-132').ask)
+    expect(at('FIN-127').status).toBe('working')
+  })
+
+  it('a question still on the work counts as open, whatever lane it shows', () => {
+    const stale = movedByOldBuild.find((w) => w.key === 'FIN-132')!
+    expect(holdOn(stale, seed.decisions)?.kind).toBe('question')
+    expect(checkMove(stale, 'working', seed.decisions)).toMatchObject({ ok: false, reason: 'open-question' })
+  })
+
+  it('a host that hands back such a snapshot gets the question back in the inbox', () => {
+    const store = mount('/inbox', { work: movedByOldBuild, decisions: seed.decisions })
+    expect(inInbox(store(), 'FIN-132')).toBe(true)
+    expect(item(store(), 'FIN-131').status).toBe('needs-human')
+    expect(screen.getByText('Answer · 3')).toBeTruthy()
+    act(() => store().answerAsk('FIN-132', 'Yes, open the bridge'))
+    expect(item(store(), 'FIN-132')).toMatchObject({ status: 'working', ask: undefined })
   })
 })
 
