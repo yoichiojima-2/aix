@@ -77,7 +77,7 @@ export function AvatarStack({ whos, size = 24 }: { whos: Who[]; size?: number })
 export const zoneColor = (z: ZoneId) => zoneBand(z)
 
 /** A band colour thinned into the ground: the tint of a team's or an agent's own space. */
-export const bandTint = (color: string, share = 50) => `color-mix(in srgb, ${color} ${share}%, var(--bg))`
+export const bandTint = (color: string, share = 50) => `color-mix(in srgb, color-mix(in srgb, ${color} ${share}%, var(--bg)) var(--tint-keep), var(--surface))`
 
 /** A team's chip is its band colour, with the name in ink. */
 export function ZoneChip({ zone }: { zone: ZoneId }) {

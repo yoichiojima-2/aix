@@ -72,6 +72,8 @@
   --hero-human: var(--human-soft);
   --level-share: 36%;
   --level-ground: #f5f2ef;
+  /* How much of a band's tint a large block keeps. In dark it sinks most of the way into the surface. */
+  --tint-keep: 100%;
   --type-text: "Figtree Variable", "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --type-figure: "Outfit", "Avenir Next", "Helvetica Neue", "Figtree Variable", sans-serif;
   --figure-weight: 300;
@@ -99,6 +101,7 @@
   /* A goal's tile stays a pastel so its labels stay ink, but a dimmer one that does not glare. */
   --level-share: 62%;
   --level-ground: #807a8c;
+  --tint-keep: 36%;
   --ok: #a8cfae;
   --ok-soft: #24382a;
   --bad: #f0a394;
