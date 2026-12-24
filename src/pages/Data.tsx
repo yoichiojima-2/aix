@@ -259,7 +259,7 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
           </>
         }
       >
-        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">{z.name}</h2>
+        <h2 className="text-[19px] leading-[1.2] font-semibold tracking-[-0.015em]">{z.name}</h2>
       </SheetHeader>
       <SheetBody>
         <p className="text-[16px] leading-relaxed text-ink-2">{z.summary}</p>
@@ -376,7 +376,7 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
           </>
         }
       >
-        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">{b.what}</h2>
+        <h2 className="text-[19px] leading-[1.2] font-semibold tracking-[-0.015em]">{b.what}</h2>
       </SheetHeader>
       <SheetBody>
         <div className="hero rounded-[28px] p-5">
@@ -494,7 +494,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
     return (
       <>
         <SheetHeader eyebrow="Bridge request">
-          <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">
+          <h2 className="text-[19px] leading-[1.2] font-semibold tracking-[-0.015em]">
             Sent to <em>{owner.name.split(' ')[0]}</em>
           </h2>
         </SheetHeader>
@@ -551,7 +551,7 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
   return (
     <>
       <SheetHeader eyebrow="New bridge">
-        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">
+        <h2 className="text-[19px] leading-[1.2] font-semibold tracking-[-0.015em]">
           Ask for the <em>smallest view</em> that would do
         </h2>
       </SheetHeader>
@@ -666,7 +666,7 @@ export function Data() {
 
       <section className="card mb-2.5 rounded-[32px]">
         <div className="relative p-4 lg:p-8">
-          <div className="mb-4 flex items-end justify-between gap-4 px-1 lg:mb-6">
+          <div className="mb-4 flex items-end justify-between gap-4 lg:mb-6">
             <div>
               <div className="eyebrow">The map</div>
               <h2 className="h-section mt-1">
@@ -682,7 +682,7 @@ export function Data() {
           </div>
           <ZoneMap layout={portrait} className="mx-auto block w-full max-w-[460px] lg:hidden" {...mapProps} />
           <ZoneMap layout={landscape} className="hidden w-full lg:block" {...mapProps} />
-          <p className="mt-4 px-1 text-[13.5px] leading-snug text-ink-2 lg:mt-6 lg:max-w-2xl lg:text-[14.5px]">
+          <p className="mt-4 text-[13.5px] leading-snug text-ink-2 lg:mt-6 lg:max-w-2xl lg:text-[14.5px]">
             Tap a room or a door to look inside. This is why approvals stay rare: inside a zone an agent cannot reach anything it should not, so its work does not need to be
             checked step by step.
           </p>

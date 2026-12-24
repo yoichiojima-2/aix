@@ -131,7 +131,7 @@ export function Person() {
               label={`Spend this month by the agents ${byPerson ? `of the people who answer to ${first}` : `${first} sponsors`}: ${usd(spent)} of ${usd(cap)}, in ${spend.length} ${spend.length === 1 ? 'band' : 'bands'}, one per ${byPerson ? 'person' : 'agent'}`}
               className="h-[290px] lg:h-[330px]"
             />
-            <figcaption className="muted mt-3 px-1 text-[13.5px] leading-snug">
+            <figcaption className="muted mt-3 text-[13.5px] leading-snug">
               {byPerson ? (
                 <>
                   The agents of {first}&rsquo;s people have spent <span className="font-semibold text-ink">{usd(spent)}</span> of {usd(cap)} this month. One band per person.

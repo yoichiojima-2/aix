@@ -45,7 +45,7 @@ export function ImproveDetail() {
     <>
       <BackLink to="/improve">Improve</BackLink>
 
-      <section className="hero mb-9 p-6 lg:p-9">
+      <section className="mb-11">
         <div className="relative">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="chip">
@@ -59,8 +59,8 @@ export function ImproveDetail() {
               </span>
             )}
           </div>
-          <h1 className="mt-5 max-w-3xl text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{i.title}</h1>
-          <p className="mt-3 text-[16px] leading-relaxed font-medium text-ink-2">{i.impact}</p>
+          <h1 className="h-hero mt-3.5 max-w-3xl">{i.title}</h1>
+          <p className="mt-2.5 max-w-xl text-[15px] leading-relaxed text-ink-2">{i.impact}</p>
 
           {/* Where it stands in the loop. */}
           <ol className="mt-8 grid grid-cols-5" aria-label="Stage">
@@ -69,11 +69,11 @@ export function ImproveDetail() {
               const here = n === at
               return (
                 <li key={st.id} className="relative flex flex-col items-center text-center" aria-current={here ? 'step' : undefined}>
-                  {n > 0 && <span className={cx('absolute top-[11px] right-1/2 h-0.5 w-full', n <= at ? 'bg-ink' : 'bg-bg')} />}
+                  {n > 0 && <span className={cx('absolute top-[11px] right-1/2 h-0.5 w-full', n <= at ? 'bg-ink' : 'bg-well')} />}
                   <span
                     className={cx(
                       'relative z-[1] inline-flex size-6 items-center justify-center rounded-full text-[11.5px] font-semibold',
-                      done ? 'bg-ink text-bg' : here ? (st.id === 'human-review' ? 'bg-human-deep text-bg' : 'bg-ink text-bg') : 'bg-bg text-ink-3',
+                      done ? 'bg-ink text-bg' : here ? (st.id === 'human-review' ? 'bg-human-deep text-bg' : 'bg-ink text-bg') : 'bg-well text-ink-3',
                     )}
                   >
                     {done ? <Check size={12} strokeWidth={3} /> : here && stage === 'merged' ? <Check size={12} strokeWidth={3} /> : n + 1}

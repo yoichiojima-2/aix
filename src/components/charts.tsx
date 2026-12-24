@@ -52,25 +52,25 @@ export function LineChart({
         {ticks.map((t) => (
           <g key={t}>
             <line x1={pad.l} x2={w - pad.r} y1={y(t)} y2={y(t)} stroke="var(--line)" />
-            <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="var(--ink-3)">
+            <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="11" fill="var(--ink-4)">
               {label(Math.round(t * 10) / 10)}
             </text>
           </g>
         ))}
-        <line x1={pad.l} x2={w - pad.r} y1={y(target)} y2={y(target)} stroke="var(--ok)" strokeDasharray="5 5" strokeWidth={1.5} />
-        <text x={w - pad.r + 8} y={y(target) + 4} fontSize="12" fontWeight={600} fill="var(--ok)">
+        <line x1={pad.l} x2={w - pad.r} y1={y(target)} y2={y(target)} stroke="var(--ok)" strokeDasharray="0.1 5" strokeLinecap="round" strokeWidth={1.75} />
+        <text x={w - pad.r + 8} y={y(target) + 4} fontSize="12" fontWeight={500} fill="var(--ok)">
           Target
         </text>
-        <path d={`${line} L${x(data.length - 1)},${height - pad.b} L${x(0)},${height - pad.b} Z`} fill={tint} opacity={0.45} />
-        <path d={line} fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ ['--len' as string]: w * 2 } as React.CSSProperties} />
+        <path d={`${line} L${x(data.length - 1)},${height - pad.b} L${x(0)},${height - pad.b} Z`} fill={tint} opacity={0.4} />
+        <path d={line} fill="none" stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" className="draw" style={{ ['--len' as string]: w * 2 } as React.CSSProperties} />
         <circle cx={x(data.length - 1)} cy={y(data[data.length - 1])} r={4} fill={color} stroke="var(--surface)" strokeWidth={2.5} />
         <text x={x(data.length - 1) + 8} y={y(data[data.length - 1]) + 6} fontSize="22" style={{ fontFamily: 'var(--type-figure)', fontWeight: 'var(--figure-weight)' as unknown as number }} fill="var(--ink)">
           {label(data[data.length - 1])}
         </text>
-        <text x={pad.l} y={height - 6} fontSize="12" fill="var(--ink-3)">
+        <text x={pad.l} y={height - 6} fontSize="11" fill="var(--ink-4)">
           10 weeks ago
         </text>
-        <text x={w - pad.r} y={height - 6} fontSize="12" fill="var(--ink-3)" textAnchor="end">
+        <text x={w - pad.r} y={height - 6} fontSize="11" fill="var(--ink-4)" textAnchor="end">
           This week
         </text>
       </svg>
@@ -78,31 +78,40 @@ export function LineChart({
   )
 }
 
-/** Stacked bars: what agents finished on their own against what went to a person. */
-export function StackedBars({ data, height = 190 }: { data: { h: string; auto: number; human: number }[]; height?: number }) {
-  const w = 480
-  const pad = { l: 4, r: 4, t: 8, b: 26 }
-  const max = Math.max(...data.map((d) => d.auto + d.human))
-  const bw = (w - pad.l - pad.r) / data.length
-  const scale = (v: number) => (v / max) * (height - pad.t - pad.b)
+/**
+ * One small rounded bar per hour: what agents finished on their own. The hour
+ * now is ink, and a warm mark sits above an hour in which something went to a
+ * person. The dotted line is the average hour.
+ */
+export function StackedBars({ data, height = 150 }: { data: { h: string; auto: number; human: number }[]; height?: number }) {
+  const [box, w] = useWidth(480)
+  const pad = { l: 2, r: 2, t: 16, b: 24 }
+  const max = Math.max(...data.map((d) => d.auto))
+  const slot = (w - pad.l - pad.r) / data.length
+  const bar = Math.min(12, Math.max(6, slot * 0.4))
+  const base = height - pad.b
+  const scale = (v: number) => Math.max(bar, (v / max) * (base - pad.t))
+  const mean = data.reduce((n, d) => n + d.auto, 0) / data.length
+  const meanY = base - (mean / max) * (base - pad.t)
+  const now = data.length - 1
   return (
-    <svg viewBox={`0 0 ${w} ${height}`} className="w-full" role="img" aria-label="Runs per hour today">
-      {data.map((d, i) => {
-        const x = pad.l + i * bw + bw * 0.18
-        const width = bw * 0.64
-        const ha = scale(d.auto)
-        const hh = Math.max(d.human ? 3 : 0, scale(d.human))
-        const base = height - pad.b
-        return (
-          <g key={d.h}>
-            <rect x={x} y={base - ha} width={width} height={ha} rx={6} fill="var(--band-deep)" className="grow-y" style={{ animationDelay: `${i * 30}ms` }} />
-            {d.human > 0 && <rect x={x} y={base - ha - hh - 2} width={width} height={hh} rx={1.5} fill="var(--human-bright)" />}
-            <text x={x + width / 2} y={height - 7} fontSize="13" textAnchor="middle" fill="var(--ink-3)">
-              {d.h}
-            </text>
-          </g>
-        )
-      })}
-    </svg>
+    <div ref={box}>
+      <svg width={w} height={height} viewBox={`0 0 ${w} ${height}`} className="block max-w-full" role="img" aria-label="Runs per hour today">
+        <line x1={pad.l} x2={w - pad.r} y1={meanY} y2={meanY} stroke="var(--ink-4)" strokeWidth={1.5} strokeDasharray="0.1 5" strokeLinecap="round" opacity={0.7} />
+        {data.map((d, i) => {
+          const cx = pad.l + i * slot + slot / 2
+          const h = scale(d.auto)
+          return (
+            <g key={d.h}>
+              <rect x={cx - bar / 2} y={base - h} width={bar} height={h} rx={bar / 2} fill={i === now ? 'var(--ink)' : 'var(--bar)'} className="grow-y" style={{ animationDelay: `${i * 24}ms` }} />
+              {d.human > 0 && <rect x={cx - 3} y={base - h - 10} width={6} height={6} rx={1.5} fill="var(--human-bright)" />}
+              <text x={cx} y={height - 6} fontSize="11" textAnchor="middle" fill="var(--ink-4)" style={{ fontVariantNumeric: 'tabular-nums' }}>
+                {d.h}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
   )
 }

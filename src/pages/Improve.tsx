@@ -20,7 +20,7 @@ function stageChip(stage: Improvement['stage'], flag: unknown) {
 
 function Card({ i, stage }: { i: Improvement; stage: Improvement['stage'] }) {
   return (
-    <Link to={`/improve/${improveKey(i)}`} dir="forward" className="press block rounded-[18px] bg-bg p-4 text-left hover:brightness-[0.985]">
+    <Link to={`/improve/${improveKey(i)}`} dir="forward" className="press block rounded-[18px] bg-surface p-4 text-left shadow-[var(--shade)] hover:brightness-[0.985]">
       <div className="muted flex items-center gap-1.5 text-[12.5px]">
         {stage === 'merged' ? <GitMerge size={13} /> : i.pr ? <GitPullRequest size={13} /> : <Lightbulb size={13} />}
         <span className="mono">{i.pr ? `#${i.pr}` : 'Idea'}</span>
@@ -119,7 +119,7 @@ export function Improve() {
                 className={cx(
                   'min-h-[220px] flex-col rounded-[28px] p-2.5 lg:flex lg:min-h-[340px]',
                   lane === st.id ? 'flex' : 'hidden',
-                  human ? 'bg-human-soft' : 'bg-surface',
+                  human ? 'bg-human-soft' : 'bg-tint',
                 )}
               >
                 <header className="mb-3 px-2 pt-1.5">

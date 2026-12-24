@@ -27,10 +27,10 @@ import {
   firstName,
   pct,
   usd,
-  bandTint,
+  Figure,
 } from '../components/ui'
 import { agentBand, zoneBand, zoneOrder } from '../lib/dusk'
-import { ShareBar } from '../components/art'
+import { GoalField, ShareBar } from '../components/art'
 
 /** One line that says what an agent is doing this minute. */
 function StateLine({ a }: { a: Agent }) {
@@ -90,7 +90,7 @@ export function Agents() {
 
       {/* The one gradation on this screen: the week's finished work, a band per team. */}
       <ShareBar
-        className="mb-9 px-1"
+        className="mb-11"
         title="Finished in 7 days, by team"
         total={done.toLocaleString('en-US')}
         parts={zoneOrder.map((z) => ({ id: z, label: zoneName(z).split(' ')[0], color: zoneBand(z), value: s.agents.filter((a) => a.zone === z).reduce((n, a) => n + a.done7d, 0) }))}
@@ -102,10 +102,10 @@ export function Agents() {
           return (
             <Link key={a.id} to={`/agents/${a.id}`} dir="forward" className={cx('card press lift group flex flex-col p-5', paused && 'opacity-75')}>
               <div className="flex items-start gap-4">
-                <Avatar who={{ kind: 'agent', id: a.id }} size={56} style={{ viewTransitionName: `agent-${a.id}` }} />
+                <Avatar who={{ kind: 'agent', id: a.id }} size={48} style={{ viewTransitionName: `agent-${a.id}` }} />
                 <div className="min-w-0 flex-1">
-                  <div className="text-[20px] leading-none font-semibold tracking-[-0.02em]">{a.name}</div>
-                  <div className="muted mt-1.5 truncate text-[14px]">{a.role}</div>
+                  <div className="text-[17px] leading-none font-semibold tracking-[-0.015em]">{a.name}</div>
+                  <div className="muted mt-1.5 truncate text-[13.5px]">{a.role}</div>
                 </div>
                 <ChevronRight size={18} className="mt-1 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5" />
               </div>
@@ -191,7 +191,7 @@ function ToolInside({ agent, name }: { agent: Agent; name: string }) {
   return (
     <>
       <SheetHeader eyebrow={`${t.kind} · tool for ${agent.name}`}>
-        <h2 className="text-[22px] leading-[1.15] font-semibold tracking-[-0.02em]">{name}</h2>
+        <h2 className="text-[19px] leading-[1.2] font-semibold tracking-[-0.015em]">{name}</h2>
       </SheetHeader>
       <SheetBody>
         <div className="card-flat flex items-center gap-4 p-4">
@@ -305,11 +305,11 @@ export function AgentDetail() {
     <>
       <BackLink to="/agents">Agents</BackLink>
 
-      {/* The agent's own space takes its band colour, thinned into the ground. */}
-      <section className="hero mb-9" style={{ background: bandTint(agentBand(a.id), 58) }}>
-        <div className="flex flex-col gap-7 p-6 lg:p-9">
+      {/* The agent sits on the ground. Its colour is in its mark and in the shape its month's budget fills. */}
+      <section className="mb-11 grid grid-cols-1 gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
+        <div className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-3">
-            <Avatar who={{ kind: 'agent', id: a.id }} size={84} style={{ viewTransitionName: `agent-${a.id}` }} />
+            <Avatar who={{ kind: 'agent', id: a.id }} size={64} style={{ viewTransitionName: `agent-${a.id}` }} />
             <button
               className={cx('btn shrink-0', paused && 'btn-primary')}
               onClick={() => {
@@ -325,16 +325,24 @@ export function AgentDetail() {
               <ZoneChip zone={a.zone} />
               <span className="chip">{autonomyLevels[a.autonomy - 1].name}</span>
             </div>
-            <h1 className="h-hero mt-3.5">{a.name}</h1>
-            <div className="mt-2 text-[16px] text-ink-2">
+            <h1 className="h-hero mt-3">{a.name}</h1>
+            <div className="mt-1.5 text-[15px] text-ink-3">
               {a.role} · sponsored by {sponsor.name}
             </div>
-            <div className="mt-3 flex min-w-0 text-[14.5px]">
+            <div className="mt-3 flex min-w-0 text-[14px]">
               <StateLine a={a} />
             </div>
-            <p className="mt-5 max-w-2xl text-[17px] leading-[1.4] font-medium text-ink lg:text-[19px]">“{a.charter}”</p>
+            <p className="mt-5 max-w-xl text-[15.5px] leading-[1.5] text-ink-2">“{a.charter}”</p>
           </div>
         </div>
+        <GoalField
+          bands={[{ id: a.id, label: 'Spent this month', share: Math.min(1, a.costMonth / a.budgetMonth), color: agentBand(a.id), amount: a.costMonth }]}
+          unit={(v) => usd(v)}
+          caption={`Left of ${usd(a.budgetMonth)}`}
+          figure={<Figure>{usd(Math.max(0, a.budgetMonth - a.costMonth))}</Figure>}
+          label={`${a.name} has spent ${usd(a.costMonth)} of ${usd(a.budgetMonth)} this month`}
+          className="h-[230px] lg:h-[250px]"
+        />
       </section>
 
       <StatBand>
@@ -377,7 +385,7 @@ export function AgentDetail() {
               </div>
             )}
             {usedBridges.length > 0 && (
-              <p className="muted mt-3 px-1 text-[13.5px] leading-snug">
+              <p className="muted mt-3 text-[13.5px] leading-snug">
                 Bridges in use: {usedBridges.map((b) => b.what.toLowerCase()).join('; ')}.{' '}
                 <Link to="/data" className="font-medium text-ink underline underline-offset-2">
                   See the zone map

@@ -6,7 +6,7 @@ import { columnsFor } from '../data/columns'
 import { useStore } from '../lib/store'
 import { statusMeta } from '../lib/status'
 import { Link } from '../lib/nav'
-import { Avatar, BackLink, Section, Seg, SensitivityChip, ZoneChip, cx, firstName, zoneColor, bandTint } from '../components/ui'
+import { Avatar, BackLink, Figure, Section, Seg, SensitivityChip, ZoneChip, cx, firstName } from '../components/ui'
 import { BridgeSheet, bridgeClosedKey } from './Data'
 
 // One governed data set: what it holds, who answers for it, exactly which
@@ -46,29 +46,33 @@ export function DatasetDetail() {
     <>
       <BackLink to="/data">Data</BackLink>
 
-      <section className="hero mb-9" style={{ background: bandTint(zoneColor(d.zone)) }}>
-        <div className="p-6 lg:p-9">
+      <section className="mb-11">
+        <div>
           <div className="flex flex-wrap items-center gap-1.5">
             <ZoneChip zone={d.zone} />
             <SensitivityChip level={d.sensitivity} />
             <span className="chip">{d.store}</span>
             {d.pii && <span className="chip">Holds personal data</span>}
           </div>
-          <h1 className="mt-4 max-w-3xl text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{d.name}</h1>
-          <div className="mono mt-2.5 break-all text-ink-2">{d.path}</div>
-          <p className="mt-3 max-w-2xl text-[16px] leading-relaxed text-ink-2">{d.about}</p>
-          <div className="mt-6 grid grid-cols-3 overflow-hidden rounded-[22px]">
-            <div className="bg-bg px-4 py-3.5">
+          <h1 className="h-hero mt-3.5 max-w-3xl">{d.name}</h1>
+          <div className="mono mt-2 break-all text-ink-3">{d.path}</div>
+          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-ink-2">{d.about}</p>
+          <div className="mt-9 grid max-w-xl grid-cols-3 gap-4">
+            <div className="min-w-0">
               <div className="eyebrow">Rows</div>
-              <div className="num mt-2 text-[30px] lg:text-[40px]">{d.rows}</div>
+              <div className="num mt-1.5 text-[34px] lg:text-[44px]">
+                <Figure>{d.rows}</Figure>
+              </div>
             </div>
-            <div className="bg-bg px-4 py-3.5">
+            <div className="min-w-0">
               <div className="eyebrow">Size</div>
-              <div className="num mt-2 text-[30px] lg:text-[40px]">{d.size}</div>
+              <div className="num mt-1.5 text-[34px] lg:text-[44px]">
+                <Figure>{d.size}</Figure>
+              </div>
             </div>
-            <div className="bg-bg px-4 py-3.5">
+            <div className="min-w-0">
               <div className="eyebrow">Fresh</div>
-              <div className="mt-2.5 text-[17px] leading-[1.2] font-semibold lg:mt-4 lg:text-[20px]">{d.freshness}</div>
+              <div className="mt-2.5 text-[15px] leading-[1.25] font-medium lg:mt-4 lg:text-[16px]">{d.freshness}</div>
             </div>
           </div>
         </div>

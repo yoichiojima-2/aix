@@ -460,7 +460,7 @@ export function Inbox() {
             const Icon = kinds[k].icon
             return (
               <section key={k} className="mb-5" aria-label={kinds[k].label}>
-                <div className="mb-2.5 px-1">
+                <div className="mb-2.5">
                   <div className={cx('flex items-center gap-2 text-[13px] font-semibold tracking-wide', k !== 'know' ? 'text-human' : 'text-ink-2')}>
                     <Icon size={14} /> {kinds[k].label} · {items.length}
                   </div>
@@ -476,7 +476,7 @@ export function Inbox() {
           })}
           {settled.length > 0 && (
             <section aria-label="Settled">
-              <div className="eyebrow mb-2.5 px-1">Settled</div>
+              <div className="eyebrow mb-2.5">Settled</div>
               <div className="flex flex-col gap-2.5 opacity-70">
                 {settled.map((d) => (
                   <Row key={d.id} item={settledItem(d)} selected={selected?.id === d.id} />

@@ -322,7 +322,7 @@ export function Guardrails() {
               </div>
             </div>
           ))}
-          <div className="muted flex flex-wrap items-center gap-x-4 gap-y-1.5 px-1 text-[12.5px]">
+          <div className="muted flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px]">
             <span className="inline-flex items-center gap-1.5">
               <span className="size-3 rounded-[5px] bg-agent-soft" /> Home
             </span>

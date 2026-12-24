@@ -149,7 +149,7 @@ function Composer({ initial }: { initial: string }) {
                 placeholder="Describe the outcome. The agents work out the how."
                 className="w-full resize-none rounded-[28px] bg-surface p-5 text-[19px] leading-snug font-medium outline-none transition-shadow placeholder:font-normal placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--band-deep)]"
               />
-              <div className="eyebrow mt-6 mb-2.5 px-1">Or start from one of these</div>
+              <div className="eyebrow mt-6 mb-2.5">Or start from one of these</div>
               <div className="flex flex-col gap-2">
                 {examples.map((e) => (
                   <button key={e} className="press lift flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3.5 text-left text-[15px]" onClick={() => setText(e)}>

@@ -32,7 +32,7 @@ function Card({ w, onDragStart, onDragEnd }: { w: WorkItem; onDragStart: () => v
       }}
       onDragEnd={onDragEnd}
       onClick={() => s.openWork(w.key)}
-      className="press block w-full rounded-[20px] bg-bg p-4 text-left hover:brightness-[0.985]"
+      className="press block w-full rounded-[18px] bg-surface p-4 text-left shadow-[var(--shade)] hover:brightness-[0.985]"
     >
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="size-3 shrink-0 rounded-[4px]" style={{ background: zoneColor(w.zone) }} />
@@ -186,7 +186,7 @@ export function Board() {
               className={cx(
                 'min-h-[300px] flex-col rounded-[28px] p-2.5 transition-colors lg:flex lg:min-h-[460px]',
                 lane === st ? 'flex' : 'hidden',
-                over === st ? 'bg-agent-soft' : human ? 'bg-human-soft' : 'bg-surface',
+                over === st ? 'bg-agent-soft' : human ? 'bg-human-soft' : 'bg-tint',
                 shut && 'lg:p-0',
               )}
             >

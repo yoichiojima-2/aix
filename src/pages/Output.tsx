@@ -46,9 +46,9 @@ export function OutputPage() {
     <article className="mx-auto max-w-[760px]">
       <BackLink to="/">Today</BackLink>
 
-      <header className="hero mb-9 p-6 lg:p-9">
+      <header className="mb-10">
         <div className="relative">
-          <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-3">
             {place.map((p, i) => (
               <span key={p} className="inline-flex items-center gap-1.5">
                 {i > 0 && <ChevronRight size={12} className="text-ink-3" />}
@@ -56,15 +56,15 @@ export function OutputPage() {
               </span>
             ))}
           </div>
-          <div className="eyebrow mt-6 text-ink-2">
+          <div className="eyebrow mt-6">
             {out ? `${out.kind} · ${out.at}` : `Kept in ${where}`}
           </div>
-          <h1 className="mt-2 text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{title}</h1>
+          <h1 className="mt-1.5 text-[26px] leading-[1.16] font-semibold tracking-[-0.02em] lg:text-[32px]">{title}</h1>
           <Link to={`/agents/${agent.id}`} dir="forward" className="press mt-6 inline-flex items-center gap-3">
-            <Avatar who={{ kind: 'agent', id: agent.id }} size={40} />
+            <Avatar who={{ kind: 'agent', id: agent.id }} size={36} />
             <span>
-              <span className="block text-[15px] font-semibold">Written by {agent.name}</span>
-              <span className="block text-[13px] text-ink-2">{agent.role}</span>
+              <span className="block text-[14.5px] font-medium">Written by {agent.name}</span>
+              <span className="block text-[12.5px] text-ink-3">{agent.role}</span>
             </span>
           </Link>
         </div>

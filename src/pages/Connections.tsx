@@ -99,20 +99,20 @@ export function ConnectionDetail() {
     <>
       <BackLink to="/connections">Connections</BackLink>
 
-      <section className="hero mb-9 p-6 lg:p-9">
+      <section className="mb-11">
         <div className="relative">
-          <div className="flex items-center gap-2 text-[13.5px] font-medium">
+          <div className="flex items-center gap-2 text-[13px] font-medium text-ink-3">
             <Dot tone={off ? 'idle' : 'ok'} live={!off} />
             {off ? 'Disconnected' : 'Connected'}
           </div>
-          <div className="mt-6 flex items-center gap-4">
-            <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-[20px] bg-bg">
-              <Icon size={26} strokeWidth={1.9} />
+          <div className="mt-4 flex items-center gap-3.5">
+            <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-[16px] bg-surface" style={{ boxShadow: 'var(--shade)' }}>
+              <Icon size={22} strokeWidth={1.8} />
             </span>
-            <h1 className="text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{c.name}</h1>
+            <h1 className="h-hero">{c.name}</h1>
           </div>
-          <p className="mt-4 text-[17px] leading-relaxed text-ink-2">{c.role}</p>
-          <div className="mono mt-2 text-ink-2">{c.detail}</div>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-2">{c.role}</p>
+          <div className="mono mt-2 text-ink-3">{c.detail}</div>
           <div className="mt-6">
             {off ? (
               <button

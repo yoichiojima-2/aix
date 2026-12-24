@@ -195,9 +195,27 @@ export function Meter({ value, max, tone = 'agent' }: { value: number; max: numb
   const pct = Math.max(0, Math.min(100, (value / max) * 100))
   const bg = { agent: 'bg-agent-bright', ok: 'bg-ok', human: 'bg-human-bright', bad: 'bg-bad' }[tone]
   return (
-    <span className="block h-2 w-full overflow-hidden rounded-full bg-tint">
+    <span className="block h-1.5 w-full overflow-hidden rounded-full bg-well">
       <span className={cx('grow-x block h-full rounded-full', bg)} style={{ width: `${pct}%` }} />
     </span>
+  )
+}
+
+/**
+ * A figure with its sign or unit stepped back, so the amount is read first:
+ * the "$" of "$4,008", the "%" of "96.4%", the "min" of "38 min".
+ */
+export function Figure({ children }: { children: ReactNode }) {
+  if (typeof children !== 'string' && typeof children !== 'number') return <>{children}</>
+  const m = /^([^\d-]*)(-?[\d.,]+)(.*)$/.exec(String(children))
+  if (!m) return <>{children}</>
+  const [, before, amount, after] = m
+  return (
+    <>
+      {before && <span className="cur">{before}</span>}
+      {amount}
+      {after && <span className="cur">{after.startsWith(' ') ? <span className="ml-[0.14em] text-[0.5em] tracking-normal">{after.trim()}</span> : after}</span>}
+    </>
   )
 }
 
@@ -205,10 +223,10 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
   return (
     <div className="min-w-0">
       <div className="eyebrow">{label}</div>
-      <div className={cx('num mt-2 text-[38px] lg:text-[48px]', tone === 'ok' && 'text-ok', tone === 'human' && 'text-human')}>
-        {value}
+      <div className={cx('num mt-1.5 text-[40px] lg:text-[52px]', tone === 'ok' && 'text-ok', tone === 'human' && 'text-human')}>
+        <Figure>{value}</Figure>
       </div>
-      {sub && <div className="muted mt-1.5 text-[13px] leading-snug">{sub}</div>}
+      {sub && <div className="muted mt-2 text-[12.5px] leading-snug">{sub}</div>}
     </div>
   )
 }
@@ -216,14 +234,14 @@ export function Stat({ label, value, sub, tone }: { label: string; value: ReactN
 /** A band of headline numbers: two by two on a phone, one row on a desk. */
 export function StatBand({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-9 grid grid-cols-2 gap-x-5 gap-y-7 px-1 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:gap-8">{children}</div>
+    <div className="mb-11 grid grid-cols-2 gap-x-4 gap-y-7 lg:grid-flow-col lg:auto-cols-fr lg:grid-cols-none lg:gap-8">{children}</div>
   )
 }
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} dir="back" className="muted -ml-1.5 mb-4 inline-flex h-9 items-center gap-0.5 rounded-full pr-3 pl-1 text-[14px] font-semibold transition-colors hover:bg-tint hover:text-ink">
-      <ChevronLeft size={18} /> {children}
+    <Link to={to} dir="back" className="muted -ml-1.5 mb-3 inline-flex h-8 items-center gap-0.5 rounded-full pr-3 pl-1 text-[13.5px] font-medium transition-colors hover:bg-tint hover:text-ink">
+      <ChevronLeft size={16} /> {children}
     </Link>
   )
 }
@@ -240,24 +258,24 @@ export function PageHeader({
   eyebrow?: ReactNode
 }) {
   return (
-    <header className="mb-7 lg:mb-9">
-      {eyebrow && <div className="eyebrow mb-2.5">{eyebrow}</div>}
+    <header className="mb-8 lg:mb-10">
+      {eyebrow && <div className="mb-1.5 text-[13.5px] text-ink-3">{eyebrow}</div>}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <h1 className="h-page min-w-0">{title}</h1>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
-      {lead && <p className="lead mt-3 max-w-2xl">{lead}</p>}
+      {lead && <p className="lead mt-2.5 max-w-xl text-ink-3">{lead}</p>}
     </header>
   )
 }
 
 export function Section({ title, hint, right, children, className }: { title: ReactNode; hint?: ReactNode; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cx('mb-10', className)}>
-      <div className="mb-3.5 flex items-end justify-between gap-4 px-1">
+    <section className={cx('mb-11', className)}>
+      <div className="mb-3 flex items-end justify-between gap-4">
         <div className="min-w-0">
           <h2 className="h-section">{title}</h2>
-          {hint && <p className="muted mt-1 text-[13.5px] leading-snug">{hint}</p>}
+          {hint && <p className="muted mt-0.5 text-[13px] leading-snug">{hint}</p>}
         </div>
         {right && <div className="shrink-0 pb-0.5 whitespace-nowrap">{right}</div>}
       </div>
@@ -269,9 +287,9 @@ export function Section({ title, hint, right, children, className }: { title: Re
 /** A small text link that points onward, used at the right of a section title. */
 export function More({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="inline-flex h-8 items-center gap-0.5 rounded-full px-2 text-[13.5px] font-semibold text-ink-2 transition-colors hover:bg-tint hover:text-ink">
+    <Link to={to} className="-mr-2 inline-flex h-8 items-center gap-0.5 rounded-full px-2 text-[13px] font-medium text-ink-3 transition-colors hover:bg-tint hover:text-ink">
       {children}
-      <ChevronLeft size={15} className="rotate-180" />
+      <ChevronLeft size={14} className="rotate-180" />
     </Link>
   )
 }
@@ -325,7 +343,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
     >
       <span
         className={cx('absolute top-1 left-1 size-5 rounded-full bg-bg transition-transform duration-300', checked && 'translate-x-5')}
-        style={{ transitionTimingFunction: 'var(--ease-out)' }}
+        style={{ transitionTimingFunction: 'var(--ease-out)', boxShadow: '0 1px 2px rgba(46, 43, 51, 0.18)' }}
       />
     </button>
   )
@@ -338,11 +356,20 @@ export function Dot({ tone = 'ok', live = false }: { tone?: 'ok' | 'human' | 'ba
 
 export const healthChip = (h: 'on-track' | 'at-risk' | 'off-track') =>
   h === 'on-track' ? (
-    <span className="chip chip-ok">On track</span>
+    <span className="chip chip-ok">
+      <span className="state-mark" />
+      On track
+    </span>
   ) : h === 'at-risk' ? (
-    <span className="chip chip-human">At risk</span>
+    <span className="chip chip-human">
+      <span className="state-mark" />
+      At risk
+    </span>
   ) : (
-    <span className="chip chip-bad">Off track</span>
+    <span className="chip chip-bad">
+      <span className="state-mark" />
+      Off track
+    </span>
   )
 
 /** "Due Fri 25 Dec", or just "No deadline" when there is none. */

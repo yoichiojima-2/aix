@@ -62,7 +62,7 @@ export function Logo({ size = 26 }: { size?: number }) {
         <circle cx="18.5" cy="10.5" r="2.6" fill="var(--band-ink)" />
         <circle cx="14" cy="18.5" r="2.6" fill="var(--human-bright)" />
       </svg>
-      <span className="text-[23px] leading-none font-bold tracking-[-0.04em]">aix</span>
+      <span className="text-[21px] leading-none font-semibold tracking-[-0.035em]">aix</span>
     </span>
   )
 }
@@ -230,15 +230,15 @@ function Sidebar({ waiting }: { waiting: number }) {
         end={n.end}
         className={({ isActive }) =>
           cx(
-            'group flex h-11 items-center gap-3 rounded-full px-4 text-[14.5px] transition-colors',
-            isActive ? 'bg-agent-soft font-semibold text-ink' : 'font-medium text-ink-2 hover:bg-tint hover:text-ink',
+            'group flex h-10 items-center gap-3 rounded-full px-4 text-[14px] transition-colors',
+            isActive ? 'bg-agent-soft font-semibold text-ink' : 'font-medium text-ink-3 hover:bg-tint hover:text-ink',
           )
         }
       >
         <n.icon size={19} />
         <span className="flex-1">{n.label}</span>
         {n.to === '/inbox' && waiting > 0 && (
-          <span className="min-w-[22px] rounded-full bg-human-deep px-1.5 text-center text-[12px] leading-[22px] font-semibold text-bg">{waiting}</span>
+          <span className="min-w-[20px] rounded-full bg-human-soft px-1.5 text-center text-[11.5px] leading-[20px] font-semibold text-human">{waiting}</span>
         )}
       </NavLink>
     </li>
@@ -253,11 +253,11 @@ function Sidebar({ waiting }: { waiting: number }) {
       <ul className="flex flex-col gap-0.5">{secondary.map(item)}</ul>
       <div className="mt-auto flex flex-col gap-0.5">
         <ul className="flex flex-col gap-0.5">{tertiary.map(item)}</ul>
-        <button onClick={s.toggleTheme} className="flex h-11 cursor-pointer items-center gap-3 rounded-full px-4 text-[14.5px] font-medium text-ink-2 transition-colors hover:bg-tint hover:text-ink">
+        <button onClick={s.toggleTheme} className="flex h-10 cursor-pointer items-center gap-3 rounded-full px-4 text-[14px] font-medium text-ink-3 transition-colors hover:bg-tint hover:text-ink">
           {s.theme === 'light' ? <IconMoon size={19} /> : <IconToday size={19} />}
           {s.theme === 'light' ? 'Dark mode' : 'Light mode'}
         </button>
-        <Link to={`/people/${me}`} className="mt-3 flex items-center gap-3 rounded-[28px] bg-surface px-3 py-2.5 transition-colors hover:bg-tint">
+        <Link to={`/people/${me}`} className="mt-3 flex items-center gap-3 rounded-[22px] px-3 py-2.5 transition-colors hover:bg-tint">
           <Avatar who={{ kind: 'human', id: me }} size={34} />
           <span className="min-w-0">
             <span className="block truncate text-[14px] font-semibold">{humanById(me).name}</span>
@@ -270,7 +270,7 @@ function Sidebar({ waiting }: { waiting: number }) {
 }
 
 function TabBar({ waiting, onMore, moreActive, at }: { waiting: number; onMore: () => void; moreActive: boolean; at: string }) {
-  const tab = 'relative flex h-[54px] flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-[11.5px] transition-colors'
+  const tab = 'relative flex h-[52px] flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 text-[11px] transition-colors'
   const pill = (on: boolean) => cx('navpill inline-flex h-[30px] w-[54px] items-center justify-center rounded-full transition-colors duration-300', on && 'bg-agent-soft')
   return (
     <nav
@@ -278,22 +278,22 @@ function TabBar({ waiting, onMore, moreActive, at }: { waiting: number; onMore: 
       className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-3 lg:hidden"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))', viewTransitionName: 'tabbar' }}
     >
-      <div className="pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between tabbar rounded-[28px] bg-surface px-1.5 py-1.5 ring-4 ring-bg">
+      <div className="pointer-events-auto flex w-full max-w-[440px] items-stretch justify-between tabbar rounded-[28px] bg-surface px-1.5 py-1.5">
         {primary.map((n) => {
           const on = (n.end ? at === n.to : at.startsWith(n.to)) && !moreActive
           return (
-            <NavLink key={n.to} to={n.to} end={n.end} className={cx(tab, on ? 'font-semibold text-ink' : 'font-medium text-ink-3')}>
+            <NavLink key={n.to} to={n.to} end={n.end} className={cx(tab, on ? 'font-semibold text-ink' : 'font-medium text-ink-4')}>
               <span className={pill(on)}>
                 <n.icon size={20} />
               </span>
               {n.label}
               {n.to === '/inbox' && waiting > 0 && (
-                <span className="absolute top-0 right-[14%] min-w-[18px] rounded-full bg-human-deep px-1 text-center text-[11px] leading-[18px] font-semibold text-bg ring-2 ring-surface">{waiting}</span>
+                <span className="absolute top-0 right-[14%] min-w-[18px] rounded-full bg-human-bright px-1 text-center text-[11px] leading-[18px] font-semibold text-white ring-2 ring-surface">{waiting}</span>
               )}
             </NavLink>
           )
         })}
-        <button onClick={onMore} aria-label="More" className={cx(tab, moreActive ? 'font-semibold text-ink' : 'font-medium text-ink-3')}>
+        <button onClick={onMore} aria-label="More" className={cx(tab, moreActive ? 'font-semibold text-ink' : 'font-medium text-ink-4')}>
           <span className={pill(moreActive)}>
             <IconMore size={20} />
           </span>
@@ -354,10 +354,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const herdPill = (
     <button
       onClick={() => setHerd(true)}
-      className="press inline-flex h-10 items-center gap-2 rounded-full bg-surface px-4 text-[13.5px] font-semibold text-ink-2 hover:bg-tint"
+      className={cx('press inline-flex h-8 items-center gap-[7px] rounded-full pr-[13px] pl-[11px] text-[12.5px] font-semibold', s.herdPaused ? 'bg-bad-soft text-bad' : 'bg-ok-soft text-ok')}
       aria-label="The herd right now"
     >
-      <Dot tone={s.herdPaused ? 'bad' : 'ok'} live={!s.herdPaused} />
+      <span className={cx('size-[7px] shrink-0 rounded-full bg-current', !s.herdPaused && 'live-dot')} />
       {s.herdPaused ? 'Paused' : `${working} working`}
     </button>
   )
@@ -368,14 +368,14 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div className="relative flex min-w-0 flex-1 flex-col">
         {/* Phone: a quiet bar. The page title does the talking. */}
-        <div className="absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-bg px-4 lg:hidden" style={{ viewTransitionName: 'topbar' }}>
+        <div className="absolute inset-x-0 top-0 z-30 flex h-14 items-center justify-between bg-bg px-5 lg:hidden" style={{ viewTransitionName: 'topbar' }}>
           <Link to="/" aria-label="aix, today">
             <Logo size={24} />
           </Link>
           <div className="flex items-center gap-2">
             {herdPill}
             <Link to={`/people/${me}`} aria-label="Your profile" className="press inline-flex">
-              <Avatar who={{ kind: 'human', id: me }} size={34} />
+              <Avatar who={{ kind: 'human', id: me }} size={32} />
             </Link>
           </div>
         </div>
@@ -398,10 +398,10 @@ export function Shell({ children }: { children: ReactNode }) {
               onChange={(e) => setDraft(e.target.value)}
               placeholder="Give the herd a goal, in your own words"
               aria-label="Give the herd a goal"
-              className="h-12 w-full rounded-full bg-surface pr-24 pl-11 text-[15px] outline-none transition-shadow placeholder:text-ink-3 focus:shadow-[inset_0_0_0_2px_var(--band-deep)]"
+              className="h-11 w-full rounded-full bg-[var(--control)] pr-24 pl-11 text-[14.5px] shadow-[inset_0_0_0_1px_var(--line)] outline-none transition-shadow placeholder:text-ink-4 focus:shadow-[inset_0_0_0_2px_var(--band-deep)]"
             />
-            <kbd className="pointer-events-none absolute top-1/2 right-[52px] -translate-y-1/2 rounded-md bg-tint px-1.5 font-sans text-[11.5px] font-medium text-ink-3">⌘K</kbd>
-            <button className="absolute top-1.5 right-1.5 inline-flex size-9 cursor-pointer items-center justify-center rounded-full bg-ink text-bg transition-transform active:scale-90" aria-label="Plan this goal">
+            <kbd className="pointer-events-none absolute top-1/2 right-[48px] -translate-y-1/2 rounded-md px-1.5 font-sans text-[11.5px] font-medium text-ink-4">⌘K</kbd>
+            <button className="absolute top-1.5 right-1.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-full bg-ink text-bg transition-transform active:scale-90" aria-label="Plan this goal">
               <ArrowUp size={16} />
             </button>
           </form>
@@ -412,7 +412,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
 
         <main ref={mainRef} tabIndex={-1} className="vt-page min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain outline-none">
-          <div key={location.pathname} className={cx(enter.current, 'mx-auto w-full px-4 pt-[76px] pb-36 lg:px-10 lg:pt-2 lg:pb-20', location.pathname === '/board' ? 'max-w-[1720px]' : 'max-w-[1180px]')}>
+          <div key={location.pathname} className={cx(enter.current, 'mx-auto w-full px-5 pt-[76px] pb-36 lg:px-10 lg:pt-3 lg:pb-20', location.pathname === '/board' ? 'max-w-[1720px]' : 'max-w-[1180px]')}>
             {s.herdPaused && (
               <div className="pop-in mb-5 flex items-center justify-center gap-2 rounded-[20px] bg-bad-soft px-4 py-3 text-center text-[13.5px] font-semibold text-bad">
                 All agents are paused. Work in flight is parked and resumes from the same step.
@@ -440,7 +440,7 @@ export function Toasts() {
           key={t.id}
           role="status"
           className={cx(
-            'toast flex max-w-full items-center gap-2.5 rounded-full px-5 py-3 text-[14px] font-semibold',
+            'toast flex max-w-full items-center gap-2.5 rounded-full px-5 py-3 text-[13.5px] font-medium',
             t.tone === 'bad' ? 'bg-bad text-on-accent' : 'bg-ink text-bg',
           )}
         >

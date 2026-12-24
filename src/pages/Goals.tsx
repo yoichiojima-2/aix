@@ -116,13 +116,13 @@ export function GoalDetail() {
 
       {/* The goal as one shape that fills toward its target. Each agent's share of the way so far is a band. */}
       <section className="mb-10 grid grid-cols-1 gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-        <div className="min-w-0 px-1">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             <ZoneChip zone={g.zone} />
             {healthChip(g.health)}
             <span className="chip">{dueText(g.due)}</span>
           </div>
-          <h1 className="mt-4 max-w-3xl text-[28px] leading-[1.14] font-semibold tracking-[-0.022em] lg:text-[36px]">{g.title}</h1>
+          <h1 className="h-hero mt-4 max-w-3xl">{g.title}</h1>
           <p className="mt-2.5 max-w-2xl text-[16px] leading-relaxed text-ink-2">{g.why}</p>
           <div className="eyebrow mt-7">{g.metric.label}</div>
           <div className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-1">
@@ -144,7 +144,7 @@ export function GoalDetail() {
             className="h-[300px] lg:h-[330px]"
             style={{ viewTransitionName: `plate-${g.id}` }}
           />
-          <figcaption className="mt-3 px-1 text-[13.5px] leading-snug text-ink-2">
+          <figcaption className="mt-3 text-[13.5px] leading-snug text-ink-2">
             {moved > 0 ? (
               <>
                 {names} {bands.length === 1 ? 'has' : 'have'} moved it <span className="font-semibold text-ink">{fmt(Number(moved.toFixed(1)), g.metric.unit)}</span> so far, split by the work each has taken on.

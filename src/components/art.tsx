@@ -38,11 +38,11 @@ export function GoalField({
     return { ...b, mid: from + b.share / 2 }
   })
   return (
-    <div role="img" aria-label={label} className={`grain-band relative overflow-hidden rounded-[34px] bg-surface ${className ?? ''}`} style={style}>
+    <div role="img" aria-label={label} className={`grain-band relative overflow-hidden rounded-[34px] bg-well ${className ?? ''}`} style={style}>
       {(caption || figure) && (
         <div className="absolute top-5 left-6 z-[1]">
-          {caption && <div className="text-[12.5px] font-medium text-ink-3">{caption}</div>}
-          {figure && <div className="num mt-1.5 text-[32px] text-ink">{figure}</div>}
+          {caption && <div className="text-[12px] font-medium text-ink-3">{caption}</div>}
+          {figure && <div className="num mt-1 text-[30px] text-ink">{figure}</div>}
         </div>
       )}
       {/* The fill lives under the headline, so a nearly full shape never runs into it. */}
@@ -109,7 +109,7 @@ export function ShareBar({
       <div
         role="img"
         aria-label={live.map((p) => `${p.label} ${p.value}`).join(', ')}
-        className="grain-band grow-x relative mt-2.5 h-[22px] rounded-full"
+        className="grain-band grow-x relative mt-2.5 h-[18px] rounded-full"
         style={{ background: barGradient(live) }}
       />
       <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-[14px] font-medium">
@@ -147,7 +147,7 @@ export function Ring({
   return (
     <span className="relative inline-flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90" aria-hidden>
-        <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke="var(--tint)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={rad} fill="none" stroke="var(--well)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}

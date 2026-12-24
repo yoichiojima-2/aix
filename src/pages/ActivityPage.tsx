@@ -162,10 +162,11 @@ export function ActivityPage() {
       </StatBand>
 
       <div className="grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <Section title="Runs per hour, today" hint="Lilac: finished by agents. Warm: sent to a person.">
-          <div className="card p-4 lg:p-6">
+        <Section title="Runs per hour, today" hint="A bar is what agents finished. A warm mark: something went to a person.">
+          <div className="pt-2">
             <StackedBars data={runsByHour} />
           </div>
+          <p className="muted mt-3 text-[12.5px]">The dotted line is the average hour.</p>
         </Section>
         <Section title="Spend by agent" hint="This month, against each cap.">
           <div className="card">

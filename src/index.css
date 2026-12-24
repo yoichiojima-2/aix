@@ -5,43 +5,56 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ---------------------------------------------------------------------------
-   aix visual language: Dusk. Tonal shapes on a porcelain ground.
+   aix visual language: Dusk, on a porcelain ground.
 
-   Colour does the organising. A surface is told apart by its tint alone, so
-   there are no card borders and no shadows.
-     ink            = text, and the one filled button on a screen
-     lilac tint     = chosen, active, or an agent's own space
-     warm           = a person is needed
-     soft green/red = healthy / stopped
+   One quiet ground, and most things sit directly on it, parted by space and a
+   hairline rather than by boxes. What needs a surface of its own is white.
+     light round figures = the amounts that matter, large
+     ink                 = text, and the one filled button on a screen
+     white               = a panel, a control, the chosen option
+     warm                = a person is needed
+     soft green / red    = healthy / stopped
    The six bands (lilac up to pale gold) are kept for amounts: a goal filling
    toward its target, the share of each team, an agent's own colour. They never
    carry text or a status on their own; labels on a band are always ink.
-   Figtree does the talking. Outfit, light, is for large figures only.
+   Figtree does the talking, small. Outfit, light, is for large figures only.
 --------------------------------------------------------------------------- */
 :root {
   --bg: #f5f2ef;
-  --surface: #eae5e1;
-  --surface-2: #e0dad6;
-  --surface-3: #d6d0d3;
-  --line: color-mix(in srgb, var(--ink) 8%, transparent);
+  /* The pale well a shape fills from, and the track of a control. */
+  --well: #eae5e1;
+  --surface: #ffffff;
+  --surface-2: #eeeae6;
+  --surface-3: #d5cfd8;
+  --bar: #d5cfd8;
+  --line: color-mix(in srgb, var(--ink) 10%, transparent);
   --line-strong: color-mix(in srgb, var(--ink) 20%, transparent);
   --ink: #2e2b33;
   --ink-2: #4b4752;
-  --ink-3: #66616f;
+  --ink-3: #726d7a;
+  /* The quietest ink: a currency sign beside a figure, an axis label. */
+  --ink-4: #8e8995;
   --agent: var(--ink);
   --agent-bright: var(--band-deep);
-  --agent-soft: #e6e0f1;
-  --human: #8a4a22;
+  --agent-soft: #ebe6f4;
+  --human: #a0582b;
   --human-bright: #c8644f;
   --human-deep: #b4523c;
   --human-soft: #fae6d7;
   --ok: #3f6a4a;
   --ok-soft: #e2ecdf;
   --bad: #a2402e;
-  --bad-soft: #f6dfd8;
+  --bad-soft: #f6d9d2;
   --on-accent: #f5f2ef;
-  --tint: color-mix(in srgb, var(--ink) 6.5%, transparent);
-  --scrim: rgba(46, 43, 51, 0.32);
+  --tint: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  --scrim: rgba(46, 43, 51, 0.28);
+  /* A white surface is lifted by the faintest shade, never by a border. */
+  --shade: 0 1px 2px rgba(46, 43, 51, 0.06);
+  --shade-on: 0 1px 2px rgba(46, 43, 51, 0.12);
+  --shade-float: 0 1px 2px rgba(46, 43, 51, 0.08), 0 10px 30px rgba(46, 43, 51, 0.1);
+  --control: #ffffff;
+  --control-hover: #faf8f6;
+  --seg-on: #ffffff;
   --band-1: #b3a6d9;
   --band-2: #d3afcf;
   --band-3: #edbbae;
@@ -62,8 +75,7 @@
   --ramp-6: color-mix(in srgb, var(--band-3), var(--band-4));
   --ramp-7: var(--band-4);
   --ramp-8: var(--band-6-deep);
-  /* Type: one family for text, one for large figures. */
-  /* The tinted space at the top of a screen, and the unfilled part of a goal's tile. */
+  /* A tinted panel for an agent's own space, and the unfilled part of a goal's tile. */
   --hero: var(--agent-soft);
   --hero-human: var(--human-soft);
   --level-share: 36%;
@@ -85,9 +97,20 @@
   --surface: #27232d;
   --surface-2: #322d39;
   --surface-3: #47424f;
+  --well: #27232d;
+  --bar: #47424f;
   --ink: #efeaf2;
   --ink-2: #cbc5d3;
   --ink-3: #a9a3b3;
+  --ink-4: #8d8798;
+  --line: color-mix(in srgb, var(--ink) 9%, transparent);
+  --tint: color-mix(in srgb, var(--ink) 6.5%, transparent);
+  --shade: none;
+  --shade-on: none;
+  --shade-float: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --control: #322d39;
+  --control-hover: #3a3542;
+  --seg-on: #47424f;
   --agent-soft: #3a3350;
   --human: #f6c3b3;
   --human-bright: #e58a76;
@@ -112,11 +135,14 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
+  --color-well: var(--well);
+  --color-bar: var(--bar);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
   --color-agent: var(--agent);
   --color-agent-bright: var(--agent-bright);
   --color-agent-soft: var(--agent-soft);
@@ -154,7 +180,7 @@ body {
   color: var(--ink);
   font-family: var(--type-text);
   font-size: 15px;
-  line-height: 1.47;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overscroll-behavior: none;
@@ -193,26 +219,27 @@ h2 em {
 }
 
 @layer components {
-  /* Surfaces: a container is a tint and a 28-point corner, nothing else. */
+  /* Surfaces: a panel is white with a soft corner. A list is not a panel; see below. */
   .card,
   .card-flat {
-    @apply rounded-[28px] bg-surface;
+    @apply rounded-[24px] bg-surface;
+    box-shadow: var(--shade);
   }
   .card-quiet {
-    @apply rounded-[28px] bg-tint;
+    @apply rounded-[24px] bg-tint;
   }
-  /* The one tinted space at the top of a screen: lilac for the herd, warm when it is about a person. */
+  /* A tinted panel: lilac for an agent's own space, warm when it is about a person. */
   .hero {
-    @apply rounded-[32px];
+    @apply rounded-[28px];
     background: var(--hero);
   }
   .hero-human {
-    @apply rounded-[32px];
+    @apply rounded-[28px];
     background: var(--hero-human);
   }
-  /* A well: the ground showing through a tinted container. */
+  /* A well: the ground showing through a panel. */
   .well {
-    @apply rounded-[20px] bg-bg;
+    @apply rounded-[18px] bg-bg;
   }
   .press {
     @apply cursor-pointer transition-[transform,background-color,opacity] duration-200 active:scale-[0.99];
@@ -222,85 +249,120 @@ h2 em {
     @apply hover:bg-surface-2;
   }
 
-  /* Controls: pills. One filled button per screen, the rest are tinted. */
+  /* Controls: small pills. One filled button per screen, the rest are white with a hairline. */
   .btn {
-    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-agent-soft px-5 text-[14.5px] font-semibold whitespace-nowrap text-ink transition-[transform,background-color,opacity] duration-200 select-none hover:brightness-[0.97] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full px-[18px] text-[13.5px] font-medium whitespace-nowrap text-ink transition-[transform,background-color,opacity] duration-200 select-none active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40;
+    background: var(--control);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .btn:hover {
+    background: var(--control-hover);
   }
   .btn-sm {
-    @apply h-9 px-4 text-[13.5px];
+    @apply h-8 px-3.5 text-[12.5px];
   }
   .btn-primary,
   .btn-accent {
-    @apply bg-ink text-bg hover:opacity-90 hover:brightness-100;
+    @apply bg-ink text-bg hover:opacity-90;
+    box-shadow: none;
   }
-  .btn-ghost {
-    @apply bg-transparent hover:bg-tint hover:brightness-100;
+  .btn-primary:hover,
+  .btn-accent:hover {
+    background: var(--ink);
   }
-  .btn-danger {
+  .btn-ghost,
+  .btn-ghost:hover {
+    background: transparent;
+    box-shadow: none;
+  }
+  .btn-ghost:hover {
+    background: var(--tint);
+  }
+  .btn-danger,
+  .btn-danger:hover {
     @apply bg-bad-soft text-bad;
-  }
-  .hero .btn:not(.btn-primary):not(.btn-danger):not(.btn-ghost),
-  .hero-human .btn:not(.btn-primary):not(.btn-danger):not(.btn-ghost) {
-    @apply bg-bg;
+    box-shadow: none;
   }
   .icon-btn {
     @apply inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-2 transition-[transform,background-color] duration-200 hover:bg-tint active:scale-90;
   }
   .field {
-    @apply h-12 w-full rounded-[18px] bg-tint px-4 text-[16px] text-ink outline-none transition-shadow placeholder:text-ink-3;
+    @apply h-12 w-full rounded-[14px] px-4 text-[16px] text-ink outline-none transition-shadow placeholder:text-ink-4;
+    background: var(--control);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .field:focus {
     box-shadow: inset 0 0 0 2px var(--band-deep);
   }
+  /* A chip is a quiet outline. Only a state gets a fill. */
   .chip {
-    @apply inline-flex h-[26px] items-center gap-1.5 rounded-full bg-tint px-2.5 text-[12.5px] leading-none font-semibold whitespace-nowrap text-ink-2;
+    @apply inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] leading-none font-medium whitespace-nowrap text-ink-3;
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .chip-agent {
     @apply bg-agent-soft text-ink;
+    box-shadow: none;
   }
   .chip-human {
-    @apply bg-human-soft text-human;
+    @apply bg-human-soft font-semibold text-human;
+    box-shadow: none;
   }
   .chip-ok {
-    @apply bg-ok-soft text-ok;
+    @apply bg-ok-soft font-semibold text-ok;
+    box-shadow: none;
   }
   .chip-bad {
-    @apply bg-bad-soft text-bad;
+    @apply bg-bad-soft font-semibold text-bad;
+    box-shadow: none;
   }
   .hero .chip:not(.chip-human):not(.chip-ok):not(.chip-bad):not(.chip-band),
   .hero-human .chip:not(.chip-human):not(.chip-ok):not(.chip-bad):not(.chip-band) {
-    @apply bg-bg;
+    @apply bg-surface text-ink-2;
+    box-shadow: none;
   }
   .hero-human .chip-human {
-    @apply bg-bg;
+    @apply bg-surface;
   }
   /* A chip in a team's or an agent's own band colour. The label stays ink. */
   .chip-band {
     @apply text-band-ink;
+    box-shadow: none;
+  }
+  /* The mark that goes with a state, so it is never told by colour alone: round, square, diamond. */
+  .state-mark {
+    @apply inline-block size-[7px] shrink-0 rounded-full bg-current;
+  }
+  .chip-human > .state-mark {
+    border-radius: 2px;
+  }
+  .chip-bad > .state-mark {
+    border-radius: 2px;
+    transform: rotate(45deg);
   }
   .seg {
-    @apply inline-flex w-max gap-0.5 rounded-full bg-tint p-1;
+    @apply inline-flex w-max rounded-full bg-well p-[3px];
   }
   /* A control with many short options, in a narrow column. */
   .seg-tight .seg-item {
     @apply px-2.5;
   }
+  .tabbar {
+    box-shadow: var(--shade-float);
+  }
   [data-theme="dark"] .tabbar {
     background: var(--surface-2);
   }
   .seg-item {
-    @apply inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-semibold whitespace-nowrap text-ink-3 transition-colors;
+    @apply inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-medium whitespace-nowrap text-ink-3 transition-colors;
   }
   .seg-item[aria-pressed="true"],
   .seg-item[aria-selected="true"] {
-    @apply bg-agent-soft text-ink;
-  }
-  .hero .seg-item[aria-pressed="true"],
-  .hero .seg-item[aria-selected="true"] {
-    @apply bg-bg;
+    @apply text-ink;
+    background: var(--seg-on);
+    box-shadow: var(--shade-on);
   }
 
-  /* Type: Figtree 600 for titles, 400 for text, 600 at 12.5 for labels. */
+  /* Type: small and plain. Figtree 600 for titles, 400 for text, 500 at 12.5 for labels. */
   .display,
   .font-display {
     @apply font-semibold tracking-[-0.02em];
@@ -309,19 +371,19 @@ h2 em {
     line-height: 1.1;
   }
   .h-hero {
-    @apply text-[34px] font-semibold tracking-[-0.025em] sm:text-[40px] lg:text-[46px];
-    line-height: 1.08;
+    @apply text-[26px] font-semibold tracking-[-0.02em] lg:text-[30px];
+    line-height: 1.12;
   }
   .h-page {
-    @apply text-[30px] font-semibold tracking-[-0.022em] text-ink lg:text-[38px];
-    line-height: 1.1;
+    @apply text-[24px] font-semibold tracking-[-0.02em] text-ink lg:text-[28px];
+    line-height: 1.14;
   }
   .h-section {
-    @apply text-[19px] font-semibold tracking-[-0.012em] text-ink lg:text-[21px];
-    line-height: 1.25;
+    @apply text-[16px] font-semibold tracking-[-0.01em] text-ink lg:text-[17px];
+    line-height: 1.3;
   }
   .h-card {
-    @apply text-[16px] leading-snug font-semibold tracking-[-0.008em] text-ink;
+    @apply text-[15.5px] leading-snug font-semibold tracking-[-0.006em] text-ink;
   }
   /* Large figures: Outfit, light, with even digit widths. */
   .num {
@@ -331,12 +393,16 @@ h2 em {
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
+  /* The sign or unit beside a figure steps back, so the amount is read first. */
+  .num .cur {
+    color: var(--ink-4);
+  }
   .lead {
-    @apply text-[16px] leading-relaxed text-ink-2 lg:text-[17px];
+    @apply text-[15px] leading-relaxed text-ink-2 lg:text-[15.5px];
   }
   /* A label, in sentence case. */
   .eyebrow {
-    @apply text-[12.5px] leading-snug font-semibold text-ink-3;
+    @apply text-[12.5px] leading-snug font-medium text-ink-3;
   }
   .muted {
     @apply text-ink-3;
@@ -349,12 +415,45 @@ h2 em {
   .row-hover {
     @apply transition-colors hover:bg-tint active:bg-tint;
   }
+  /* A row in a list: it sits on the ground and a hairline parts it from the next. */
   .row {
-    @apply flex min-h-[60px] w-full cursor-pointer items-center gap-3 px-5 py-3 text-left transition-colors first:rounded-t-[28px] last:rounded-b-[28px] hover:bg-tint active:bg-tint;
+    @apply relative flex min-h-[60px] cursor-pointer items-center gap-3.5 rounded-[16px] py-3.5 text-left transition-colors hover:bg-tint active:bg-tint;
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+  .row:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    inset: auto 10px 0 10px;
+    height: 1px;
+    background: var(--line);
   }
   .hairline {
     @apply border-line;
   }
+}
+
+/* A list is not a panel. A card that holds rows gives up its surface and lets
+   them lie on the ground, the way the budget app lists where the money went.
+   Written outside the layers so it holds whatever padding a row was given. */
+.card:has(> .row),
+.card-flat:has(> .row),
+ol.card,
+ul.card {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+ol.card > li,
+ul.card > li {
+  padding-inline: 0;
+  border-bottom: 1px solid var(--line);
+}
+ol.card > li:last-child,
+ul.card > li:last-child {
+  border-bottom: 0;
 }
 
 /* The fine grain that sits on a gradation. */
