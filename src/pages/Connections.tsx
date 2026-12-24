@@ -151,7 +151,7 @@ export function ConnectionDetail() {
             <ul className="card">
               {c.items.map((i, n) => (
                 <li key={i} className="flex items-start gap-3.5 px-5 py-4 text-[15.5px] leading-snug">
-                  <span className="num mt-px w-4 shrink-0 text-[20px] text-ink-3">{n + 1}</span>
+                  <span className="num mt-px w-4 shrink-0 text-[20px] text-ink-4">{n + 1}</span>
                   <span className={off ? 'text-ink-3' : ''}>{i}</span>
                 </li>
               ))}
@@ -200,10 +200,10 @@ export function ConnectionDetail() {
           </Section>
 
           <Section title="Lately">
-            <ol className="card relative px-5 py-4 pl-10">
+            <ol className="relative pl-6">
               {d.activity.map((a) => (
                 <li key={a.text} className="relative pb-4 text-[14.5px] leading-snug last:pb-0">
-                  <span className="absolute top-[7px] -left-[20px] size-2 rounded-full bg-surface-3" />
+                  <span className="absolute top-[7px] -left-[22px] size-[7px] rounded-full bg-bar" />
                   <span className="mono muted mr-2">{a.at}</span>
                   <span className="text-ink-2">{a.text}</span>
                 </li>

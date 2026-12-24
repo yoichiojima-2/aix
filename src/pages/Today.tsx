@@ -76,9 +76,9 @@ export function Today() {
 
         <div className="mt-10 min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-12">
           {/* Three figures on the ground, each a way into its page. */}
-          <div className="grid grid-cols-3 gap-4 lg:max-w-xl">
+          <div className="grid grid-cols-3 items-end gap-4 lg:max-w-xl">
             <Link to="/activity" className="press min-w-0">
-              <span className="block text-[12px] leading-snug font-medium text-ink-3">Without a person, this week</span>
+              <span className="block text-[12px] leading-snug font-medium text-ink-3">Without a person</span>
               <span className="num mt-1.5 block text-[30px] lg:text-[36px]">
                 <Figure>{pct(share, 1)}</Figure>
               </span>
@@ -88,7 +88,7 @@ export function Today() {
               <span className="num mt-1.5 block text-[30px] lg:text-[36px]">{totals.blockedThisWeek}</span>
             </Link>
             <Link to="/inbox" className="press min-w-0">
-              <span className="block text-[12px] leading-snug font-medium text-ink-3">Median time to a decision</span>
+              <span className="block text-[12px] leading-snug font-medium text-ink-3">Time to a decision</span>
               <span className="num mt-1.5 block text-[30px] lg:text-[36px]">
                 <Figure>{totals.medianDecisionTime}</Figure>
               </span>

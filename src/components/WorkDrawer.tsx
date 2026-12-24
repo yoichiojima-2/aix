@@ -49,7 +49,7 @@ function Inside({ item }: { item: WorkItem }) {
           </>
         }
       >
-        <h2 className="font-display text-[23px] leading-[1.12]">{item.title}</h2>
+        <h2 className="font-display text-[19px] leading-[1.2]">{item.title}</h2>
         {goal && (
           <button onClick={() => leave(`/goals/${goal.id}`)} className="muted mt-2 inline-flex cursor-pointer items-center gap-1 text-left text-[13.5px] hover:text-ink">
             <span className="line-clamp-1">For the goal: {goal.title}</span> <ChevronRight size={14} className="shrink-0" />

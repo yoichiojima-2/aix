@@ -75,7 +75,7 @@ function EventInside({ e }: { e: AuditEvent }) {
           </>
         }
       >
-        <h2 className="font-display text-[23px] leading-[1.12]">
+        <h2 className="font-display text-[19px] leading-[1.2]">
           {whoName(e.actor)}: {e.action.charAt(0).toLowerCase() + e.action.slice(1)}
         </h2>
         <p className="muted mt-1.5 text-[14.5px] leading-snug">On {e.target}</p>

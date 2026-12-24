@@ -66,7 +66,7 @@ function Panel({ chips, title, children }: { chips: ReactNode; title: string; ch
   return (
     <article className="card min-w-0 p-5 lg:p-8">
       <div className="flex flex-wrap items-center gap-1.5">{chips}</div>
-      <h2 className="font-display mt-4 text-[25px] leading-[1.12] lg:text-[30px]">{title}</h2>
+      <h2 className="font-display mt-4 text-[21px] leading-[1.18] lg:text-[24px]">{title}</h2>
       {children}
     </article>
   )
@@ -496,7 +496,7 @@ export function Inbox() {
             {selected?.kind === 'know' && <KnowDetail n={selected.n} next={next} />}
             {!selected && (
               <div className="card p-8 text-center">
-                <div className="font-display text-[23px]">All settled.</div>
+                <div className="font-display text-[19px]">All settled.</div>
                 <p className="muted mt-1">The herd is working inside its guardrails.</p>
               </div>
             )}
