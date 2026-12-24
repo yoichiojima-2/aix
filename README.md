@@ -57,8 +57,10 @@ data map, change an agent's freedom, press **Pause all**, switch between light a
 
 ## How it looks
 
-Soft and tonal, on a porcelain ground. Colour does the organising: a container is
-a tint with a rounded corner, with no borders and no shadows. Ink is for text and
+Soft and light, on a porcelain ground. Most things lie directly on the ground: a
+list is rows parted by a hairline, not a box. What needs a surface of its own is
+white with a rounded corner. Titles and labels are small, and the amounts that
+matter are large, light figures with their unit stepped back. Ink is for text and
 for the one filled button on a screen, a lilac tint marks what is chosen, and a warm
 tint means a person is needed. One typeface, Figtree, does the talking, and Outfit
 in a light weight is kept for large figures.
