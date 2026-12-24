@@ -40,7 +40,7 @@ export function Today() {
           </h1>
           <div className="mt-8 text-[13.5px] text-ink-3 lg:mt-10">Tuesday 22 December · {org.name}</div>
           <div className="num mt-1 -ml-[3px] text-[84px] lg:text-[112px]">212</div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 lg:justify-start">
             <span className="text-[15px]">pieces of work finished since yesterday evening</span>
             {clear ? (
               <span className="chip chip-ok h-8 gap-[7px] pr-[13px] pl-[11px] text-[12.5px]">
@@ -140,7 +140,7 @@ export function Today() {
                         key={d.id}
                         to={`/inbox/${d.id}`}
                         dir="forward"
-                        className="hero-human press flex w-[84%] shrink-0 snap-center flex-col rounded-[26px] p-5 sm:w-[330px] lg:w-[44%] lg:snap-start"
+                        className="hero-human press flex w-[84%] shrink-0 snap-center flex-col rounded-[26px] p-5 sm:w-[330px] lg:snap-start"
                       >
                         <div className="flex items-center gap-1.5 text-[12px] font-semibold text-human">
                           <Hand size={13} /> {ruleById(d.ruleId).name}

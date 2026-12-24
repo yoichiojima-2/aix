@@ -108,7 +108,7 @@ export function ImproveDetail() {
               </p>
               <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
                 <button
-                  className="btn btn-primary h-12 px-6 text-[15px]"
+                  className="btn btn-primary h-11 px-6 text-[14.5px]"
                   onClick={() => {
                     s.setFlag(flagKey, 'merged')
                     s.toast('Merged. It runs for one zone first, then everywhere.')
@@ -116,7 +116,7 @@ export function ImproveDetail() {
                 >
                   <GitMerge size={17} /> Approve and merge
                 </button>
-                <button className="btn h-12" onClick={() => setAsking((a) => !a)} aria-expanded={asking}>
+                <button className="btn h-11" onClick={() => setAsking((a) => !a)} aria-expanded={asking}>
                   <MessageSquare size={16} /> Ask for changes
                 </button>
               </div>
@@ -133,7 +133,7 @@ export function ImproveDetail() {
                   }}
                 >
                   <input autoFocus value={note} onChange={(e) => setNote(e.target.value)} placeholder="What should change?" aria-label="What should change" className="field h-12 rounded-full" />
-                  <button className="btn btn-primary h-12 shrink-0">Send back to Forge</button>
+                  <button className="btn btn-primary h-11 shrink-0">Send back to Forge</button>
                 </form>
               )}
             </div>

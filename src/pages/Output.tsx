@@ -5,7 +5,7 @@ import { agentById, datasetById, datasets } from '../data/mock'
 import { outputPages } from '../data/outputs'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/nav'
-import { Avatar, BackLink, cx, whoName } from '../components/ui'
+import { Avatar, BackLink, Figure, cx, whoName } from '../components/ui'
 
 // A finished page, written by an agent for a person. The same page lives in
 // Notion (or GitHub, or Slack); reading it here means nobody has to leave.
@@ -72,11 +72,11 @@ export function OutputPage() {
 
       {page ? (
         <>
-          <div className="mb-10 grid grid-cols-2 overflow-hidden rounded-[28px] sm:grid-cols-4">
+          <div className="mb-10 grid grid-cols-2 gap-x-6 sm:grid-cols-4">
             {page.figures.map((f) => (
-              <div key={f.label} className="bg-surface px-4 py-4">
+              <div key={f.label} className="py-2.5 pr-4">
                 <div className="muted text-[12.5px] leading-tight">{f.label}</div>
-                <div className={cx('num mt-2 text-[34px]', f.tone === 'ok' && 'text-ok', f.tone === 'human' && 'text-human')}>{f.value}</div>
+                <div className={cx('num mt-2 text-[34px]', f.tone === 'ok' && 'text-ok', f.tone === 'human' && 'text-human')}><Figure>{f.value}</Figure></div>
               </div>
             ))}
           </div>

@@ -150,9 +150,9 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-[20px]">
+      <div className="mt-6 grid grid-cols-2 gap-x-6">
         {d.evidence.map((e) => (
-          <div key={e.label} className="bg-surface px-4 py-3.5">
+          <div key={e.label} className="py-2.5 pr-4">
             <div className="muted text-[12px] leading-tight">{e.label}</div>
             <div className="mt-1 text-[16px] leading-snug font-semibold">{e.value}</div>
           </div>
@@ -197,7 +197,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
 
           <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
             <button
-              className="btn btn-primary h-12 px-6 text-[15px]"
+              className="btn btn-primary h-11 px-6 text-[14.5px]"
               onClick={() => {
                 const o = d.options[choice]
                 const declined = /^(decline|close|stay)/i.test(o.label)
@@ -207,7 +207,7 @@ function DecideDetail({ d, next }: { d: Decision; next?: Item }) {
             >
               <Check size={17} /> Confirm: {d.options[choice]?.label}
             </button>
-            <button className="btn h-12" onClick={() => setAsking((a) => !a)} aria-expanded={asking}>
+            <button className="btn h-11" onClick={() => setAsking((a) => !a)} aria-expanded={asking}>
               <MessageSquare size={16} /> Ask a question first
             </button>
           </div>
@@ -318,7 +318,7 @@ function AnswerDetail({ w, next }: { w: WorkItem; next?: Item }) {
       <div className="eyebrow mt-8 mb-3">Your answer</div>
       <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
         {(w.askOptions ?? ['Yes, go ahead', 'No']).map((o, i) => (
-          <button key={o} className={cx('btn h-12 px-6 text-[15px]', (w.askOptions ?? []).length < 3 && i === 0 && 'btn-primary')} onClick={() => send(o)}>
+          <button key={o} className={cx('btn h-11 px-6 text-[14.5px]', (w.askOptions ?? []).length < 3 && i === 0 && 'btn-primary')} onClick={() => send(o)}>
             {o}
           </button>
         ))}
@@ -370,7 +370,7 @@ function KnowDetail({ n, next }: { n: Notice; next?: Item }) {
       )}
       <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <button
-          className="btn btn-primary h-12 px-6 text-[15px]"
+          className="btn btn-primary h-11 px-6 text-[14.5px]"
           onClick={() => {
             s.dismissNotice(n.id)
             s.toast('Cleared from the inbox')
@@ -381,7 +381,7 @@ function KnowDetail({ n, next }: { n: Notice; next?: Item }) {
         </button>
         {n.action && (
           <button
-            className="btn h-12"
+            className="btn h-11"
             onClick={() => {
               s.dismissNotice(n.id)
               s.toast(`Done: ${n.action!.charAt(0).toLowerCase()}${n.action!.slice(1)}`)

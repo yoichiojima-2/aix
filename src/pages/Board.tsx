@@ -186,7 +186,7 @@ export function Board() {
               className={cx(
                 'min-h-[300px] flex-col rounded-[28px] p-2.5 transition-colors lg:flex lg:min-h-[460px]',
                 lane === st ? 'flex' : 'hidden',
-                over === st ? 'bg-agent-soft' : human ? 'bg-human-soft' : 'bg-tint',
+                over === st ? 'bg-agent-soft' : human ? 'bg-human-soft' : 'bg-[var(--lane)]',
                 shut && 'lg:p-0',
               )}
             >

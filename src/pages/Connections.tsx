@@ -4,7 +4,7 @@ import { connections, zoneName } from '../data/mock'
 import { connectionDetail } from '../data/connections-detail'
 import { useStore } from '../lib/store'
 import { Link } from '../lib/nav'
-import { BackLink, Dot, PageHeader, Section, Switch, cx, zoneColor } from '../components/ui'
+import { BackLink, PageHeader, Section, Switch, cx, zoneColor } from '../components/ui'
 
 const icons = { slack: MessageSquare, notion: BookOpen, github: GitPullRequest, gcp: Cloud } as const
 
@@ -101,10 +101,10 @@ export function ConnectionDetail() {
 
       <section className="mb-11">
         <div className="relative">
-          <div className="flex items-center gap-2 text-[13px] font-medium text-ink-3">
-            <Dot tone={off ? 'idle' : 'ok'} live={!off} />
+          <span className={off ? 'chip' : 'chip chip-ok'}>
+            <span className="state-mark" />
             {off ? 'Disconnected' : 'Connected'}
-          </div>
+          </span>
           <div className="mt-4 flex items-center gap-3.5">
             <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-[16px] bg-surface" style={{ boxShadow: 'var(--shade)' }}>
               <Icon size={22} strokeWidth={1.8} />

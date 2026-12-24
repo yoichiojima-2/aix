@@ -7,7 +7,7 @@ import { fmt, progress } from '../lib/goal'
 import { Link } from '../lib/nav'
 import { GoalField, Level } from '../components/art'
 import { agentBand, agentRank, zoneBand, zoneOrder } from '../lib/dusk'
-import { Avatar, AvatarStack, BackLink, Dot, Meter, Section, SensitivityChip, ZoneChip, cx, dueText, healthChip, usd } from '../components/ui'
+import { Avatar, AvatarStack, BackLink, Dot, Figure, Meter, Section, SensitivityChip, ZoneChip, cx, dueText, healthChip, usd } from '../components/ui'
 
 // A person, seen through what they answer for: the goals they own, the agents
 // they sponsor, the data they keep, and whatever is waiting on them right now.
@@ -126,8 +126,8 @@ export function Person() {
             <GoalField
               bands={spend}
               unit={(v) => usd(Math.round(v))}
-              caption={`left of ${usd(cap)} this month`}
-              figure={usd(cap - spent)}
+              caption={`Left of ${usd(cap)}`}
+              figure={<Figure>{usd(cap - spent)}</Figure>}
               label={`Spend this month by the agents ${byPerson ? `of the people who answer to ${first}` : `${first} sponsors`}: ${usd(spent)} of ${usd(cap)}, in ${spend.length} ${spend.length === 1 ? 'band' : 'bands'}, one per ${byPerson ? 'person' : 'agent'}`}
               className="h-[290px] lg:h-[330px]"
             />

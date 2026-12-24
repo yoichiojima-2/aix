@@ -119,7 +119,7 @@ export function Improve() {
                 className={cx(
                   'min-h-[220px] flex-col rounded-[28px] p-2.5 lg:flex lg:min-h-[340px]',
                   lane === st.id ? 'flex' : 'hidden',
-                  human ? 'bg-human-soft' : 'bg-tint',
+                  human ? 'bg-human-soft' : 'bg-[var(--lane)]',
                 )}
               >
                 <header className="mb-3 px-2 pt-1.5">

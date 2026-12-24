@@ -8,7 +8,7 @@ import { Link } from '../lib/nav'
 import { GoalField, Level } from '../components/art'
 import { goalBands, zoneBand } from '../lib/dusk'
 import { LineChart } from '../components/charts'
-import { AutonomyDial, Avatar, AvatarStack, BackLink, Meter, PageHeader, Section, Seg, SensitivityChip, ZoneChip, cx, dueText, firstName, healthChip, usd } from '../components/ui'
+import { AutonomyDial, Avatar, AvatarStack, BackLink, Figure, Meter, PageHeader, Section, Seg, SensitivityChip, ZoneChip, cx, dueText, firstName, healthChip, usd } from '../components/ui'
 
 export function Goals() {
   const s = useStore()
@@ -42,7 +42,7 @@ export function Goals() {
                 <div className="absolute inset-x-5 bottom-4">
                   <div className="text-[12.5px] font-semibold opacity-75">{g.metric.label}</div>
                   <div className="mt-1.5 flex items-baseline gap-2.5">
-                    <span className="num text-[46px]">{fmt(g.metric.now, g.metric.unit)}</span>
+                    <span className="num text-[44px]"><Figure>{fmt(g.metric.now, g.metric.unit)}</Figure></span>
                     <span className="inline-flex items-center gap-1 text-[13.5px] font-medium opacity-75">
                       <ArrowRight size={13} /> {fmt(g.metric.target, g.metric.unit)}
                     </span>
@@ -67,13 +67,13 @@ export function Goals() {
             </Link>
           )
         })}
-        <button className="press flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[28px] bg-tint p-6 text-center hover:bg-tint" onClick={() => s.composeGoal()}>
-          <span className="inline-flex size-12 items-center justify-center rounded-full bg-ink text-bg">
+        <button className="press flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[24px] border border-dashed border-line-strong p-6 text-center hover:bg-tint" onClick={() => s.composeGoal()}>
+          <span className="inline-flex size-11 items-center justify-center rounded-full bg-[var(--control)] text-ink shadow-[inset_0_0_0_1px_var(--line)]">
             <Plus size={22} />
           </span>
           <span>
-            <span className="block text-[18px] font-semibold tracking-[-0.015em]">Set a new goal</span>
-            <span className="muted block text-[14px]">One sentence is enough. The herd plans the rest.</span>
+            <span className="block text-[15.5px] font-semibold tracking-[-0.006em]">Set a new goal</span>
+            <span className="muted block text-[13px]">One sentence is enough. The herd plans the rest.</span>
           </span>
         </button>
       </div>
@@ -126,7 +126,7 @@ export function GoalDetail() {
           <p className="mt-2.5 max-w-2xl text-[16px] leading-relaxed text-ink-2">{g.why}</p>
           <div className="eyebrow mt-7">{g.metric.label}</div>
           <div className="mt-1 flex flex-wrap items-end gap-x-4 gap-y-1">
-            <span className="num -ml-1 text-[76px] lg:text-[96px]">{fmt(g.metric.now, g.metric.unit)}</span>
+            <span className="num -ml-[3px] text-[76px] whitespace-nowrap lg:text-[92px]"><Figure>{fmt(g.metric.now, g.metric.unit)}</Figure></span>
             <span className="pb-2 text-[14.5px] leading-snug text-ink-2 lg:pb-3.5">
               from {fmt(g.metric.start, g.metric.unit)}, target {fmt(g.metric.target, g.metric.unit)}
               <br />
@@ -273,7 +273,7 @@ export function GoalDetail() {
           <div className="card p-5">
             <div className="eyebrow mb-3">Budget this month</div>
             <div className="mb-2 flex items-baseline justify-between">
-              <span className="num text-[34px]">{usd(g.budget.spent)}</span>
+              <span className="num text-[34px]"><Figure>{usd(g.budget.spent)}</Figure></span>
               <span className="muted text-[13px]">of {usd(g.budget.cap)}</span>
             </div>
             <Meter value={g.budget.spent} max={g.budget.cap} tone={g.budget.spent / g.budget.cap > 0.8 ? 'human' : 'agent'} />

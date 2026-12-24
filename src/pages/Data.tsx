@@ -5,7 +5,7 @@ import type { Bridge, Zone, ZoneId } from '../data/types'
 import { useStore } from '../lib/store'
 import { Link, useGo } from '../lib/nav'
 import { Sheet, SheetBody, SheetFooter, SheetHeader, useSheetClose } from '../components/Sheet'
-import { Avatar, AvatarStack, PageHeader, Section, Seg, SensitivityChip, Stat, StatBand, Switch, ZoneChip, cx, firstName, zoneColor } from '../components/ui'
+import { Avatar, AvatarStack, Figure, PageHeader, Section, Seg, SensitivityChip, Stat, StatBand, Switch, ZoneChip, cx, firstName, zoneColor } from '../components/ui'
 
 // Data lives in zones. The map is the argument for the whole product: inside a
 // zone an agent cannot reach what it should not, so its work does not have to
@@ -230,7 +230,7 @@ function useLeave() {
 
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="min-w-0 bg-surface px-4 py-3.5">
+    <div className="min-w-0 py-2.5 pr-4">
       <div className="eyebrow mb-1.5">{label}</div>
       <div className="truncate text-[14.5px] font-medium">{children}</div>
     </div>
@@ -264,7 +264,7 @@ function ZoneSheetBody({ z, closed, onBridge, onShowCatalog }: { z: Zone; closed
       <SheetBody>
         <p className="text-[16px] leading-relaxed text-ink-2">{z.summary}</p>
 
-        <div className="mt-5 grid grid-cols-1 overflow-hidden rounded-[20px] sm:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-x-6 sm:grid-cols-2">
           <Fact label="Cloud project">
             <span className="mono">{z.project}</span>
           </Fact>
@@ -404,7 +404,7 @@ function BridgeSheetBody({ b }: { b: Bridge }) {
         </div>
 
         <h3 className="eyebrow mt-7 mb-2.5">Opened by</h3>
-        <button className="row rounded-[20px]! bg-surface " onClick={() => leave(`/people/${opener.id}`)}>
+        <button className="press flex w-full items-center gap-3.5 rounded-[18px] bg-surface px-4 py-3 text-left shadow-[var(--shade)] hover:bg-surface-2" onClick={() => leave(`/people/${opener.id}`)}>
           <Avatar who={{ kind: 'human', id: opener.id }} size={36} />
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-medium">{opener.name}</span>
@@ -507,16 +507,16 @@ function RequestSheetBody({ existing }: { existing: BridgeRequest | null }) {
               Opening a bridge changes what agents can see, so it is always a decision for the owner of the data. It now waits for {owner.name}, who also sees it in Slack.
             </span>
           </div>
-          <div className="mt-4 grid overflow-hidden rounded-[20px]">
+          <div className="mt-4 grid gap-x-6">
             <Fact label="From and to">
               {zoneName(sent.from)} to {zoneName(sent.to)}
             </Fact>
-            <div className="bg-surface px-4 py-3.5">
+            <div className="py-2.5 pr-4">
               <div className="eyebrow mb-1.5">The view asked for</div>
               <div className="text-[14.5px] leading-snug font-medium">{sent.what}</div>
             </div>
             {sent.why && (
-              <div className="bg-surface px-4 py-3.5">
+              <div className="py-2.5 pr-4">
                 <div className="eyebrow mb-1.5">Why</div>
                 <div className="text-[14.5px] leading-snug text-ink-2">{sent.why}</div>
               </div>
@@ -757,7 +757,7 @@ export function Data() {
                     <SensitivityChip level={d.sensitivity} />
                   </span>
                   <span className="shrink-0 text-right lg:text-right">
-                    <span className="num block text-[22px] lg:text-[20px]">{d.rows}</span>
+                    <span className="num block text-[22px] whitespace-nowrap lg:text-[20px]"><Figure>{d.rows}</Figure></span>
                     <span className="muted block text-[12px] whitespace-nowrap lg:hidden">{d.freshness}</span>
                   </span>
                   <span className="muted hidden text-[13.5px] whitespace-nowrap lg:block">{d.freshness}</span>
@@ -818,15 +818,15 @@ export function Data() {
           )}
           {!request && (
             <button
-              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[28px] bg-tint p-6 text-center hover:bg-tint"
+              className="press flex min-h-[150px] flex-col items-center justify-center gap-3 rounded-[24px] border border-dashed border-line-strong p-6 text-center hover:bg-tint"
               onClick={() => setOpen({ kind: 'request' })}
             >
-              <span className="inline-flex size-12 items-center justify-center rounded-full bg-ink text-bg">
+              <span className="inline-flex size-11 items-center justify-center rounded-full bg-[var(--control)] text-ink shadow-[inset_0_0_0_1px_var(--line)]">
                 <Plus size={22} />
               </span>
               <span>
-                <span className="block text-[17px] leading-[1.25] font-semibold tracking-[-0.012em]">Request a new bridge</span>
-                <span className="muted block text-[14px] leading-snug">Describe the smallest view that would do. The owner of the data decides.</span>
+                <span className="block text-[15.5px] leading-[1.25] font-semibold tracking-[-0.006em]">Request a new bridge</span>
+                <span className="muted block text-[13px] leading-snug">Describe the smallest view that would do. The owner of the data decides.</span>
               </span>
             </button>
           )}

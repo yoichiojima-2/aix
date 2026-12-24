@@ -116,7 +116,7 @@ export function AutonomyDial({
           const on = l.level <= value
           const bar = (
             <span
-              className={cx('block rounded-full transition-all duration-300', on ? 'bg-ink' : 'bg-tint')}
+              className={cx('block rounded-full transition-all duration-300', on ? 'bg-ink' : 'bg-bar')}
               style={{ width: compact ? 12 : 30, height: compact ? 5 : 8 }}
             />
           )

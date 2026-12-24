@@ -108,13 +108,13 @@ function RuleSheetBody({ r, n }: { r: Rule; n: number }) {
           <p className="font-display mt-1.5 text-[19px] leading-[1.18]">{r.example}</p>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-[20px]">
-          <div className="bg-surface px-4 py-3.5">
+        <div className="mt-5 grid grid-cols-2 gap-x-6">
+          <div className="py-2.5 pr-4">
             <div className="eyebrow">Sent to a person</div>
             <div className="num mt-2 text-[34px]">{r.hits30d}</div>
             <div className="muted mt-1 text-[12.5px]">times in 30 days</div>
           </div>
-          <div className="bg-surface px-4 py-3.5">
+          <div className="py-2.5 pr-4">
             <div className="eyebrow">Waiting now</div>
             <div className={cx('num mt-2 text-[34px]', sent.some((d) => d.status === 'open') && 'text-human')}>{sent.filter((d) => d.status === 'open').length}</div>
             <div className="muted mt-1 text-[12.5px]">in the inbox</div>

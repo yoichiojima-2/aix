@@ -121,7 +121,7 @@ export function Agents() {
                   <div className="muted mt-1 text-[12px] leading-tight">done in 7 days</div>
                 </div>
                 <div>
-                  <div className="num text-[26px]">{pct(a.selfServed)}</div>
+                  <div className="num text-[26px]"><Figure>{pct(a.selfServed)}</Figure></div>
                   <div className="muted mt-1 text-[12px] leading-tight">without a person</div>
                 </div>
                 <div>
@@ -211,12 +211,12 @@ function ToolInside({ agent, name }: { agent: Agent; name: string }) {
           />
         </div>
 
-        <div className="mt-5 grid grid-cols-2 overflow-hidden rounded-[20px]">
-          <div className="bg-surface px-4 py-3.5">
+        <div className="mt-5 grid grid-cols-2 gap-x-6">
+          <div className="py-2.5 pr-4">
             <div className="eyebrow mb-1.5">Last used</div>
             <div className="text-[15px] font-medium">{t.lastUsed}</div>
           </div>
-          <div className="bg-surface px-4 py-3.5">
+          <div className="py-2.5 pr-4">
             <div className="eyebrow mb-1.5">Calls, 7 days</div>
             <div className="num text-[26px]">{t.calls7d.toLocaleString('en-US')}</div>
           </div>
@@ -306,7 +306,7 @@ export function AgentDetail() {
       <BackLink to="/agents">Agents</BackLink>
 
       {/* The agent sits on the ground. Its colour is in its mark and in the shape its month's budget fills. */}
-      <section className="mb-11 grid grid-cols-1 gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-end">
+      <section className="mb-11 grid grid-cols-1 gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-3">
             <Avatar who={{ kind: 'agent', id: a.id }} size={64} style={{ viewTransitionName: `agent-${a.id}` }} />
@@ -494,7 +494,7 @@ export function AgentDetail() {
           <div className="card p-5">
             <div className="eyebrow mb-3">Budget this month</div>
             <div className="mb-2 flex items-baseline justify-between">
-              <span className={cx('num text-[34px]', over && 'text-human')}>{usd(a.costMonth)}</span>
+              <span className={cx('num text-[34px]', over && 'text-human')}><Figure>{usd(a.costMonth)}</Figure></span>
               <span className="muted text-[13px]">of {usd(a.budgetMonth)}</span>
             </div>
             <Meter value={a.costMonth} max={a.budgetMonth} tone={over ? 'human' : 'agent'} />

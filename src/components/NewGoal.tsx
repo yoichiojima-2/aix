@@ -152,7 +152,7 @@ function Composer({ initial }: { initial: string }) {
               <div className="eyebrow mt-6 mb-2.5">Or start from one of these</div>
               <div className="flex flex-col gap-2">
                 {examples.map((e) => (
-                  <button key={e} className="press lift flex items-center gap-3 rounded-[20px] bg-surface px-4 py-3.5 text-left text-[15px]" onClick={() => setText(e)}>
+                  <button key={e} className="press lift flex items-center gap-3 rounded-[20px] py-2.5 pr-4 text-left text-[15px]" onClick={() => setText(e)}>
                     <span className="flex-1">{e}</span>
                     <ArrowRight size={15} className="shrink-0 text-ink-3" />
                   </button>
@@ -277,7 +277,7 @@ function Composer({ initial }: { initial: string }) {
             <SheetFooter>
               <div className="flex items-center justify-between gap-3">
                 <p className="muted text-[12.5px] leading-snug">You can change any of this later. Nothing irreversible happens without you.</p>
-                <button className="btn btn-primary h-12 shrink-0 px-6 text-[15px]" onClick={create}>
+                <button className="btn btn-primary h-11 shrink-0 px-6 text-[14.5px]" onClick={create}>
                   Start the goal
                 </button>
               </div>

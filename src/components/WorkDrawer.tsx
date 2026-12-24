@@ -6,7 +6,7 @@ import { useStore } from '../lib/store'
 import { useGo } from '../lib/nav'
 import { statusMeta, statusOrder } from '../lib/status'
 import { holdOn, refusalText } from '../lib/work'
-import { Avatar, Seg, SensitivityChip, ZoneChip, cx, usd, whoName, whoPath } from './ui'
+import { Avatar, Figure, Seg, SensitivityChip, ZoneChip, cx, usd, whoName, whoPath } from './ui'
 import { Sheet, SheetBody, SheetFooter, SheetHeader, useSheetClose } from './Sheet'
 
 /** The single place where a piece of work is explained: what, why, who, on which data, and what it produced. */
@@ -89,31 +89,31 @@ function Inside({ item }: { item: WorkItem }) {
           </div>
         )}
 
-        <div className="mt-6 grid grid-cols-2 overflow-hidden rounded-[20px]">
-          <button className="row-hover cursor-pointer bg-surface px-4 py-3 text-left" onClick={() => leave(whoPath(item.assignee))}>
+        <div className="mt-6 grid grid-cols-2 gap-x-6">
+          <button className="row-hover cursor-pointer rounded-[12px] py-2.5 pr-4 text-left" onClick={() => leave(whoPath(item.assignee))}>
             <div className="eyebrow mb-1.5">Owner</div>
             <span className="inline-flex items-center gap-2 text-[14.5px] font-medium">
               <Avatar who={item.assignee} size={24} /> {whoName(item.assignee)}
             </span>
           </button>
           {item.checkedBy ? (
-            <button className="row-hover cursor-pointer bg-surface px-4 py-3 text-left" onClick={() => leave(`/agents/${item.checkedBy}`)}>
+            <button className="row-hover cursor-pointer rounded-[12px] py-2.5 pr-4 text-left" onClick={() => leave(`/agents/${item.checkedBy}`)}>
               <div className="eyebrow mb-1.5">Peer check</div>
               <span className="inline-flex items-center gap-2 text-[14.5px] font-medium">
                 <Avatar who={{ kind: 'agent', id: item.checkedBy }} size={24} /> {whoName({ kind: 'agent', id: item.checkedBy })}
               </span>
             </button>
           ) : (
-            <div className="bg-surface px-4 py-3">
+            <div className="py-2.5 pr-4">
               <div className="eyebrow mb-1.5">Peer check</div>
               <span className="muted text-[14.5px]">Not needed</span>
             </div>
           )}
-          <div className="bg-surface px-4 py-3">
+          <div className="py-2.5 pr-4">
             <div className="eyebrow mb-1.5">Spent</div>
-            <span className="num text-[24px]">{usd(item.cost)}</span>
+            <span className="num text-[24px]"><Figure>{usd(item.cost)}</Figure></span>
           </div>
-          <div className="bg-surface px-4 py-3">
+          <div className="py-2.5 pr-4">
             <div className="eyebrow mb-1.5">Updated</div>
             <span className="text-[14.5px] font-medium">{item.updated}</span>
           </div>
@@ -164,7 +164,7 @@ function Inside({ item }: { item: WorkItem }) {
             const d = datasetById(id)
             const crosses = d.zone !== item.zone
             return (
-              <button key={id} onClick={() => leave(`/data/${d.id}`)} className="press flex items-center gap-2 rounded-[20px] bg-surface px-4 py-3 text-left hover:bg-surface-2">
+              <button key={id} onClick={() => leave(`/data/${d.id}`)} className="press flex items-center gap-2 rounded-[20px] py-2.5 pr-4 text-left hover:bg-surface-2">
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14.5px] font-medium">{d.name}</span>
                   <span className="mono muted block truncate">{d.path}</span>
@@ -183,7 +183,7 @@ function Inside({ item }: { item: WorkItem }) {
         {item.output && (
           <>
             <h3 className="eyebrow mt-7 mb-3">Output</h3>
-            <button className="press flex w-full items-center gap-3 rounded-[20px] bg-surface px-4 py-3.5 text-left hover:bg-surface-2" onClick={() => leave(`/outputs/w-${item.key}`)}>
+            <button className="press flex w-full items-center gap-3 rounded-[20px] py-2.5 pr-4 text-left hover:bg-surface-2" onClick={() => leave(`/outputs/w-${item.key}`)}>
               <span className="min-w-0 flex-1">
                 <span className="font-display block text-[17px] leading-tight">{item.output.title}</span>
                 <span className="muted text-[13px]">Kept in {item.output.where}</span>

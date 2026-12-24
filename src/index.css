@@ -55,6 +55,7 @@
   --control: #ffffff;
   --control-hover: #faf8f6;
   --seg-on: #ffffff;
+  --lane: color-mix(in srgb, var(--ink) 3%, transparent);
   --band-1: #b3a6d9;
   --band-2: #d3afcf;
   --band-3: #edbbae;
@@ -98,7 +99,6 @@
   --surface-2: #322d39;
   --surface-3: #47424f;
   --well: #27232d;
-  --bar: #47424f;
   --ink: #efeaf2;
   --ink-2: #cbc5d3;
   --ink-3: #a9a3b3;
@@ -111,6 +111,8 @@
   --control: #322d39;
   --control-hover: #3a3542;
   --seg-on: #47424f;
+  --lane: color-mix(in srgb, var(--ink) 6.5%, transparent);
+  --bar: #5c5666;
   --agent-soft: #3a3350;
   --human: #f6c3b3;
   --human-bright: #e58a76;
