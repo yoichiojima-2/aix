@@ -8,8 +8,7 @@ import { agents } from '../data/mock'
 import type { Goal, WorkItem, ZoneId } from '../data/types'
 import { progress } from './goal'
 
-// Every colour here is a CSS variable, so the look switcher (src/lib/look.ts)
-// can swap the whole palette without a screen being drawn again.
+// Every colour here is a CSS variable, set once in src/index.css for light and for dark.
 export const BAND_DEEP = 'var(--band-deep)'
 export const BAND_INK = 'var(--band-ink)'
 

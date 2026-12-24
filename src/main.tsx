@@ -4,10 +4,6 @@ import { HashRouter, MemoryRouter } from 'react-router-dom'
 import { App } from './App'
 import { StoreProvider, type Snapshot } from './lib/store'
 import './index.css'
-import { applyLook, readLook } from './lib/look'
-
-// Dress the page before the first paint, so a chosen look never flashes in.
-applyLook(readLook())
 
 // HashRouter keeps deep links working on any static host without rewrite rules.
 // Set VITE_ROUTER=memory when the app is embedded in a frame that does not allow
