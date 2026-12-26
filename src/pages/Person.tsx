@@ -7,7 +7,7 @@ import { fmt, progress } from '../lib/goal'
 import { Link } from '../lib/nav'
 import { GoalField, Level } from '../components/art'
 import { agentBand, agentRank, zoneBand, zoneOrder } from '../lib/dusk'
-import { Avatar, AvatarStack, BackLink, Dot, Figure, Meter, Section, SensitivityChip, ZoneChip, cx, dueText, healthChip, usd } from '../components/ui'
+import { Avatar, AvatarStack, BackLink, Dot, Meter, Section, SensitivityChip, ZoneChip, cx, dueText, healthChip } from '../components/ui'
 
 // A person, seen through what they answer for: the goals they own, the agents
 // they sponsor, the data they keep, and whatever is waiting on them right now.
@@ -53,23 +53,24 @@ export function Person() {
       waiting: openFor(x.id).length + asksFor(x.id).length,
     }))
   const below = team.reduce((n, t) => n + t.waiting, 0)
-  // This month's spend by the agents this person answers for, against their caps.
-  // For someone others answer to, the same amount with a band per person, in that person's team colour.
+  // The week's finished work of the agents this person answers for: a band for what each carried on its own,
+  // and the pale space for what needed a person. For someone others answer to, a band per person, in that person's team colour.
   const byPerson = sponsored.length === 0
-  const paying = byPerson ? team.flatMap((t) => t.agents) : sponsored
-  const cap = paying.reduce((n, a) => n + a.budgetMonth, 0)
+  const working = byPerson ? team.flatMap((t) => t.agents) : sponsored
+  const done = working.reduce((n, a) => n + a.done7d, 0)
+  const ownOf = (list: typeof working) => list.reduce((n, a) => n + Math.round(a.done7d * a.selfServed), 0)
   const spend = byPerson
     ? team
         .filter((t) => t.agents.length > 0)
         .sort((a, b) => zoneOrder.indexOf(a.agents[0].zone) - zoneOrder.indexOf(b.agents[0].zone))
         .map((t) => {
-          const amount = t.agents.reduce((n, a) => n + a.costMonth, 0)
-          return { id: t.human.id, label: t.human.name.split(' ')[0], color: zoneBand(t.agents[0].zone), amount, share: cap ? amount / cap : 0 }
+          const amount = ownOf(t.agents)
+          return { id: t.human.id, label: t.human.name.split(' ')[0], color: zoneBand(t.agents[0].zone), amount, share: done ? amount / done : 0 }
         })
     : [...sponsored]
         .sort((a, b) => agentRank(a.id) - agentRank(b.id))
-        .map((a) => ({ id: a.id, label: a.name, color: agentBand(a.id), amount: a.costMonth, share: cap ? a.costMonth / cap : 0 }))
-  const spent = spend.reduce((n, b) => n + b.amount, 0)
+        .map((a) => ({ id: a.id, label: a.name, color: agentBand(a.id), amount: ownOf([a]), share: done ? ownOf([a]) / done : 0 }))
+  const own = spend.reduce((n, b) => n + b.amount, 0)
   const dataAside = byPerson && team.length > 0
   const tag = 'chip h-8 px-3 text-[13px]'
 
@@ -120,25 +121,25 @@ export function Person() {
           </div>
         </div>
 
-        {/* The one gradation on this screen: what this person's agents have spent this month, a band per agent. */}
+        {/* The one gradation on this screen: the work this person's agents finished this week, a band per agent. */}
         {spend.length > 0 && (
           <figure>
             <GoalField
               bands={spend}
-              unit={(v) => usd(Math.round(v))}
-              caption={`Left of ${usd(cap)}`}
-              figure={<Figure>{usd(cap - spent)}</Figure>}
-              label={`Spend this month by the agents ${byPerson ? `of the people who answer to ${first}` : `${first} sponsors`}: ${usd(spent)} of ${usd(cap)}, in ${spend.length} ${spend.length === 1 ? 'band' : 'bands'}, one per ${byPerson ? 'person' : 'agent'}`}
+              unit={(v) => String(v)}
+              caption="Needed a person"
+              figure={done - own}
+              label={`Work finished in 7 days by the agents ${byPerson ? `of the people who answer to ${first}` : `${first} sponsors`}: ${own} of ${done} without a person, in ${spend.length} ${spend.length === 1 ? 'band' : 'bands'}, one per ${byPerson ? 'person' : 'agent'}`}
               className="h-[290px] lg:h-[330px]"
             />
             <figcaption className="muted mt-3 text-[13.5px] leading-snug">
               {byPerson ? (
                 <>
-                  The agents of {first}&rsquo;s people have spent <span className="font-semibold text-ink">{usd(spent)}</span> of {usd(cap)} this month. One band per person.
+                  The agents of {first}&rsquo;s people finished <span className="font-semibold text-ink">{done.toLocaleString('en-US')}</span> pieces of work in 7 days, {own.toLocaleString('en-US')} without a person. One band per person.
                 </>
               ) : (
                 <>
-                  {first}&rsquo;s {sponsored.length === 1 ? 'agent has' : 'agents have'} spent <span className="font-semibold text-ink">{usd(spent)}</span> of {sponsored.length === 1 ? 'its' : 'their'} {usd(cap)} this month.
+                  {first}&rsquo;s {sponsored.length === 1 ? 'agent' : 'agents'} finished <span className="font-semibold text-ink">{done.toLocaleString('en-US')}</span> pieces of work in 7 days, {own.toLocaleString('en-US')} without a person.
                 </>
               )}
             </figcaption>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowUp, ArrowUpRight, Bell, Check, ChevronRight, CircleHelp, Hand, Undo2 } from 'lucide-react'
-import { agentById, autoActions, humanById, me, org, ruleById, totals, zoneName } from '../data/mock'
+import { agentById, autoActions, humanById, me, org, overnight, ruleById, totals, zoneName } from '../data/mock'
 import { useStore } from '../lib/store'
 import { fmt, progress } from '../lib/goal'
 import { Link, useGo } from '../lib/nav'
@@ -23,23 +23,27 @@ export function Today() {
   const share = totals.withoutHuman / totals.finishedThisWeek
   const first = humanById(me).name.split(' ')[0]
   const clear = open.length === 0 && asks.length === 0
-  // Spend so far this month, by team, against the month's budget.
-  const spend = zoneOrder
-    .map((z) => ({ id: z, label: zoneName(z).split(' ')[0], color: zoneBand(z), amount: s.agents.filter((x) => x.zone === z).reduce((n, x) => n + x.costMonth, 0) }))
+  // The work finished since yesterday evening: a band per team for what agents carried on their own,
+  // and the pale space for the few pieces that needed a person on the way.
+  const finished = Object.values(overnight.own).reduce((n, v) => n + v, 0) + overnight.neededPerson
+  const carried = zoneOrder
+    .map((z) => ({ id: z, label: zoneName(z).split(' ')[0], color: zoneBand(z), amount: overnight.own[z] ?? 0 }))
     .filter((t) => t.amount > 0)
-    .map((t) => ({ ...t, share: t.amount / totals.budgetMonth }))
-  const spent = spend.reduce((n, t) => n + t.amount, 0)
+    .map((t) => ({ ...t, share: t.amount / finished }))
+  const own = finished - overnight.neededPerson
+  const most = [...carried].sort((x, y) => y.amount - x.amount)[0]
+  const spent = s.agents.reduce((n, x) => n + x.costMonth, 0)
 
   return (
     <>
-      {/* The morning, in the order the eye takes it: one light figure, the one line that matters, then the month's budget as a shape that fills. */}
+      {/* The morning, in the order the eye takes it: one light figure, the one line that matters, then the same work as a shape filled by the teams. */}
       <section className="mb-11 grid grid-cols-1 gap-x-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-end">
         <div className="min-w-0">
           <h1 className="h-hero">
             {greeting()}, {first}.
           </h1>
           <div className="mt-8 text-[13.5px] text-ink-3 lg:mt-10">Tuesday 22 December · {org.name}</div>
-          <div className="num mt-1 -ml-[3px] text-[84px] lg:text-[112px]">212</div>
+          <div className="num mt-1 -ml-[3px] text-[84px] lg:text-[112px]">{finished}</div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 lg:justify-start">
             <span className="text-[15px]">pieces of work finished since yesterday evening</span>
             {clear ? (
@@ -57,28 +61,28 @@ export function Today() {
           </div>
         </div>
 
-        {/* The one gradation on this screen: this month's budget, a band per team, and the pale space still unspent. */}
+        {/* The one gradation on this screen, and it is the same amount as the figure: the work finished, a band per team. */}
         <figure className="mt-7 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
-          <Link to="/activity" className="press block" aria-label="Spend this month, by team. Open activity.">
+          <Link to="/board" className="press block" aria-label="Work finished since yesterday evening, by team. Open the board.">
             <GoalField
-              bands={spend}
-              unit={(v) => usd(Math.round(v))}
-              caption={`Left of ${usd(totals.budgetMonth)}`}
-              figure={<Figure>{usd(totals.budgetMonth - spent)}</Figure>}
-              label={`Budget this month: ${usd(spent)} of ${usd(totals.budgetMonth)} spent, in ${spend.length} bands, one per team`}
+              bands={carried}
+              unit={(v) => String(v)}
+              caption="Needed a person"
+              figure={overnight.neededPerson}
+              label={`${finished} pieces of work finished since yesterday evening: ${own} without a person, in ${carried.length} bands, one per team, and ${overnight.neededPerson} that needed a person`}
               className="h-[330px] lg:h-[370px]"
             />
           </Link>
           <figcaption className="mt-4 text-[15px] text-balance">
-            <b className="font-semibold tabular-nums">{usd(spent)}</b> spent so far this month, across {spend.length} teams.
+            <b className="font-semibold tabular-nums">{own}</b> of them were finished without a person. {most.label} carried the most, {most.amount}.
           </figcaption>
         </figure>
 
         <div className="mt-10 min-w-0 lg:col-start-1 lg:row-start-2 lg:mt-12">
           {/* Three figures on the ground, each a way into its page. */}
-          <div className="grid grid-cols-3 items-end gap-4 lg:max-w-xl">
+          <div className="grid grid-cols-2 items-end gap-x-4 gap-y-7 sm:grid-cols-4 lg:max-w-2xl">
             <Link to="/activity" className="press min-w-0">
-              <span className="block text-[12px] leading-snug font-medium text-ink-3">Without a person</span>
+              <span className="block text-[12px] leading-snug font-medium text-ink-3">Without a person, this week</span>
               <span className="num mt-1.5 block text-[30px] lg:text-[36px]">
                 <Figure>{pct(share, 1)}</Figure>
               </span>
@@ -91,6 +95,12 @@ export function Today() {
               <span className="block text-[12px] leading-snug font-medium text-ink-3">Time to a decision</span>
               <span className="num mt-1.5 block text-[30px] lg:text-[36px]">
                 <Figure>{totals.medianDecisionTime}</Figure>
+              </span>
+            </Link>
+            <Link to="/activity" className="press min-w-0">
+              <span className="block text-[12px] leading-snug font-medium text-ink-3">Spent this month</span>
+              <span className="num mt-1.5 block text-[30px] lg:text-[36px]">
+                <Figure>{usd(spent)}</Figure>
               </span>
             </Link>
           </div>

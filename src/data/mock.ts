@@ -1368,6 +1368,15 @@ export const runsByHour = [
   { h: '11', auto: 133, human: 2 },
 ]
 
+/**
+ * Work finished since yesterday evening: what each team's agents carried to the
+ * end on their own, and the few pieces that needed a person on the way.
+ */
+export const overnight = {
+  own: { finance: 36, sales: 40, ops: 60, support: 45, people: 0, platform: 23 } as Record<string, number>,
+  neededPerson: 8,
+}
+
 export const totals = {
   finishedThisWeek: 1284,
   withoutHuman: 1238,

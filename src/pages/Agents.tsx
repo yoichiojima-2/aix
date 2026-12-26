@@ -300,12 +300,15 @@ export function AgentDetail() {
   const myWork = s.work.filter((w) => w.assignee.kind === 'agent' && w.assignee.id === a.id)
   const capOptions = [...new Set([...caps, a.budgetMonth])].sort((x, y) => x - y)
   const over = a.costMonth / a.budgetMonth > 0.8
+  // The week's finished work as one shape: what the agent carried on its own, and the pale space that needed a person.
+  const ownDone = Math.round(a.done7d * a.selfServed)
+  const ownShare = a.done7d ? ownDone / a.done7d : 0
 
   return (
     <>
       <BackLink to="/agents">Agents</BackLink>
 
-      {/* The agent sits on the ground. Its colour is in its mark and in the shape its month's budget fills. */}
+      {/* The agent sits on the ground. Its colour is in its mark and in the shape its week of work fills. */}
       <section className="mb-11 grid grid-cols-1 gap-x-10 gap-y-7 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
         <div className="flex flex-col gap-5">
           <div className="flex items-start justify-between gap-3">
@@ -336,11 +339,11 @@ export function AgentDetail() {
           </div>
         </div>
         <GoalField
-          bands={[{ id: a.id, label: 'Spent this month', share: Math.min(1, a.costMonth / a.budgetMonth), color: agentBand(a.id), amount: a.costMonth }]}
-          unit={(v) => usd(v)}
-          caption={`Left of ${usd(a.budgetMonth)}`}
-          figure={<Figure>{usd(Math.max(0, a.budgetMonth - a.costMonth))}</Figure>}
-          label={`${a.name} has spent ${usd(a.costMonth)} of ${usd(a.budgetMonth)} this month`}
+          bands={[{ id: a.id, label: 'Finished on its own', share: ownShare, color: agentBand(a.id), amount: ownDone }]}
+          unit={(v) => String(v)}
+          caption="Needed a person"
+          figure={a.done7d - ownDone}
+          label={`${a.name} finished ${a.done7d} pieces of work in 7 days: ${ownDone} on its own, ${a.done7d - ownDone} that needed a person`}
           className="h-[230px] lg:h-[250px]"
         />
       </section>

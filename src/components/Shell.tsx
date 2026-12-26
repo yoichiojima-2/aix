@@ -238,7 +238,7 @@ function Sidebar({ waiting }: { waiting: number }) {
         <n.icon size={19} />
         <span className="flex-1">{n.label}</span>
         {n.to === '/inbox' && waiting > 0 && (
-          <span className="min-w-[20px] rounded-full bg-human-soft px-1.5 text-center text-[11.5px] leading-[20px] font-semibold text-human">{waiting}</span>
+          <span className="min-w-[20px] rounded-full bg-human px-1.5 text-center text-[11.5px] leading-[20px] font-semibold text-bg">{waiting}</span>
         )}
       </NavLink>
     </li>
@@ -282,18 +282,18 @@ function TabBar({ waiting, onMore, moreActive, at }: { waiting: number; onMore: 
         {primary.map((n) => {
           const on = (n.end ? at === n.to : at.startsWith(n.to)) && !moreActive
           return (
-            <NavLink key={n.to} to={n.to} end={n.end} className={cx(tab, on ? 'font-semibold text-ink' : 'font-medium text-ink-4')}>
+            <NavLink key={n.to} to={n.to} end={n.end} className={cx(tab, on ? 'font-semibold text-ink' : 'font-medium text-ink-3')}>
               <span className={pill(on)}>
                 <n.icon size={20} />
               </span>
               {n.label}
               {n.to === '/inbox' && waiting > 0 && (
-                <span className="absolute top-0 right-[14%] min-w-[18px] rounded-full bg-human-bright px-1 text-center text-[11px] leading-[18px] font-semibold text-white ring-2 ring-surface">{waiting}</span>
+                <span className="absolute top-0 right-[14%] min-w-[18px] rounded-full bg-human px-1 text-center text-[11px] leading-[18px] font-semibold text-bg ring-2 ring-surface">{waiting}</span>
               )}
             </NavLink>
           )
         })}
-        <button onClick={onMore} aria-label="More" className={cx(tab, moreActive ? 'font-semibold text-ink' : 'font-medium text-ink-4')}>
+        <button onClick={onMore} aria-label="More" className={cx(tab, moreActive ? 'font-semibold text-ink' : 'font-medium text-ink-3')}>
           <span className={pill(moreActive)}>
             <IconMore size={20} />
           </span>
